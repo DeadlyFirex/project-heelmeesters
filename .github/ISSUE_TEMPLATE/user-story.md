@@ -55,22 +55,22 @@ _Voeg extra context, vereisten, beperkingen, discussies of links._
 ---
 
 ## Definition of Done 
-**Basis**
+### Basis
 - [ ] De functionaliteit voldoet aan alle acceptatiecriteria van de user story.
 - [ ] Er zijn geen bekende bugs of errors.
 - [ ] De implementatie maakt gebruik van audit-trails.
 - [ ] De code logt acties, waarschuwingen en errors
-**Testing**
+### Testing
 - [ ] Alle GitHub Actions zijn succesvol afgerond.
 - [ ] Tests voor de nieuwe implementatie zijn toegevoegd en slagen.
 - [ ] Bestaande tests slagen zonder regressies.
-**Accessibility**
+### Accessibility
 - [ ] De implementatie voldoet aan de afgesproken toegankelijkheids­vereisten.
 - [ ] De implementatie voldoet aan de AVG-richtlijnen.
-**Documentatie**
+### Documentatie
 - [ ] Complexe codeblokken zijn voorzien van duidelijke comments.
 - [ ] Functies en classes bevatten een correcte en volledige docstring.
 - [ ] De nieuwe of aangepaste functionaliteit is gedocumenteerd in een .md-bestand. 
-**Pre-acceptance**
+### Pre-acceptance
 - [ ] De code is gereviewd door minimaal twee teamleden en alle feedback is verwerkt.
 - [ ] De code is gedeployed op de server, en werkt zoals verwacht.
