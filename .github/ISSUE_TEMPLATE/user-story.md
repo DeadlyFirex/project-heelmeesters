@@ -47,7 +47,7 @@ _Voeg extra context, vereisten, beperkingen, discussies of links._
   - Als (rol) wil ik (functionaliteit), zodat (reden).
 - [ ] De user story voldoet aan de INVEST-principes en aan de 3 V’s voor testbaarheid.
 - [ ] De acceptatiecriteria zijn geformuleerd volgens het Gherkin-formaat:
-  - **GEGEVEN** (voorwaarde) – **WANNEER** (actie) – DAN (resultaat).
+  - **GEGEVEN** (voorwaarde), **WANNEER** (actie), **DAN** (resultaat).
 - [ ] Afhankelijkheden met andere taken of externe factoren zijn geïdentificeerd en vormen geen blokkade.
 - [ ] De user story, acceptatiecriteria en testcases bevatten de afgesproken ID-structuur.
 - [ ] De user story, taken en acceptatiecriteria zijn voor elk teamlid volledig begrijpelijk zonder extra toelichting.
