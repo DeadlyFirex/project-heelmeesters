@@ -26,3 +26,8 @@ jobs:
       run: dotnet restore project_heelmeesters.sln --force
     - name: Build
       run: dotnet build project_heelmeesters.sln --self-contained --configuration Release
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+          name: release
+          path: ./bin/Release/
