@@ -1,3 +1,3 @@
 # project-heelmeesters
-Ziekenhuis ‘zachte heelmeesters’ is een regionaal ziekenhuis in het midden van het land. 
+Ziekenhuis ‘De zachte heelmeesters’ is een regionaal ziekenhuis in het midden van het land. 
 
