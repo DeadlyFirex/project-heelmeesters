@@ -14,17 +14,16 @@ services:
 
   web:
     build:
-      context: ./Server
+      context: .
       dockerfile: Dockerfile
     depends_on:
       db:
         condition: service_healthy
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      # Moet veranderd worden
-      - ConnectionStrings__{{JouwConnectieNaam}}=Server=db;Database={{Jouwdatabasenaam}};User=sa;Password={{Jouw wachtwoord}};TrustServerCertificate=True;Encrypt=True
+      - PROJECT_HEELMEESTERS_DB_URL=Server=db;Database="project-heelmeesters";User=sa;Password="Project-Heelmeesters@2025";TrustServerCertificate=True;Encrypt=True
     # Do not publish backend directly; proxy will route /api to this service
-  carsclient:
+  client:
     build:
       context: ./Client
       dockerfile: Dockerfile
@@ -37,11 +36,11 @@ services:
     ports:
       - "80:80"
     volumes:
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./Docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       web:
         condition: service_started
-      carsclient:
+      client:
         condition: service_started
     restart: unless-stopped
 volumes:

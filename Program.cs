@@ -9,24 +9,22 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var app = builder.Build();
-
-// Code hiervoor en hierna laten staan.
-// De code hieronder is toevoeging. Zorg dat je deze ook hebt.
-
-builder.Services.AddLogging(builder =>
-builder.AddDebug()
-.AddConsole()
-.SetMinimumLevel(LogLevel.Information));
+builder.Services.AddLogging(builder => 
+    builder.AddDebug() 
+        .AddConsole() 
+        .SetMinimumLevel(LogLevel.Information)
+    );
 
 // Prefer environment variable for connection string if present
-var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_{{JouwConnectieNaam}}")
-?? builder.Configuration.GetConnectionString("{{JouwConnectieNaam}}");
+var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL")
+?? builder.Configuration.GetConnectionString("PROJECT_HEELMEESTERS_DB_URL");
 Console.WriteLine($"Using connection string: {connectionString}");
 
-// builder.Services.AddDbContext<MyCarsDbContext>(options => 
-//     options.UseSqlServer(connectionString)
-// );
+builder.Services.AddDbContext<MyCarsDbContext>(options => 
+    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString))
+);
+
+var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -46,11 +44,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
-
 app.MapFallbackToFile("/index.html");
-
 app.Run();
