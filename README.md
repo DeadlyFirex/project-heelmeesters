@@ -1,3 +1,118 @@
-# project-heelmeesters
-Ziekenhuis ‘De zachte heelmeesters’ is een regionaal ziekenhuis in het midden van het land. 
+<div align="center">
 
+<img src="logo.png" alt="15EC logo" width="240" />
+
+# Project Heelmeesters
+
+Main repository for the P6 `project-heelmeesters` group project.
+
+[GitHub](https://https://github.com/DeadlyFirex/project-heelmeesters/)
+
+</div>
+
+## Overview
+Project Heelmeesters is a full-stack web application built by the H group to demonstrate a modern SPA + API architecture. 
+The repository contains an ASP\.NET Core (\.NET 10) back\-end implemented in C\#, 
+and a Vue\.js front\-end using TypeScript and JavaScript. 
+The app exposes a RESTful API for data operations, serves a client single\-page application, 
+and is set up for local development and containerized deployment with Docker\. 
+CI/CD is handled via GitHub Actions to automate builds and releases.
+
+---
+
+## Installation
+### Manual
+1. Download the [latest source archive](https://github.com/DeadlyFirex/project-heelmeesters/archive/refs/heads/main.zip).
+2. Unpack the `.zip` in any folder
+### Via Git
+1. Ensure you have [Git](https://git-scm.com/tools/command-line) installed.
+> Note: SSH keys are required for clone access, \
+> See the [GitHub Docs](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) for more information.
+2. Clone the repository:
+   ```bash
+   $ ~ git clone git@github.com:DeadlyFirex/project-heelmeesters.git
+   ```
+
+---
+
+## Building
+#### .NET SDK
+> Ensure [.NET10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is installed on your system
+1. Navigate to the repository root
+2. Install NuGet packages:
+```bash
+   $ ~ dotnet restore project_heelmeesters.sln --force
+```
+3. Build the solution:
+```bash
+   $ ~ dotnet build project_heelmeesters.sln -c Release
+```
+4. Optionally, manually build VueJS:
+```bash
+   $ ~ cd Client/
+   $ ~ npm ci
+   $ ~ npm run build
+```
+
+---
+
+## Running
+### Locally
+1. Run the project from your IDE of choice, or:
+```bash
+   dotnet run --launch-profile "http"
+```
+> Front-end will be available at `http://localhost:55050`,
+> and the back-end API will be available at `http://localhost:8080`,
+> adjust configuration in `Properties/launchSettings.json` as needed.
+
+The `SpaProxy` will automatically forward requests to the back-end API.
+### Docker
+> Ensure [Docker](https://www.docker.com/get-started/) & [Docker Compose](https://www.docker.com/get-started/) is installed on your system.
+1. Build the Docker image:
+```bash
+   $ ~ docker compose build --with-dependecies --no-cache
+```
+> By default, this will detach the containers from your terminal, \
+> To run in the foreground, remove the `--detach` argument.
+2. Run the Docker containers
+```bash
+   $ ~ docker compose up --detach
+```
+3. Access the logs (optional):
+```bash
+   $ ~ docker compose logs -f
+```
+4. Access the front-end at `http://localhost:80` by default.
+> Remove the `--volumes` argument to keep the database data intact.
+5. To stop the containers, run:
+```bash
+   $ ~ docker compose down --volumes --remove-orphans
+```
+
+---
+
+## Techstack
+| Component                     | Purpose                        | Notes                                                                                  |
+|-------------------------------|--------------------------------|----------------------------------------------------------------------------------------|
+| Back-end                      | API and server                 | C\# with ASP\.NET Core (\.NET 10); Entity Framework Core for data access; `dotnet` CLI |
+| Front-end                     | Single-page application        | Vue 3 with TypeScript and JavaScript; Vite / Vue CLI; `npm` and Node.js for tooling    |
+| Database                      | Relational storage             | EF Core with configurable providers (PostgreSQL or SQL Server)                         |
+| Containerization              | Local / production deployments | Docker and Docker Compose                                                              |
+| CI/CD                         | Automated build, test, release | GitHub Actions (tags trigger releases)                                                 |
+| Tooling & package management  | Development & packaging        | `npm`, `dotnet` CLI, Git                                                               |
+
+
+---
+
+## CI/CD
+Integration and Deployment is managed through GitHub Actions. \
+Any tags will automatically build, release and upload a release to GitHub.
+
+---
+
+## Versioning
+Semantic versioning MAJOR.MINOR.PATCH is followed:
+- MAJOR: Breaking changes / large sets of new assets
+- MINOR: New gear variants / balancing adjustments
+- PATCH: Fixes & polish (no content additions)
