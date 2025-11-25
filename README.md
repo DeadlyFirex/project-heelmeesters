@@ -107,6 +107,7 @@ The `SpaProxy` will automatically forward requests to the back-end API.
 Integration and Deployment is managed through GitHub Actions. \
 Any tags will automatically build, release and upload a release to GitHub.
 
+
 ---
 
 ## Versioning
