@@ -30,3 +30,23 @@ jobs:
       with:
           name: release
           path: ./bin/Release/
+    - name: Create ZIP archive
+      if: github.ref_type == 'tag'
+      run: |
+        cd ./bin/Release
+        zip -r release.zip .
+    - name: Generate Changelog
+      uses: janheinrichmerker/action-github-changelog-generator@v2.3
+      if: github.ref_type == 'tag'
+      with:
+          token: ${{ secrets.CUSTOM_GITHUB_TOKEN }} 
+          output: CHANGELOG.md
+    - name: Upload Release
+      uses: softprops/action-gh-release@v2
+      if: github.ref_type == 'tag'
+      with:
+          files: ./bin/Release/release.zip
+          token: ${{ secrets.CUSTOM_GITHUB_TOKEN }}
+          repository: DeadlyFirex/project-heelmeesters
+          body_path: CHANGELOG.md
+          make_latest: "true"
