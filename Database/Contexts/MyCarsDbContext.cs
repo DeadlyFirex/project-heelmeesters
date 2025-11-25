@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
-namespace project_heelmeesters.Server.Database
+namespace project_heelmeesters.Server.Database.Contexts
 {
     public class MyCarsDbContext : DbContext
     {

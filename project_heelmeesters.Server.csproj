@@ -6,23 +6,26 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>964534d8-1ad6-4852-8a68-e49a1eb4047b</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <SpaRoot>..\Client</SpaRoot>
+    <SpaRoot>Client/</SpaRoot>
     <SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
-    <SpaProxyServerUrl>https://localhost:55050</SpaProxyServerUrl>
+    <SpaProxyServerUrl>http://localhost:55050</SpaProxyServerUrl>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.SpaProxy">
-      <Version>10.*-*</Version>
-    </PackageReference>
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1-Preview.1" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.11" />
     <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.1" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="10.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+    <!-- Space -->
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.1" />
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1-Preview.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="9.0.11" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,4 +34,18 @@
     </ProjectReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="Client\**" />
+    <EmbeddedResource Remove="Client\**" />
+    <Content Remove="Client\**" />
+    <None Remove="Client\**" />
+    <_ContentIncludedByDefault Remove="Client\obj\project.assets.json" />
+    <_ContentIncludedByDefault Remove="Client\obj\project.packagespec.json" />
+    <_ContentIncludedByDefault Remove="Client\obj\project_heelmeesters.Client.esproj.nuget.dgspec.json" />
+    <_ContentIncludedByDefault Remove="Client\package-lock.json" />
+    <_ContentIncludedByDefault Remove="Client\package.json" />
+    <_ContentIncludedByDefault Remove="Client\tsconfig.app.json" />
+    <_ContentIncludedByDefault Remove="Client\tsconfig.json" />
+    <_ContentIncludedByDefault Remove="Client\tsconfig.node.json" />
+  </ItemGroup>
 </Project>
