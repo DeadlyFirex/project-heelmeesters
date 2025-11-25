@@ -5,8 +5,7 @@ name: .NET Build
 
 on:
   push:
-    branches:
-      - "**"
+    branches: [ "main", "development" ]
   pull_request:
     branches:
       - "**"
