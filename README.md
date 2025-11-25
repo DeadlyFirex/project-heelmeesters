@@ -43,7 +43,7 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 ```
 3. Build the solution:
 ```bash
-   $ ~ dotnet build project_heelmeesters.sln -c Release
+   $ ~ dotnet build project_heelmeesters.sln --configuration Release
 ```
 4. Optionally, manually build VueJS:
 ```bash
