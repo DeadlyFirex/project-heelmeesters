@@ -1,0 +1,74 @@
+# This workflow will build and run a .NET project
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net
+
+name: .NET Run
+
+on:
+  push:
+    branches: ["main", "development" ]
+  pull_request:
+    branches:
+      - "**"
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore project_heelmeesters.sln --force
+
+    - name: Build
+      run: dotnet build project_heelmeesters.sln --configuration Release
+
+    - name: Run app
+      env:
+        APP_URL: http://localhost:55050/  # <-- change to your endpoint
+      run: |
+        set -euo pipefail
+
+        echo "Starting app..."
+        dotnet run --launch-profile http &
+
+        APP_PID=$!
+        echo "App PID: $APP_PID"
+
+        echo "Waiting for app to become ready..."
+        # Try for up to 30 seconds for the app to respond
+        for i in {1..30}; do
+          if curl --silent --fail "$APP_URL" > /dev/null 2>&1; then
+            echo "App is up!"
+            break
+          fi
+          echo "Attempt $i: app not ready yet..."
+          sleep 1
+        done
+
+        # If after the loop it's still not responding, fail
+        if ! curl --silent --fail "$APP_URL" > /dev/null 2>&1; then
+          echo "App never became ready on $APP_URL"
+          kill "$APP_PID" || true
+          exit 1
+        fi
+
+        echo "Hitting endpoint to validate positive result..."
+        # Do the actual validation call (e.g. again, or another URL)
+        curl --show-error --fail "$APP_URL"
+
+        echo "Endpoint returned a positive result. Keeping app alive for 10 seconds..."
+        sleep 10
+
+        echo "Stopping app..."
+        kill "$APP_PID" || true
+        # Don't fail if the process exits with a non-zero because we killed it
+        wait "$APP_PID" || true
+
+        echo "Done."
