@@ -18,8 +18,6 @@ The app exposes a RESTful API for data operations, serves a client single\-page 
 and is set up for local development and containerized deployment with Docker\. 
 CI/CD is handled via GitHub Actions to automate builds and releases.
 
----
-
 ## Installation
 ### Manual
 1. Download the [latest source archive](https://github.com/DeadlyFirex/project-heelmeesters/archive/refs/heads/main.zip).
@@ -60,7 +58,7 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 ### Locally
 1. Run the project from your IDE of choice, or:
 ```bash
-   dotnet run --launch-profile "http"
+   $ ~ dotnet run --launch-profile "http"
 ```
 > Front-end will be available at `http://localhost:55050`,
 > and the back-end API will be available at `http://localhost:8080`,
