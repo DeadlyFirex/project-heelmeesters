@@ -69,7 +69,7 @@ The `SpaProxy` will automatically forward requests to the back-end API.
 > Ensure [Docker](https://www.docker.com/get-started/) & [Docker Compose](https://www.docker.com/get-started/) is installed on your system.
 1. Build the Docker image:
 ```bash
-   $ ~ docker compose build --with-dependecies --no-cache
+   $ ~ docker compose build --with-dependencies --no-cache
 ```
 > By default, this will detach the containers from your terminal, \
 > To run in the foreground, remove the `--detach` argument.
