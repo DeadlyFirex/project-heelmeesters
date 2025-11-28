@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using project_heelmeesters.Server.Database.Contexts;
@@ -17,27 +18,47 @@ builder.Services.AddHttpLogging(o => { });
 
 // Prefer environment variable for connection string if present
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL") ?? 
-                       builder.Configuration.GetConnectionString("PROJECT_HEELMEESTERS_DB_URL");
+                       builder.Configuration.GetConnectionString("UsersDb");
+Console.WriteLine(connectionString);
 
 if (string.IsNullOrEmpty(connectionString))
 {
-    builder.Services.AddDbContext<MyCarsDbContext>(options => 
+    builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-                .UseSqlite("Data Source=ph.db")
-        );
+               .UseSqlite("Data Source=ph.db")
+    );
 }
 else
 {
-    builder.Services.AddDbContext<MyCarsDbContext>(options => options.UseSqlServer(connectionString));
+    builder.Services.AddDbContext<UsersDbContext>(options => options.UseSqlServer(connectionString));
 }
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    // Bij het opstarten zal hij de database migraties uitvoeren.
-    var db = scope.ServiceProvider.GetRequiredService<MyCarsDbContext>();
-    db.Database.Migrate();
+    var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+    var maxRetries = 10;
+    var delay = TimeSpan.FromSeconds(5);
+    var attempt = 0;
+    bool migrated = false;
+    Console.WriteLine("Het werkt");
+    while (!migrated && attempt < maxRetries)
+    {
+        try
+        {
+            db.Database.Migrate();
+            migrated = true;
+            Console.WriteLine("Database migratie succesvol.");
+        }
+        catch (SqlException ex)
+        {
+            attempt++;
+            Console.WriteLine($"Database niet bereikbaar (poging {attempt}/{maxRetries}): {ex.Message}");
+            if (attempt >= maxRetries) throw; // Als we alle pogingen hebben gehad, fout gooien
+            System.Threading.Thread.Sleep(delay);
+        }
+    }
 }
 
 app.UseDefaultFiles();

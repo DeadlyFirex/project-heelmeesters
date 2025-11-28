@@ -1,28 +1,36 @@
 <template>
-    <div class="weather-component">
-        <h1>Weather forecast</h1>
-        <p>This component demonstrates fetching data from the server.</p>
+    <div class="users-component">
+        <h1>Users</h1>
+        <p>This component demonstrates fetching users from the server.</p>
 
         <div v-if="loading" class="loading">
-            Loading... Please refresh once the ASP.NET backend has started. See <a href="https://aka.ms/jspsintegrationvue">https://aka.ms/jspsintegrationvue</a> for more details.
+            Loading... Please refresh once the ASP.NET backend has started.
         </div>
 
-        <div v-if="post" class="content">
+        <div v-if="users" class="content">
             <table>
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Temp. (C)</th>
-                        <th>Temp. (F)</th>
-                        <th>Summary</th>
+                        <th>Id</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Birth Date</th>
+                        <th>Gender</th>
+                        <th>BigNumber</th>
+                        <th>Specialisme</th>
+                        <th>Email Verified</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="forecast in post" :key="forecast.date">
-                        <td>{{ forecast.date }}</td>
-                        <td>{{ forecast.temperatureC }}</td>
-                        <td>{{ forecast.temperatureF }}</td>
-                        <td>{{ forecast.summary }}</td>
+                    <tr v-for="user in users" :key="user.id">
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.role }}</td>
+                        <td>{{ user.birthDate }}</td>
+                        <td>{{ user.gender ?? '-' }}</td>
+                        <td>{{ user.bigNumber ?? '-' }}</td>
+                        <td>{{ user.specialisme ?? '-' }}</td>
+                        <td>{{ user.emailVerified }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -31,49 +39,53 @@
 </template>
 
 <script lang="ts">
-    import { defineComponent } from 'vue';
+import { defineComponent } from 'vue';
 
-    type Forecasts = {
-        date: string,
-        temperatureC: string,
-        temperatureF: string,
-        summary: string
-    }[];
+interface User {
+    id: number;
+    email: string;
+    role: string;
+    birthDate: string;
+    gender?: string | null;
+    bigNumber?: string | null;
+    specialisme?: string | null;
+    emailVerified: boolean;
+}
 
-    interface Data {
-        loading: boolean,
-        post: null | Forecasts
-    }
+interface Data {
+    loading: boolean;
+    users: User[] | null;
+}
 
-    export default defineComponent({
-        data(): Data {
-            return {
-                loading: false,
-                post: null
-            };
-        },
-        async created() {
-            // fetch the data when the view is created and the data is
-            // already being observed
-            await this.fetchData();
-        },
-        watch: {
-            // call again the method if the route changes
-            '$route': 'fetchData'
-        },
-        methods: {
-            async fetchData() {
-                this.post = null;
-                this.loading = true;
+export default defineComponent({
+    data(): Data {
+        return {
+            loading: false,
+            users: null
+        };
+    },
+    async created() {
+        await this.fetchData();
+    },
+    watch: {
+        '$route': 'fetchData'
+    },
+    methods: {
+        async fetchData() {
+            this.users = null;
+            this.loading = true;
 
-                var response = await fetch('weatherforecast');
-                if (response.ok) {
-                    this.post = await response.json();
-                    this.loading = false;
-                }
+            const response = await fetch('users'); // <-- endpoint aanpassen
+            if (response.ok) {
+                this.users = await response.json();
+            } else {
+                console.error('Failed to fetch users:', response.statusText);
             }
-        },
-    });
+
+            this.loading = false;
+        }
+    }
+});
 </script>
 
 <style scoped>
@@ -82,16 +94,21 @@ th {
 }
 
 th, td {
-    padding-left: .5rem;
-    padding-right: .5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
 }
 
-.weather-component {
+.users-component {
     text-align: center;
 }
 
 table {
     margin-left: auto;
     margin-right: auto;
+    border-collapse: collapse;
+}
+
+table, th, td {
+    border: 1px solid #ccc;
 }
 </style>
