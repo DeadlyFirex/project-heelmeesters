@@ -1,17 +1,23 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import LoginForm from '../views/Login.vue'
+import LoginPage from '../views/Login.vue'
+import RegisterPage from '../views/Register.vue'
 import LandingPage from '../views/Landingpage.vue'
 
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    name: 'LandingPage',
+    name: 'landingPage',
     component: LandingPage
   },
     {
     path: '/login',
     name: 'login',
-    component: LoginForm
+    component: LoginPage
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: RegisterPage
   },
   // Later kun je dit toevoegen:
   // {
