@@ -1,40 +1,36 @@
 <template>
-  <form novalidate @submit.prevent="onSubmit" class="space-y-6">
-    <Input
-      id="email"
-      label="E-mail"
-      type="email"
-      placeholder="naam@voorbeeld.nl"
-      v-model="email"
-    />
+  <div class="p-6 md:p-10">
+    <form @submit.prevent="onSubmit" class="space-y-4">
 
-    <Input
-      id="password"
-      label="Wachtwoord"
-      type="password"
-      placeholder="••••••••"
-      v-model="password"
-    />
+      <!-- Email -->
+      <InputField id="email" v-model="form.email" label="E-mail" type="email" placeholder="naam@voorbeeld.nl" />
 
-    <Button type="submit" variant="primary">Inloggen</Button>
+      <!-- Password -->
+      <InputField id="password" v-model="form.password" label="Wachtwoord" type="password" placeholder="••••••••" />
 
-    <p class="text-center text-xs text-gray-500 mt-4">
-      Problemen met inloggen? Neem contact op met de servicedesk.
-    </p>
-  </form>
+      <!-- Submit -->
+      <Button type="submit" class="w-full py-3 mt-4 bg-red-900 hover:bg-red-800 text-white font-bold rounded-lg transition-colors">Inloggen</Button>
+
+      <!-- Optional: forgot password / register links -->
+      <div class="flex justify-between mt-2 text-sm text-gray-500">
+        <a href="/register" class="hover:underline">Registreren</a>
+      </div>
+    </form>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import Input from './Input.vue'
-import Button from './Button.vue'
+import { reactive } from 'vue'
+import InputField from '../components/Input.vue'
+import Button from '../components/Button.vue'
 
-const email = ref('')
-const password = ref('')
+const form = reactive({
+  email: '',
+  password: ''
+})
 
 function onSubmit() {
-  // Hier API call / login logic toevoegen
-  console.log('Login attempt:', { email: email.value, password: password.value })
-  alert('Succesvol ingelogd (demo)')
+  console.log('Login submitted', form)
+  alert(`Inloggen succesvol (demo)`)
 }
 </script>

@@ -44,7 +44,18 @@ namespace project_heelmeesters.Server.Database.Contexts
                 entity.Property(u => u.EmailVerified)
                       .IsRequired();
             });
-
+            if (Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite")
+            {
+                modelBuilder.Entity<Users>(entity =>
+                {
+                    entity.Property(e => e.Email).HasColumnType("TEXT");
+                    entity.Property(e => e.PasswordHash).HasColumnType("TEXT");
+                    entity.Property(e => e.Role).HasColumnType("TEXT");
+                    entity.Property(e => e.Gender).HasColumnType("TEXT");
+                    entity.Property(e => e.BigNumber).HasColumnType("TEXT");
+                    entity.Property(e => e.Specialisme).HasColumnType("TEXT");
+                });
+            }
             base.OnModelCreating(modelBuilder);
         }
     }

@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using project_heelmeesters.Server.Database.Contexts;
@@ -9,32 +9,54 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddLogging(builder => 
-    builder.AddDebug() 
-        .AddConsole() 
-        .SetMinimumLevel(LogLevel.Information)
+builder.Services.AddLogging(builder =>
+    builder.AddDebug()
+           .AddConsole()
+           .SetMinimumLevel(LogLevel.Information)
 );
 builder.Services.AddHttpLogging(o => { });
 
-// Prefer environment variable for connection string if present
-var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL") ?? 
+// Haal de connection string op (environment variable krijgt prioriteit)
+var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL") ??
                        builder.Configuration.GetConnectionString("UsersDb");
-Console.WriteLine(connectionString);
 
-if (string.IsNullOrEmpty(connectionString))
+Console.WriteLine($"Connection string: {connectionString}");
+
+// Functie om te testen of SQL Server bereikbaar is
+bool CanConnectToSqlServer(string cs)
 {
+    try
+    {
+        using var conn = new SqlConnection(cs);
+        conn.Open();
+        return true;
+    }
+    catch
+    {
+        return false;
+    }
+}
+
+// Bepaal welke database gebruikt gaat worden
+var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) && CanConnectToSqlServer(connectionString);
+
+if (useSqlServer)
+{
+    Console.WriteLine("SQL Server bereikbaar → gebruik SQL Server");
     builder.Services.AddDbContext<UsersDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-               .UseSqlite("Data Source=ph.db")
-    );
+        options.UseSqlServer(connectionString));
 }
 else
 {
-    builder.Services.AddDbContext<UsersDbContext>(options => options.UseSqlServer(connectionString));
+    Console.WriteLine("SQL Server NIET bereikbaar → val terug op SQLite");
+    builder.Services.AddDbContext<UsersDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+               .UseSqlite("Data Source=ph.db"));
 }
 
 var app = builder.Build();
 
+// Zorg dat de database gemigreerd wordt bij opstarten
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
@@ -42,7 +64,8 @@ using (var scope = app.Services.CreateScope())
     var delay = TimeSpan.FromSeconds(5);
     var attempt = 0;
     bool migrated = false;
-    Console.WriteLine("Het werkt");
+    Console.WriteLine("Start database migratie...");
+
     while (!migrated && attempt < maxRetries)
     {
         try
@@ -55,16 +78,26 @@ using (var scope = app.Services.CreateScope())
         {
             attempt++;
             Console.WriteLine($"Database niet bereikbaar (poging {attempt}/{maxRetries}): {ex.Message}");
-            if (attempt >= maxRetries) throw; // Als we alle pogingen hebben gehad, fout gooien
+            if (attempt >= maxRetries)
+                throw; // Als alle pogingen mislukt zijn, stop
+            System.Threading.Thread.Sleep(delay);
+        }
+        catch (Exception ex)
+        {
+            // Voor SQLite en andere EF Core exceptions
+            attempt++;
+            Console.WriteLine($"Migratie poging {attempt}/{maxRetries} mislukt: {ex.Message}");
+            if (attempt >= maxRetries)
+                throw;
             System.Threading.Thread.Sleep(delay);
         }
     }
 }
 
+// Configure the HTTP request pipeline.
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseHttpLogging();
@@ -75,4 +108,5 @@ if (app.Environment.IsDevelopment())
 app.UseAuthorization();
 app.MapControllers();
 app.MapFallbackToFile("/index.html");
+
 app.Run();
