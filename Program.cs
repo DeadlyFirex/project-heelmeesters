@@ -1,7 +1,11 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +20,8 @@ builder.Services.AddLogging(builder =>
 );
 builder.Services.AddHttpLogging(o => { });
 
+builder.Services.AddScoped<PasswordService>();
+builder.Services.AddScoped<JwtService>();
 // Haal de connection string op (environment variable krijgt prioriteit)
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL") ??
                        builder.Configuration.GetConnectionString("UsersDb");
@@ -53,6 +59,35 @@ else
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
                .UseSqlite("Data Source=ph.db"));
 }
+
+
+// JWT configuratie
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var jwtKey = jwtSettings["Key"];
+var jwtIssuer = jwtSettings["Issuer"];
+var jwtAudience = jwtSettings["Audience"];
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
+
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
+
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+    };
+});
+
 
 var app = builder.Build();
 
@@ -105,7 +140,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseAuthorization();
+app.UseAuthentication();
+app.UseAuthorization(); 
 app.MapControllers();
 app.MapFallbackToFile("/index.html");
 

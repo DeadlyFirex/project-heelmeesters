@@ -6,32 +6,34 @@ namespace project_heelmeesters.Server.Database.Models
     public class Users
     {
         [Key]
-        public required int Id { get; set; }
-
-        [Required, MaxLength(200)]
-        public required string Email { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int Id { get; set; } // ❗NIET required — EF genereert deze
 
         [Required]
-        public required string PasswordHash { get; set; } = string.Empty;
+        [EmailAddress]
+        public string Email { get; set; } = null!;
 
         [Required]
-        public required DateTime BirthDate { get; set; } // Patient verplicht, anderen optioneel
+        public string PasswordHash { get; set; } = null!;
 
-        [MaxLength(50)]
-        public string? Gender { get; set; }
+        [Required]
+        public DateOnly BirthDate { get; set; }
 
-        [Required, MaxLength(50)]
-        public string Role { get; set; } = "patient";
+        [Required]
+        public string Gender { get; set; } = null!;
 
-        [MaxLength(50)]
+        // Rollen: "Patient", "Huisarts", "Specialist"
+        [Required]
+        public string Role { get; set; } = "Patient";
+
+        // Optioneel
         public string? BigNumber { get; set; }
 
-        [MaxLength(100)]
         public string? Specialisme { get; set; }
-        
-        [MaxLength(100)]
+
         public string? HuisartsNaam { get; set; }
 
+        [Required]
         public bool EmailVerified { get; set; } = false;
     }
 }
