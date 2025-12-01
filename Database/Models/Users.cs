@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+using project_heelmeesters.Server.Database.Models.Join;
 
 namespace project_heelmeesters.Server.Database.Models
 {
@@ -7,20 +7,24 @@ namespace project_heelmeesters.Server.Database.Models
     {
         [Key]
         public required int Id { get; set; }
+        
+        [Required, MaxLength(100)]
+        public required string Name { get; set; }
 
         [Required, MaxLength(200)]
         public required string Email { get; set; }
 
-        [Required]
+        [Required, MaxLength(500)]
         public required string PasswordHash { get; set; } = string.Empty;
 
         [Required]
-        public required DateTime BirthDate { get; set; } // Patient verplicht, anderen optioneel
+        public required DateTime BirthDate { get; set; }
 
         [MaxLength(50)]
         public string? Gender { get; set; }
 
-        [Required, MaxLength(50)]
+        // Optional display role string (no longer the FK)
+        [MaxLength(50)]
         public string Role { get; set; } = "patient";
 
         [MaxLength(50)]
@@ -28,10 +32,9 @@ namespace project_heelmeesters.Server.Database.Models
 
         [MaxLength(100)]
         public string? Specialisme { get; set; }
-        
-        [MaxLength(100)]
-        public string? HuisartsNaam { get; set; }
 
-        public bool EmailVerified { get; set; } = false;
+        // Navigation: many\-to\-many
+        public ICollection<UserUserRole> UserRoles { get; set; } = new List<UserUserRole>();
+        public ICollection<UserUserSpecialism> UserSpecialisms { get; set; } = new List<UserUserSpecialism>();
     }
 }
