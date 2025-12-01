@@ -48,9 +48,12 @@
     <_ContentIncludedByDefault Remove="Client\tsconfig.app.json" />
     <_ContentIncludedByDefault Remove="Client\tsconfig.json" />
     <_ContentIncludedByDefault Remove="Client\tsconfig.node.json" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Migrations\" />
+    <Compile Remove="Tests\**" />
+    <EmbeddedResource Remove="Tests\**" />
+    <Content Remove="Tests\**" />
+    <None Remove="Tests\**" />
+    <_ContentIncludedByDefault Remove="Tests\obj\project.assets.json" />
+    <_ContentIncludedByDefault Remove="Tests\obj\project.packagespec.json" />
+    <_ContentIncludedByDefault Remove="Tests\obj\project_heelmeesters.Tests.csproj.nuget.dgspec.json" />
   </ItemGroup>
 </Project>
