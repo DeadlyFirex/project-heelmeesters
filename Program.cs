@@ -1,5 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.IdentityModel.Tokens;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Seeders;
 using project_heelmeesters.Server.Utilities;
@@ -12,8 +15,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddLogging(loggingBuilder =>
     loggingBuilder.AddDebug()
-           .AddConsole()
-           .SetMinimumLevel(LogLevel.Information)
+        .AddConsole()
+        .SetMinimumLevel(LogLevel.Information)
 );
 builder.Services.AddHttpLogging(o => { });
 
@@ -23,7 +26,8 @@ var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_
 Console.WriteLine($"Connection string: {connectionString}");
 
 // Decide whether to use a remote SQL Server or local SQLite
-var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) && DatabaseUtilities.TestDatabaseConnection(connectionString);
+var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
+                   DatabaseUtilities.TestDatabaseConnection(connectionString);
 if (useSqlServer)
 {
     Console.WriteLine("Using SQL Server database");
@@ -35,11 +39,38 @@ else
     Console.WriteLine("Using SQLite database");
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-               .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
 }
 
 // Register the data seeder
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+
+// Add authentication
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]);
+
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtSettings["Issuer"],
+            ValidAudience = jwtSettings["Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(key),
+
+            ClockSkew = TimeSpan.Zero
+        }; 
+    });
 
 var app = builder.Build();
 
@@ -51,8 +82,7 @@ using (var scope = app.Services.CreateScope())
     var delay = TimeSpan.FromSeconds(5);
     var attempt = 0;
 
-    for (int attempts = 0; attempts < maxRetries; attempts++)
-    {
+    for (var attempts = 0; attempts < maxRetries; attempts++)
         try
         {
             db.Database.Migrate();
@@ -67,7 +97,6 @@ using (var scope = app.Services.CreateScope())
                 throw;
             Thread.Sleep(delay);
         }
-    }
 }
 
 // Run seeders at startup

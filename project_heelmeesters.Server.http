@@ -1,6 +1,0 @@
-@project_heelmeesters_URL = http://localhost:8080
-
-GET {{project_heelmeesters_URL}}/weatherforecast/
-Accept: application/json
-
-###

@@ -5,7 +5,7 @@ namespace project_heelmeesters.Server.Database.Models
     public class User
     {
         [Key]
-        public required int Id { get; set; }
+        public int Id { get; set; }
         
         [Required, MaxLength(100)]
         public required string Name { get; set; }
@@ -18,7 +18,7 @@ namespace project_heelmeesters.Server.Database.Models
         
         [Required]
         public required DateTime DateOfBirth { get; set; }
-
+        
         [Required, MaxLength(500)]
         public required string PasswordHash { get; set; } = string.Empty;
         

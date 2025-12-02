@@ -5,7 +5,7 @@ namespace project_heelmeesters.Server.Database.Models
     public class UserSpecialism
     {
         [Key]
-        public required int Id { get; set; }
+        public int Id { get; set; }
         
         [Required, MaxLength(100)]
         public required string Name { get; set; }

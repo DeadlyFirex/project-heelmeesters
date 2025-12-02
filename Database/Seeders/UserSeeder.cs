@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Database.DTO;
 using project_heelmeesters.Server.Database.Models;
-using project_heelmeesters.Server.Database.Seeders.DTO;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
