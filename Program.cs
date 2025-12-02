@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Seeders;
+using project_heelmeesters.Server.Models.Interface;
+using project_heelmeesters.Server.Services;
 using project_heelmeesters.Server.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +21,9 @@ builder.Services.AddLogging(loggingBuilder =>
         .SetMinimumLevel(LogLevel.Information)
 );
 builder.Services.AddHttpLogging(o => { });
+builder.Services.AddScoped<PasswordService>();
+builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IDataSeeder, UserSeeder>();
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
@@ -32,7 +37,8 @@ if (useSqlServer)
 {
     Console.WriteLine("Using SQL Server database");
     builder.Services.AddDbContext<UsersDbContext>(options =>
-        options.UseSqlServer(connectionString));
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlServer(connectionString));
 }
 else
 {
@@ -42,15 +48,13 @@ else
             .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
 }
 
-// Register the data seeder
-builder.Services.AddScoped<IDataSeeder, UserSeeder>();
-
-// Add authentication
+// JWT configuration
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]);
+var jwtKey = jwtSettings["Key"];
+var jwtIssuer = jwtSettings["Issuer"];
+var jwtAudience = jwtSettings["Audience"];
 
-builder.Services
-    .AddAuthentication(options =>
+builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
         options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -60,16 +64,15 @@ builder.Services
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+
             ValidateAudience = true,
+            ValidAudience = jwtAudience,
+
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-
-            ValidIssuer = jwtSettings["Issuer"],
-            ValidAudience = jwtSettings["Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(key),
-
-            ClockSkew = TimeSpan.Zero
-        }; 
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey ?? string.Empty))
+        };
     });
 
 var app = builder.Build();
@@ -78,7 +81,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
-    var maxRetries = 10;
+    var maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
     var attempt = 0;
 

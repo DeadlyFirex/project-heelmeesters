@@ -17,7 +17,8 @@ namespace project_heelmeesters.Server.Migrations
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    FirstName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    LastName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
                     Email = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
                     Gender = table.Column<string>(type: "TEXT", maxLength: 2, nullable: false),
                     DateOfBirth = table.Column<DateTime>(type: "TEXT", nullable: false),

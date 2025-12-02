@@ -99,6 +99,12 @@ The `SpaProxy` will automatically forward requests to the back-end API.
 ```bash
    $ ~ docker compose rm --all --force --volumes
 ```
+7. Clear absolutely all Docker data (optional)
+```bash
+   $ ~ docker compose rm --force --stop --volumes ; 
+   docker rmi project-heelmeesters-backend:latest project-heelmeesters-client:latest --force ; 
+   docker volume rm project-heelmeesters_mssqldata --force
+```
 
 ---
 

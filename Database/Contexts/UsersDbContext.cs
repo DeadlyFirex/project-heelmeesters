@@ -33,10 +33,5 @@ namespace project_heelmeesters.Server.Database.Contexts
                 // Join table name
                 .UsingEntity(j => j.ToTable("UserUserSpecialism"));
         }
-
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        { 
-            
-        }
     }
 }

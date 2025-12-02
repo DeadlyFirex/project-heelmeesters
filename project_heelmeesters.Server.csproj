@@ -32,9 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="Client\project_heelmeesters.Client.esproj">
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
+<!--    <ProjectReference Include="Client\project_heelmeesters.Client.esproj">-->
+<!--      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>-->
+<!--    </ProjectReference>-->
   </ItemGroup>
 
   <ItemGroup>
@@ -50,5 +50,9 @@
     <Content                    Remove="Tests\**" />
     <None                       Remove="Tests\**" />
     <_ContentIncludedByDefault  Remove="Tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Models\Abstract\" />
   </ItemGroup>
 </Project>

@@ -11,7 +11,7 @@ using project_heelmeesters.Server.Database.Contexts;
 namespace project_heelmeesters.Server.Migrations
 {
     [DbContext(typeof(UsersDbContext))]
-    [Migration("20251202021312_CreateUsersTable")]
+    [Migration("20251202185932_CreateUsersTable")]
     partial class CreateUsersTable
     {
         /// <inheritdoc />
@@ -68,12 +68,17 @@ namespace project_heelmeesters.Server.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Gender")
                         .IsRequired()
                         .HasMaxLength(2)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");

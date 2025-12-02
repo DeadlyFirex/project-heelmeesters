@@ -1,8 +1,9 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Database.DTO;
+using project_heelmeesters.Server.Models.DTO.User;
 using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
@@ -112,7 +113,8 @@ public class UserSeeder : IDataSeeder
             var user = new User
             {
                 Id = dto.Id,
-                Name = dto.Name,
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
                 Email = dto.Email,
                 Gender = dto.Gender,
                 DateOfBirth = dto.DateOfBirth,
@@ -121,7 +123,7 @@ public class UserSeeder : IDataSeeder
             };
 
             // Attach roles by code
-            if (dto.Roles != null && dto.Roles.Count > 0)
+            if (dto.Roles.Count > 0)
             {
                 var roleEntities = await context.UserRole
                     .Where(r => dto.Roles.Contains(r.Code))
@@ -134,7 +136,7 @@ public class UserSeeder : IDataSeeder
             }
 
             // Attach specialisms by code
-            if (dto.Specializations != null && dto.Specializations.Count > 0)
+            if (dto.Specializations.Count > 0)
             {
                 var specEntities = await context.UserSpecialism
                     .Where(s => dto.Specializations.Contains(s.Code))

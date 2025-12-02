@@ -1,0 +1,142 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.Form.Employee;
+using project_heelmeesters.Server.Models.Form.User;
+using project_heelmeesters.Server.Models.Response;
+using project_heelmeesters.Server.Services;
+
+namespace project_heelmeesters.Server.Controllers;
+
+[ApiController]
+[Route("auth")]
+public class AuthController : ControllerBase
+{
+    private readonly UsersDbContext _context;
+    private readonly PasswordService _passwordService;
+    private readonly JwtService _jwtService;
+
+    public AuthController(
+        UsersDbContext context,
+        PasswordService passwordService,
+        JwtService jwtService)
+    {
+        _context = context;
+        _passwordService = passwordService;
+        _jwtService = jwtService;
+    }
+        
+    // POST /auth/register
+    [HttpPost]
+    [Route("register")]
+    public async Task<IActionResult> Register([FromBody] UserRegisterForm dto)
+    {
+        if (await _context.User.AnyAsync(u => u.Email.Equals(dto.Email.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+            return Conflict(new { error = "Email already in use." });
+            
+        var user = new User
+        {
+            FirstName = dto.FirstName,
+            LastName = dto.LastName,
+            Email = dto.Email,
+            Gender = dto.Gender,
+            DateOfBirth = dto.DateOfBirth,
+            PasswordHash = _passwordService.Hash(dto.Password),
+            Roles = new List<UserRole>() {_context.UserRole.FirstOrDefault(r => r.Code == "PAIT")!},
+            Specializations = new List<UserSpecialism>() {},
+            BigNumber = null
+        };
+
+        try
+        {
+            _context.User.Add(user);
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new
+            {
+                error = "Internal servererror during attempt to save the user."
+            });
+        }
+
+        var token = _jwtService.GenerateToken(user);
+
+        return Ok(new UserAuthenticationResponse
+        {
+            Id = user.Id,
+            Email = user.Email,
+            Token = token
+        });
+    }
+    
+    // POST /auth/register
+    [HttpPost]
+    [Route("employee/register")]
+    public async Task<IActionResult> Register([FromBody] EmployeeRegisterForm dto)
+    {
+        if (await _context.User.AnyAsync(u => u.Email.Equals(dto.Email.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+            return Conflict(new { error = "Email already in use." });
+            
+        var user = new User
+        {
+            FirstName = dto.FirstName,
+            LastName = dto.LastName,
+            Email = dto.Email,
+            Gender = dto.Gender,
+            DateOfBirth = dto.DateOfBirth,
+            PasswordHash = _passwordService.Hash(dto.Password),
+            Roles = new List<UserRole>() {_context.UserRole.FirstOrDefault(r => r.Code == "GPAA")!},
+            Specializations = new List<UserSpecialism>() {_context.UserSpecialism.FirstOrDefault(r => r.Code == "GENR")!},
+            BigNumber = dto.BigNumber
+        };
+
+        try
+        {
+            _context.User.Add(user);
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new
+            {
+                error = "Internal servererror during attempt to save the user."
+            });
+        }
+
+        var token = _jwtService.GenerateToken(user);
+
+        return Ok(new UserAuthenticationResponse
+        {
+            Id = user.Id,
+            Email = user.Email,
+            Token = token
+        });
+    }
+
+    // POST /auth/login
+    [HttpPost]
+    [Route("login")]
+    public async Task<IActionResult> Login([FromBody] UserLoginForm response)
+    {
+        var user = await _context.User.Include(user => user.Roles).FirstOrDefaultAsync(
+            u => u.Email.ToLower() == response.Email.Trim().ToLower()
+        );
+
+        if (user == null || string.IsNullOrEmpty(user.PasswordHash) ||
+            !_passwordService.Verify(response.Password, user.PasswordHash))
+        {
+            return Unauthorized( new { error = "Invalid login details." } );
+        }
+
+        var token = _jwtService.GenerateToken(user);
+
+        return Ok(new UserAuthenticationResponse
+        {
+            Id = user.Id,
+            Email = user.Email,
+            Token = token
+        });
+    }
+}

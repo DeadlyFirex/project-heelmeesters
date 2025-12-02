@@ -8,7 +8,10 @@ namespace project_heelmeesters.Server.Database.Models
         public int Id { get; set; }
         
         [Required, MaxLength(100)]
-        public required string Name { get; set; }
+        public required string FirstName { get; set; }
+        
+        [Required, MaxLength(100)]
+        public required string LastName { get; set; }
         
         [Required, MaxLength(200)]
         public required string Email { get; set; }
@@ -20,7 +23,7 @@ namespace project_heelmeesters.Server.Database.Models
         public required DateTime DateOfBirth { get; set; }
         
         [Required, MaxLength(500)]
-        public required string PasswordHash { get; set; } = string.Empty;
+        public required string PasswordHash { get; set; }
         
         // Many-to-many relationship between Users and UserRole
         public ICollection<UserRole> Roles { get; set; } = new HashSet<UserRole>();
