@@ -1,0 +1,35 @@
+[
+  {
+    "Id": 1,
+    "Name": "Patient Patientington",
+    "Email": "patient@patient.com",
+    "Gender": "FM",
+    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "PasswordHash": "",
+    "Roles": ["PAIT"],
+    "Specializations": [],
+    "BigNumber": null
+  },
+  {
+    "Id": 2,
+    "Name": "General Practitioner General Practitionerton",
+    "Email": "gp@gp.com",
+    "Gender": "ML",
+    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "PasswordHash": "",
+    "Roles": ["GPAA"],
+    "Specializations": ["GENR"],
+    "BigNumber": "01234567890"
+  },
+  {
+    "Id": 3,
+    "Name": "Specialist Specialistton",
+    "Email": "specialist@specialist.com",
+    "Gender": "FM",
+    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "PasswordHash": "",
+    "Roles": ["SPEC"],
+    "Specializations": ["CARD", "DERM"],
+    "BigNumber": "09876543210"
+  }
+]

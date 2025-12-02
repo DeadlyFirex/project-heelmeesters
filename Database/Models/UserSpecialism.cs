@@ -1,20 +1,22 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using project_heelmeesters.Server.Database.Models.Join;
 
 namespace project_heelmeesters.Server.Database.Models
 {
-    public class UsersSpecialisms
+    public class UserSpecialism
     {
         [Key]
         public required int Id { get; set; }
         
         [Required, MaxLength(100)]
         public required string Name { get; set; }
+        
+        [Required, MaxLength(250)]
+        public required string Description { get; set; }
 
-        [Required, MaxLength(100)]
+        [Required, MaxLength(4)]
         public required string Code { get; set; }
-
-        // Navigation: many\-to\-many
-        public ICollection<UserUserSpecialism> UserUsers { get; set; } = new List<UserUserSpecialism>();
+        
+        // Many-to-many relationship between UserSpecialism and User
+        public ICollection<User> Users { get; set; } = new HashSet<User>();
     }
 }

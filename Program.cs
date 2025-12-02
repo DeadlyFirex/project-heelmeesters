@@ -1,7 +1,8 @@
-﻿using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Database.Seeders;
+using project_heelmeesters.Server.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,89 +10,71 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddLogging(builder =>
-    builder.AddDebug()
+builder.Services.AddLogging(loggingBuilder =>
+    loggingBuilder.AddDebug()
            .AddConsole()
            .SetMinimumLevel(LogLevel.Information)
 );
 builder.Services.AddHttpLogging(o => { });
 
-// Haal de connection string op (environment variable krijgt prioriteit)
-var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL") ??
-                       builder.Configuration.GetConnectionString("UsersDb");
-
+// Retrieve the connection string from environment variable
+var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
+// TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
 Console.WriteLine($"Connection string: {connectionString}");
 
-// Functie om te testen of SQL Server bereikbaar is
-bool CanConnectToSqlServer(string cs)
-{
-    try
-    {
-        using var conn = new SqlConnection(cs);
-        conn.Open();
-        return true;
-    }
-    catch
-    {
-        return false;
-    }
-}
-
-// Bepaal welke database gebruikt gaat worden
-var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) && CanConnectToSqlServer(connectionString);
-
+// Decide whether to use a remote SQL Server or local SQLite
+var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) && DatabaseUtilities.TestDatabaseConnection(connectionString);
 if (useSqlServer)
 {
-    Console.WriteLine("SQL Server bereikbaar → gebruik SQL Server");
+    Console.WriteLine("Using SQL Server database");
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.UseSqlServer(connectionString));
 }
 else
 {
-    Console.WriteLine("SQL Server NIET bereikbaar → val terug op SQLite");
+    Console.WriteLine("Using SQLite database");
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-               .UseSqlite("Data Source=ph.db"));
+               .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
 }
+
+// Register the data seeder
+builder.Services.AddScoped<IDataSeeder, UserSeeder>();
 
 var app = builder.Build();
 
-// Zorg dat de database gemigreerd wordt bij opstarten
+// Ensure database is migrated on startup with retry logic
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
     var maxRetries = 10;
     var delay = TimeSpan.FromSeconds(5);
     var attempt = 0;
-    bool migrated = false;
-    Console.WriteLine("Start database migratie...");
 
-    while (!migrated && attempt < maxRetries)
+    for (int attempts = 0; attempts < maxRetries; attempts++)
     {
         try
         {
             db.Database.Migrate();
-            migrated = true;
-            Console.WriteLine("Database migratie succesvol.");
-        }
-        catch (SqlException ex)
-        {
-            attempt++;
-            Console.WriteLine($"Database niet bereikbaar (poging {attempt}/{maxRetries}): {ex.Message}");
-            if (attempt >= maxRetries)
-                throw; // Als alle pogingen mislukt zijn, stop
-            System.Threading.Thread.Sleep(delay);
+            Console.WriteLine("Database migrations successfully completed.");
+            break;
         }
         catch (Exception ex)
         {
-            // Voor SQLite en andere EF Core exceptions
             attempt++;
-            Console.WriteLine($"Migratie poging {attempt}/{maxRetries} mislukt: {ex.Message}");
+            Console.WriteLine($"Migration attempt {attempt}/{maxRetries} failed: {ex.Message}");
             if (attempt >= maxRetries)
                 throw;
-            System.Threading.Thread.Sleep(delay);
+            Thread.Sleep(delay);
         }
     }
+}
+
+// Run seeders at startup
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
+    await seeder.SeedAsync();
 }
 
 // Configure the HTTP request pipeline.

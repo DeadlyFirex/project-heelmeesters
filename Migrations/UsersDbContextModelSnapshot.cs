@@ -17,66 +17,47 @@ namespace project_heelmeesters.Server.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.11");
 
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.Join.UserUserRole", b =>
+            modelBuilder.Entity("UserUserRole", b =>
                 {
-                    b.Property<int>("UserId")
+                    b.Property<int>("RolesId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("RoleId")
+                    b.Property<int>("UsersId")
                         .HasColumnType("INTEGER");
 
-                    b.HasKey("UserId", "RoleId");
+                    b.HasKey("RolesId", "UsersId");
 
-                    b.HasIndex("RoleId");
+                    b.HasIndex("UsersId");
 
-                    b.ToTable("UserUserRoles", (string)null);
+                    b.ToTable("UserUserRole", (string)null);
                 });
 
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.Join.UserUserSpecialism", b =>
+            modelBuilder.Entity("UserUserSpecialism", b =>
                 {
-                    b.Property<int>("UserId")
+                    b.Property<int>("SpecializationsId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("SpecialismId")
+                    b.Property<int>("UsersId")
                         .HasColumnType("INTEGER");
 
-                    b.HasKey("UserId", "SpecialismId");
+                    b.HasKey("SpecializationsId", "UsersId");
 
-                    b.HasIndex("SpecialismId");
+                    b.HasIndex("UsersId");
 
-                    b.ToTable("UserUserSpecialisms", (string)null);
+                    b.ToTable("UserUserSpecialism", (string)null);
                 });
 
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.UserRoles", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("Employee")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("UserRoles");
-                });
-
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.Users", b =>
+            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("BigNumber")
-                        .HasMaxLength(50)
+                        .HasMaxLength(11)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("BirthDate")
+                    b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Email")
@@ -85,7 +66,8 @@ namespace project_heelmeesters.Server.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Gender")
-                        .HasMaxLength(50)
+                        .IsRequired()
+                        .HasMaxLength(2)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -98,21 +80,12 @@ namespace project_heelmeesters.Server.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Specialisme")
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("User");
                 });
 
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.UsersSpecialisms", b =>
+            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.UserRole", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -120,7 +93,41 @@ namespace project_heelmeesters.Server.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Employee")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
                         .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserRole");
+                });
+
+            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.UserSpecialism", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(250)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -130,62 +137,37 @@ namespace project_heelmeesters.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UsersSpecialisms");
+                    b.ToTable("UserSpecialism");
                 });
 
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.Join.UserUserRole", b =>
+            modelBuilder.Entity("UserUserRole", b =>
                 {
-                    b.HasOne("project_heelmeesters.Server.Database.Models.UserRoles", "Role")
-                        .WithMany("UserUsers")
-                        .HasForeignKey("RoleId")
+                    b.HasOne("project_heelmeesters.Server.Database.Models.UserRole", null)
+                        .WithMany()
+                        .HasForeignKey("RolesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("project_heelmeesters.Server.Database.Models.Users", "User")
-                        .WithMany("UserRoles")
-                        .HasForeignKey("UserId")
+                    b.HasOne("project_heelmeesters.Server.Database.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UsersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("UserUserSpecialism", b =>
+                {
+                    b.HasOne("project_heelmeesters.Server.Database.Models.UserSpecialism", null)
+                        .WithMany()
+                        .HasForeignKey("SpecializationsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Role");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.Join.UserUserSpecialism", b =>
-                {
-                    b.HasOne("project_heelmeesters.Server.Database.Models.UsersSpecialisms", "Specialism")
-                        .WithMany("UserUsers")
-                        .HasForeignKey("SpecialismId")
+                    b.HasOne("project_heelmeesters.Server.Database.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UsersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.HasOne("project_heelmeesters.Server.Database.Models.Users", "User")
-                        .WithMany("UserSpecialisms")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Specialism");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.UserRoles", b =>
-                {
-                    b.Navigation("UserUsers");
-                });
-
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.Users", b =>
-                {
-                    b.Navigation("UserRoles");
-
-                    b.Navigation("UserSpecialisms");
-                });
-
-            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.UsersSpecialisms", b =>
-                {
-                    b.Navigation("UserUsers");
                 });
 #pragma warning restore 612, 618
         }

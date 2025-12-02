@@ -19,7 +19,6 @@
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.11" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.3.1" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
     <!-- Space -->
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.1" />
@@ -29,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Client\project_heelmeesters.Client.esproj">
+    <ProjectReference Include="Client\project_heelmeesters.Client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>
@@ -39,20 +38,12 @@
     <EmbeddedResource Remove="Client\**" />
     <Content Remove="Client\**" />
     <None Remove="Client\**" />
-    <_ContentIncludedByDefault Remove="Client\obj\project.assets.json" />
-    <_ContentIncludedByDefault Remove="Client\obj\project.packagespec.json" />
-    <_ContentIncludedByDefault Remove="Client\obj\project_heelmeesters.Client.esproj.nuget.dgspec.json" />
-    <_ContentIncludedByDefault Remove="Client\package-lock.json" />
-    <_ContentIncludedByDefault Remove="Client\package.json" />
-    <_ContentIncludedByDefault Remove="Client\tsconfig.app.json" />
-    <_ContentIncludedByDefault Remove="Client\tsconfig.json" />
-    <_ContentIncludedByDefault Remove="Client\tsconfig.node.json" />
+    <_ContentIncludedByDefault Remove="Client\**" />
+    
     <Compile Remove="Tests\**" />
     <EmbeddedResource Remove="Tests\**" />
     <Content Remove="Tests\**" />
     <None Remove="Tests\**" />
-    <_ContentIncludedByDefault Remove="Tests\obj\project.assets.json" />
-    <_ContentIncludedByDefault Remove="Tests\obj\project.packagespec.json" />
-    <_ContentIncludedByDefault Remove="Tests\obj\project_heelmeesters.Tests.csproj.nuget.dgspec.json" />
+    <_ContentIncludedByDefault Remove="Tests\**" />
   </ItemGroup>
 </Project>

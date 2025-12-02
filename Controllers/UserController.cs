@@ -7,20 +7,20 @@ namespace project_heelmeesters.Server.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class UsersController : ControllerBase
+    public class UserController : ControllerBase
     {
         private readonly UsersDbContext _context;
 
-        public UsersController(UsersDbContext context)
+        public UserController(UsersDbContext context)
         {
             _context = context;
         }
 
         // GET /users
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Users>>> GetUsers()
+        public async Task<ActionResult<IEnumerable<User>>> GetUsers()
         {
-            var users = await _context.Users.ToListAsync();
+            var users = await _context.User.ToListAsync();
             return Ok(users);
         }
     }
