@@ -55,3 +55,10 @@ nunit-*.xml
 
 # IDE's
 .idea/
+.vs/
+.vscode/
+
+# Databases
+*.db
+*.db-wal
+*.db-shm

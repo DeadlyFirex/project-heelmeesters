@@ -1,0 +1,24 @@
+# README
+## Database/Data
+This directory contains JSON files that hold seed data for the database.
+
+The `.json` files in this directory are used to seed the database with initial data. \
+Each file corresponds to a specific table or collection in the database.
+
+### File Descriptions
+- `users.json`: Contains initial user data including usernames, passwords, and roles.
+- `userRoles.json`: Defines the different roles available for users in the system.
+- `userSpecialism.json`: Lists the specialisms associated with users.\
+
+### Passwords
+For security reasons, all passwords in the `users.json` file are hashed, so they cannot be read in plain text. \
+For local usage, the following default passwords are setup
+
+| Email                     | Password   |
+|---------------------------|------------|
+| patient@patient.com       | patient    |
+| gp@gp.com                 | gp         |
+| specialist@specialist.com | specialist |
+| admin@admin.com           | admin      |
+
+
