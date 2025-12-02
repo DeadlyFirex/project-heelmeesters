@@ -51,8 +51,4 @@
     <None                       Remove="Tests\**" />
     <_ContentIncludedByDefault  Remove="Tests\**" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Models\Abstract\" />
-  </ItemGroup>
 </Project>
