@@ -5,13 +5,15 @@ namespace project_heelmeesters.Server.Database.Models
     public class Appointments
     {
         [Key]
-        public required int Id { get; set; }
+        public int Id { get; set; }
 
-        public required int PatientId { get; set; }
-        public User Patient { get; set; } = null!;
-
-        public required int DoctorId { get; set; }
-        public User Doctor { get; set; } = null!;
+        [Required]
+        public int PatientId { get; set; }
+        public User? Patient { get; set; }
+        
+        [Required]
+        public int DoctorId { get; set; }
+        public User? Doctor { get; set; }
         
         [Required]
         public required DateTime StartTime { get; set; }
