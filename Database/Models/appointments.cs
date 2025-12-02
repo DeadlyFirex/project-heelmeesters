@@ -8,10 +8,10 @@ namespace project_heelmeesters.Server.Database.Models
         public required int Id { get; set; }
 
         public required int PatientId { get; set; }
-        public Users Patient { get; set; } = null!;
+        public User Patient { get; set; } = null!;
 
         public required int DoctorId { get; set; }
-        public Users Doctor { get; set; } = null!;
+        public User Doctor { get; set; } = null!;
         
         [Required]
         public required DateTime StartTime { get; set; }

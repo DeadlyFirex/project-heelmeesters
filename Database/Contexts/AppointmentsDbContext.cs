@@ -14,7 +14,7 @@ namespace project_heelmeesters.Server.Database.Contexts
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Users
-            modelBuilder.Entity<Users>(entity =>
+            modelBuilder.Entity<User>(entity =>
             {
                 entity.ToTable("Users");
                 entity.HasKey(u => u.Id);
