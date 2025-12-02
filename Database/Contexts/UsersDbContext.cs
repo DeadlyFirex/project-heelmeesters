@@ -89,7 +89,7 @@ namespace project_heelmeesters.Server.Database.Contexts
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        { 
+        {
             /*
              *             // Seeders
                // Roles
@@ -190,7 +190,7 @@ namespace project_heelmeesters.Server.Database.Contexts
                        entity.Property(e => e.Code).HasColumnType("TEXT");
                    });
                }
-             */
+             
             optionsBuilder.UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=EFDataSeeding;Trusted_Connection=True;ConnectRetryCount=0")
                 .UseSeeding((context, _) =>
                 {
@@ -210,6 +210,7 @@ namespace project_heelmeesters.Server.Database.Contexts
                         await context.SaveChangesAsync(cancellationToken);
                     }
                 });
+            */
         }
     }
 }
