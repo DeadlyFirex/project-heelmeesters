@@ -91,7 +91,7 @@ The `SpaProxy` will automatically forward requests to the back-end API.
 ```
 4. Access the front-end at `http://localhost:80` by default.
 > Remove the `--volumes` argument to keep the database data intact.
-5. Stoping the containers
+5. Stopping the containers
 ```bash
    $ ~ docker compose down --volumes --remove-orphans
 ```

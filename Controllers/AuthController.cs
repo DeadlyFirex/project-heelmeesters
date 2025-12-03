@@ -107,7 +107,7 @@ public class AuthController : ControllerBase
         {
             return StatusCode(500, new
             {
-                error = "Internal servererror during attempt to save the user."
+                error = "Internal server error during attempt to save the user."
             });
         }
 

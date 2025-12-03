@@ -92,9 +92,8 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
-    var maxRetries = 3;
+    const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
-    var attempt = 0;
 
     for (var attempts = 0; attempts < maxRetries; attempts++)
         try
@@ -105,10 +104,7 @@ using (var scope = app.Services.CreateScope())
         }
         catch (Exception ex)
         {
-            attempt++;
-            Console.WriteLine($"Migration attempt {attempt}/{maxRetries} failed: {ex.Message}");
-            if (attempt >= maxRetries)
-                throw;
+            Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
             Thread.Sleep(delay);
         }
 }
