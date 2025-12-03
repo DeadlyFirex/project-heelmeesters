@@ -11,8 +11,8 @@ using project_heelmeesters.Server.Database.Contexts;
 namespace project_heelmeesters.Server.Migrations.InsurersDb
 {
     [DbContext(typeof(InsurersDbContext))]
-    [Migration("20251203085005_createInsurersTable")]
-    partial class createInsurersTable
+    [Migration("20251203142843_CreateInsurerDb")]
+    partial class CreateInsurerDb
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

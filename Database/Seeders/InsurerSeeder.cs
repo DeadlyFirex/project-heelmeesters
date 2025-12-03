@@ -21,7 +21,7 @@ public class InsurerSeeder : IDataSeeder
     {
         _serviceProvider = serviceProvider;
         _env = env;
-        _basePath = Path.Combine(_env.ContentRootPath, "Database/Data");
+        _basePath = Path.Combine(_env.ContentRootPath, "Database/Data/insurer.json");
     }
 
     public async Task SeedAsync()
@@ -35,10 +35,9 @@ public class InsurerSeeder : IDataSeeder
         await SeedInsurersAsync(context, userContext);
     }
 
-
     private async Task SeedInsurersAsync(InsurersDbContext context, UsersDbContext userContext)
     {
-        var path = Path.Combine(_basePath, _basePaths["Insurer"]);
+        var path = _basePath;
         if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);
@@ -63,11 +62,11 @@ public class InsurerSeeder : IDataSeeder
                 Email = dto.Email,
             };
 
-            // Attatch users by Id
+            // Attach users by Id
             if (dto.Users.Count > 0)
             {
                 var userEntities = await userContext.User
-                    .Where(u => dto.Users.Contains(u.Id.ToString()))
+                    .Where(u => dto.Users.Contains(u.Id))
                     .ToListAsync();
 
                 foreach (var user in userEntities)

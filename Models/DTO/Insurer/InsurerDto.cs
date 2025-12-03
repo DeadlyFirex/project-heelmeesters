@@ -12,6 +12,6 @@ namespace project_heelmeesters.Server.Models.DTO.Insurer
 
         public required string Email { get; set; }
 
-        public required List<string> Users { get; set; }
+        public required List<int> Users { get; set; }
     }
 }
