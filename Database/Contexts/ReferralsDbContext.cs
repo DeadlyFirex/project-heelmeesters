@@ -34,7 +34,7 @@ namespace project_heelmeesters.Server.Database.Contexts
             modelBuilder.Entity<Referral>()
                 .HasOne(t => t.Treatment)
                 .WithMany()
-                .HasForeignKey(tr => tr.TreatmentCode);
+                .HasForeignKey(tr => tr.TreatmentId);
         }
     }
 }

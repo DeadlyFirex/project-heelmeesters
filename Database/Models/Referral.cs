@@ -8,8 +8,11 @@ namespace project_heelmeesters.Server.Database.Models
         [Key]
         public int Id { get; set; }
 
+        [Required, MaxLength(10)]
+        public required string ReferralCode { get; set; }
+
         [Required, MaxLength(5)]
-        public required string TreatmentCode { get; set; }
+        public required string TreatmentId { get; set; }
         public required Treatment Treatment { get; set; }
 
         [Required, MaxLength(250)]
