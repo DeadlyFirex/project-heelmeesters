@@ -1,0 +1,26 @@
+[
+  {
+    "Id": 1,
+    "ReferralCode": "0123456789",
+    "TreatmentId": 1,
+    "Description": "Consult hart i.v.m. pijn in de borst",
+    "GeneralPractitionerId": 2,
+    "PatientId": 1
+  },
+  {
+    "Id": 2,
+    "ReferralCode": "9876543210",
+    "TreatmentId": 2,
+    "Description": "Huiduitslag op de armen",
+    "GeneralPractitionerId": 2,
+    "PatientId": 1
+  },
+  {
+     "Id": 3,
+    "ReferralCode": "4567891230",
+    "TreatmentId": 29,
+    "Description": "Patiënt screenen op diabetes",
+    "GeneralPractitionerId": 2,
+    "PatientId": 1
+  }
+]

@@ -13,7 +13,7 @@ namespace project_heelmeesters.Server.Database.Models
 
         [Required, MaxLength(5)]
         public required string TreatmentId { get; set; }
-        public required Treatment Treatment { get; set; }
+        public Treatment Treatment { get; set; }
 
         [Required, MaxLength(250)]
         public required string Description { get; set; }
@@ -23,10 +23,10 @@ namespace project_heelmeesters.Server.Database.Models
 
         [Required]
         public required int GeneralPractitionerId { get; set; }
-        public required User GeneralPractitioner { get; set; }
+        public User GeneralPractitioner { get; set; }
 
         [Required]
         public required int PatientId { get; set; }
-        public required User Patient { get; set; }
+        public User Patient { get; set; }
     }
 }
