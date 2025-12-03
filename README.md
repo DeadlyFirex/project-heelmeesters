@@ -35,7 +35,8 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 
 ## Building
 #### .NET SDK
-> Ensure [.NET10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is installed on your system
+> Ensure [.NET10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is installed on your system \
+> Ensure [NodeJS](https://nodejs.org/en/download/) (with `npm`) is installed on your system
 1. Navigate to the repository root
 2. Install NuGet packages:
 ```bash
@@ -71,21 +72,58 @@ The `SpaProxy` will automatically forward requests to the back-end API.
 ```bash
    $ ~ docker compose build --with-dependencies --no-cache
 ```
+> Due to a Windows Docker bug, you may need to run the `npm run build` command
+2. Build the VueJS front-end
+```bash
+   $ ~ cd Client/
+   $ ~ npm ci
+   $ ~ npm run build
+```
 > By default, this will detach the containers from your terminal, \
 > To run in the foreground, remove the `--detach` argument.
-2. Run the Docker containers
+3. Run the Docker containers
 ```bash
    $ ~ docker compose up --detach
 ```
-3. Access the logs (optional):
+3. Access the logs (optional)
 ```bash
    $ ~ docker compose logs -f
 ```
 4. Access the front-end at `http://localhost:80` by default.
 > Remove the `--volumes` argument to keep the database data intact.
-5. To stop the containers, run:
+5. Stopping the containers
 ```bash
    $ ~ docker compose down --volumes --remove-orphans
+```
+6. Removing all images (optional)
+```bash
+   $ ~ docker compose rm --all --force --volumes
+```
+7. Clear absolutely all Docker data (optional)
+```bash
+   $ ~ docker compose rm --force --stop --volumes ; 
+   docker rmi project-heelmeesters-backend:latest project-heelmeesters-client:latest --force ; 
+   docker volume rm project-heelmeesters_mssqldata --force
+```
+
+---
+
+## Development
+### Databases
+By default, the application is configured to use an `MSSQL` database. \
+If the application is run via `Docker`, an MSSQL container will be created automatically. \
+Instead, if running locally and no valid connection string is provided, a local SQLite database will be used. \
+#### Development
+To create and update the database schema, use Entity Framework Core migrations. \
+> Ensure that no other instances of the application are running when applying migrations. \
+> If using SQLite locally, ensure the database file is not locked by another process.
+1. Create a new migrations
+```bash
+   $ ~ dotnet ef migrations add <MigrationName> --project project_heelmeesters.Server.csproj --startup-project project_heelmeesters.Server.csproj 
+```
+2. Apply pending migrations to the database
+```bash
+   $ ~ dotnet ef database update --project project_heelmeesters.Server.csproj --startup-project project_heelmeesters.Server.csproj 
 ```
 
 ---

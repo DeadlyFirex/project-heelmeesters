@@ -1,0 +1,50 @@
+[
+  {
+    "Id": 1,
+    "Name": "General care",
+    "Description": "Primary and routine patient care",
+    "Code": "GENR"
+  },
+  {
+    "Id": 2,
+    "Name": "Cardiology",
+    "Description": "Diagnosis and treatment of heart conditions",
+    "Code": "CARD"
+  },
+  {
+    "Id": 3,
+    "Name": "Dermatology",
+    "Description": "Treatment of skin, hair and nail disorders",
+    "Code": "DERM"
+  },
+  {
+    "Id": 4,
+    "Name": "Neurology",
+    "Description": "Disorders of the nervous system",
+    "Code": "NEUR"
+  },
+  {
+    "Id": 5,
+    "Name": "Pediatrics",
+    "Description": "Medical care for infants, children, and adolescents",
+    "Code": "PEDI"
+  },
+  {
+    "Id": 6,
+    "Name": "Oncology",
+    "Description": "Diagnosis and treatment of cancer",
+    "Code": "ONCO"
+  },
+  {
+    "Id": 7,
+    "Name": "Orthopedics",
+    "Description": "Musculoskeletal system disorders",
+    "Code": "ORTH"
+  },
+  {
+    "Id": 8,
+    "Name": "Psychiatry",
+    "Description": "Mental health and emotional disorders",
+    "Code": "PSYC"
+  }
+]

@@ -1,6 +1,6 @@
 {
-  "name": "vueapp11.client",
-  "version": "0.0.0",
+  "name": "project_heelmeesters.client",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,7 +15,9 @@
     "lint": "eslint . --fix --cache"
   },
   "dependencies": {
-    "vue": "^3.5.22"
+    "axios": "^1.13.2",
+    "vue": "^3.5.22",
+    "vue-router": "^4.6.3"
   },
   "devDependencies": {
     "@tsconfig/node22": "^22.0.2",

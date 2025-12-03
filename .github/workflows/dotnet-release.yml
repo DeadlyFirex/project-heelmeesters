@@ -22,7 +22,7 @@ jobs:
     - name: Restore dependencies
       run: dotnet restore project_heelmeesters.sln --force
     - name: Build
-      run: dotnet build project_heelmeesters.sln --self-contained --configuration Release
+      run: dotnet build project_heelmeesters.sln --configuration Release
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:

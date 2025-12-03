@@ -60,3 +60,5 @@ nunit-*.xml
 
 # Databases
 *.db
+*.db-wal
+*.db-shm
