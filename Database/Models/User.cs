@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace project_heelmeesters.Server.Database.Models
 {
@@ -24,6 +25,13 @@ namespace project_heelmeesters.Server.Database.Models
         
         [Required, MaxLength(500)]
         public required string PasswordHash { get; set; }
+
+        [Required]
+        [ForeignKey(nameof(Insurer))]
+        public int InsurerId { get; set; }
+
+        // Many-to-one relationship between Users and Insurer
+        public Insurer Insurer { get; set; }
         
         // Many-to-many relationship between Users and UserRole
         public ICollection<UserRole> Roles { get; set; } = new HashSet<UserRole>();
