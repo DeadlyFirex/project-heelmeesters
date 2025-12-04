@@ -1,0 +1,42 @@
+[
+  {
+    "Id": 1,
+    "PatientId": 1,
+    "AppointmentId": 1,
+    "SpecialistId": 3,
+    "InsurerIdentifier": "INS-001",
+    "CreatedAt": "2025-01-01T00:00:00Z",
+    "SubmittedAt": null,
+    "Lines": [
+      {
+        "Id": 1,
+        "TreatmentCode": "CONSULT",
+        "Description": "Initial consultation",
+        "TreatmentAmount": 75.00
+      },
+      {
+        "Id": 2,
+        "TreatmentCode": "LAB",
+        "Description": "Basic lab work",
+        "TreatmentAmount": 35.50
+      }
+    ]
+  },
+  {
+    "Id": 2,
+    "PatientId": 1,
+    "AppointmentId": 2,
+    "SpecialistId": 3,
+    "InsurerIdentifier": "INS-001",
+    "CreatedAt": "2025-01-10T00:00:00Z",
+    "SubmittedAt": "2025-01-11T00:00:00Z",
+    "Lines": [
+      {
+        "Id": 3,
+        "TreatmentCode": "FOLLOWUP",
+        "Description": "Follow-up consultation",
+        "TreatmentAmount": 60.00
+      }
+    ]
+  }
+]

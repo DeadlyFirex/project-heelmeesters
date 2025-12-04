@@ -13,40 +13,45 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:55050")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        });
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-
 builder.Services.AddLogging(loggingBuilder =>
     loggingBuilder.AddDebug()
         .AddConsole()
         .SetMinimumLevel(LogLevel.Information)
 );
-
-builder.Services.AddHttpLogging(_ => { });
-
+builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
-
-// Existing user seeder
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
+// TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
 Console.WriteLine($"Connection string: {connectionString}");
 
 // Decide whether to use a remote SQL Server or local SQLite
 var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
-
 if (useSqlServer)
 {
     Console.WriteLine("Using SQL Server database");
-
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlServer(connectionString));
 
-    // EXTRA: register DeclarationsDbContext (same provider/connection)
+    // Declarations use the same SQL Server database
     builder.Services.AddDbContext<DeclarationsDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlServer(connectionString));
@@ -54,17 +59,14 @@ if (useSqlServer)
 else
 {
     Console.WriteLine("Using SQLite database");
-
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlite("Data Source=ph.db")
-            .EnableSensitiveDataLogging());
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
 
-    // EXTRA: register DeclarationsDbContext (same SQLite file)
+    // Declarations use the same SQLite database
     builder.Services.AddDbContext<DeclarationsDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlite("Data Source=ph.db")
-            .EnableSensitiveDataLogging());
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
 }
 
 // JWT configuration
@@ -90,56 +92,44 @@ builder.Services.AddAuthentication(options =>
 
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey ?? string.Empty))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey ?? string.Empty))
         };
     });
 
 var app = builder.Build();
 
-// Ensure databases are migrated on startup
+// Ensure database is migrated on startup with retry logic
 using (var scope = app.Services.CreateScope())
 {
-    var usersDb = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+    var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
     var declarationsDb = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
-
-    var maxRetries = 3;
+    const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
-    var attempt = 0;
 
     for (var attempts = 0; attempts < maxRetries; attempts++)
-    {
         try
         {
-            usersDb.Database.Migrate();
+            db.Database.Migrate();
             declarationsDb.Database.Migrate();
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }
         catch (Exception ex)
         {
-            attempt++;
-            Console.WriteLine($"Migration attempt {attempt}/{maxRetries} failed: {ex.Message}");
-            if (attempt >= maxRetries)
-            {
-                throw;
-            }
-
+            Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
             Thread.Sleep(delay);
         }
-    }
 }
 
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    // Existing user seeder
-    var userSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
-    await userSeeder.SeedAsync();
+    var seeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
+    await seeder.SeedAsync();
 
-    // EXTRA: run declaration seeder
+    var env = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
     var declarationsDb = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
-    await DeclarationSeeder.SeedAsync(declarationsDb);
+    await DeclarationSeeder.SeedAsync(declarationsDb, env);
 }
 
 // Configure the HTTP request pipeline.
@@ -153,9 +143,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseAuthentication();
+app.UseCors("AllowFrontend");
 app.UseAuthorization();
-
 app.MapControllers();
 app.MapFallbackToFile("/index.html");
 
