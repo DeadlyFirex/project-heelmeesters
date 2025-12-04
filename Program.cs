@@ -34,7 +34,12 @@ builder.Services.AddLogging(loggingBuilder =>
 builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
+
+// bestaande user seeder
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+
+// nieuwe declaration seeder (zelfde patroon als UserSeeder)
+builder.Services.AddScoped<DeclarationSeeder>();
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
@@ -124,12 +129,11 @@ using (var scope = app.Services.CreateScope())
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    var seeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
-    await seeder.SeedAsync();
+    var userSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
+    await userSeeder.SeedAsync();
 
-    var env = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
-    var declarationsDb = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
-    await DeclarationSeeder.SeedAsync(declarationsDb, env);
+    var declarationSeeder = scope.ServiceProvider.GetRequiredService<DeclarationSeeder>();
+    await declarationSeeder.SeedAsync();
 }
 
 // Configure the HTTP request pipeline.

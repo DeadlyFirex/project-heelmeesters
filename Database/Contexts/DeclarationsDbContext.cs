@@ -16,6 +16,11 @@ namespace project_heelmeesters.Server.Database.Contexts
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Declaration>()
+                .HasMany(d => d.Lines)
+                .WithOne(l => l.Declaration)
+                .HasForeignKey(l => l.DeclarationId);
         }
     }
 }

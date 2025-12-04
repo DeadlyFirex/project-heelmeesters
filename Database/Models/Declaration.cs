@@ -20,8 +20,8 @@ public class Declaration
     public required int SpecialistId { get; set; }
 
     // Identifier or foreign key to the insurer
-    [Required, MaxLength(100)]
-    public required string InsurerIdentifier { get; set; }
+    [Required]
+    public required int InsurerId { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

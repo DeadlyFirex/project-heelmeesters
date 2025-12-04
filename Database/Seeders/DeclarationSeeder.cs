@@ -6,43 +6,52 @@ using project_heelmeesters.Server.Models.DTO.Declaration;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
-public static class DeclarationSeeder
+public class DeclarationSeeder
 {
-    private const string DataFileName = "declaration.json";
+    private const string DeclarationsFileName = "declaration.json";
+    private const string DeclarationLinesFileName = "declarationLine.json";
 
-    public static async Task SeedAsync(
-        DeclarationsDbContext context,
-        IHostEnvironment env,
-        CancellationToken cancellationToken = default)
+    private readonly DeclarationsDbContext _context;
+    private readonly IHostEnvironment _env;
+    private readonly string _basePath;
+
+    public DeclarationSeeder(DeclarationsDbContext context, IHostEnvironment env)
     {
-        // Avoid reseeding when declarations already exist
-        if (await context.Declaration.AnyAsync(cancellationToken))
+        _context = context;
+        _env = env;
+        _basePath = Path.Combine(_env.ContentRootPath, "Database", "Data");
+    }
+
+    public async Task SeedAsync()
+    {
+        await SeedDeclarationsAsync();
+        await SeedDeclarationLinesAsync();
+    }
+
+    private async Task SeedDeclarationsAsync()
+    {
+        // If there are already declarations, skip seeding
+        if (await _context.Declaration.AnyAsync())
         {
             return;
         }
 
-        var basePath = Path.Combine(env.ContentRootPath, "Database", "Data");
-        var path = Path.Combine(basePath, DataFileName);
-
+        var path = Path.Combine(_basePath, DeclarationsFileName);
         if (!File.Exists(path))
         {
             return;
         }
 
-        var json = await File.ReadAllTextAsync(path, cancellationToken);
+        var json = await File.ReadAllTextAsync(path);
 
-        var items = JsonSerializer.Deserialize<List<DeclarationSeedDto>>(json,
-            new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            }) ?? new List<DeclarationSeedDto>();
+        var items = JsonSerializer.Deserialize<List<DeclarationSeedDto>>(
+                       json,
+                       new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                   ) ?? new List<DeclarationSeedDto>();
 
         foreach (var dto in items)
         {
-            // Simple “already exists?” check
-            var exists = await context.Declaration
-                .AnyAsync(d => d.Id == dto.Id, cancellationToken);
-
+            var exists = await _context.Declaration.AnyAsync(d => d.Id == dto.Id);
             if (exists)
             {
                 continue;
@@ -54,30 +63,58 @@ public static class DeclarationSeeder
                 PatientId = dto.PatientId,
                 AppointmentId = dto.AppointmentId,
                 SpecialistId = dto.SpecialistId,
-                InsurerIdentifier = dto.InsurerIdentifier,
+                InsurerId = dto.InsurerId,
                 CreatedAt = dto.CreatedAt,
                 SubmittedAt = dto.SubmittedAt
             };
 
-            foreach (var lineDto in dto.Lines)
-            {
-                declaration.Lines.Add(new DeclarationLine
-                {
-                    Id = lineDto.Id,
-
-                    // Link this line to its parent declaration
-                    DeclarationId = declaration.Id,
-                    Declaration = declaration,
-
-                    TreatmentCode = lineDto.TreatmentCode,
-                    Description = lineDto.Description,
-                    TreatmentAmount = lineDto.TreatmentAmount
-                });
-            }
-
-            context.Declaration.Add(declaration);
+            _context.Declaration.Add(declaration);
         }
 
-        await context.SaveChangesAsync(cancellationToken);
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task SeedDeclarationLinesAsync()
+    {
+        // If there are already declaration lines, skip seeding
+        if (await _context.DeclarationLine.AnyAsync())
+        {
+            return;
+        }
+
+        var path = Path.Combine(_basePath, DeclarationLinesFileName);
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        var json = await File.ReadAllTextAsync(path);
+
+        var items = JsonSerializer.Deserialize<List<DeclarationLineSeedDto>>(
+                       json,
+                       new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                   ) ?? new List<DeclarationLineSeedDto>();
+
+        foreach (var dto in items)
+        {
+            var exists = await _context.DeclarationLine.AnyAsync(l => l.Id == dto.Id);
+            if (exists)
+            {
+                continue;
+            }
+
+            var line = new DeclarationLine
+            {
+                Id = dto.Id,
+                DeclarationId = dto.DeclarationId,
+                TreatmentCode = dto.TreatmentCode,
+                Description = dto.Description,
+                TreatmentAmount = dto.TreatmentAmount
+            };
+
+            _context.DeclarationLine.Add(line);
+        }
+
+        await _context.SaveChangesAsync();
     }
 }

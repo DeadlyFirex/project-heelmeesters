@@ -9,20 +9,17 @@ public class DeclarationLine
     public int Id { get; set; }
 
     // Foreign key to the parent declaration
-    [Required]
-    public required int DeclarationId { get; set; }
+    public int DeclarationId { get; set; }
 
-    [ForeignKey(nameof(DeclarationId))]
-    public required Declaration Declaration { get; set; }
+    // Navigation property
+    public Declaration Declaration { get; set; } = null!;
 
     [Required, MaxLength(50)]
-    public required string TreatmentCode { get; set; }
+    public string TreatmentCode { get; set; } = string.Empty;
 
     [Required, MaxLength(1000)]
-    public required string Description { get; set; }
+    public string Description { get; set; } = string.Empty;
 
     // Monetary amount for this specific treatment
-    [Required]
-    [Column(TypeName = "decimal(18,2)")]
     public decimal TreatmentAmount { get; set; }
 }
