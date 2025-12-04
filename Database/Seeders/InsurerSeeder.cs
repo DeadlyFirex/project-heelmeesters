@@ -21,7 +21,7 @@ public class InsurerSeeder : IDataSeeder
     {
         _serviceProvider = serviceProvider;
         _env = env;
-        _basePath = Path.Combine(_env.ContentRootPath, "Database/Data/insurer.json");
+        _basePath = Path.Combine(_env.ContentRootPath, "Database/Data");
     }
 
     public async Task SeedAsync()
@@ -37,7 +37,7 @@ public class InsurerSeeder : IDataSeeder
 
     private async Task SeedInsurersAsync(InsurersDbContext context, UsersDbContext userContext)
     {
-        var path = _basePath;
+        var path = Path.Combine(_basePath, _basePaths["Insurer"]);
         if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);

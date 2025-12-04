@@ -1,54 +1,54 @@
 [
-    {
-        "Id": 1,
-        "FirstName": "Patient",
-        "LastName": "Patientington",
-        "Email": "patient@patient.com",
-        "Gender": "FM",
-        "DateOfBirth": "1985-04-12T00:00:00Z",
-        "PasswordHash": "xo+WmmGcE36dBj9gp0nnrQ==.n6N9dMfnZy1JFwLFm8d/iAHHGjKYlHPFCse38ov+2Wk=",
-        "InsurerId": 1,
-        "Roles": [ "PAIT" ],
-        "Specializations": [],
-        "BigNumber": null
-    },
-    {
-        "Id": 2,
-        "FirstName": "General",
-        "LastName": "Practitionerton",
-        "Email": "gp@gp.com",
-        "Gender": "ML",
-        "DateOfBirth": "1985-04-12T00:00:00Z",
-        "PasswordHash": "ZprWBqmMkxi+iaO2Hi8yeQ==.5vC5G+i5bmrMtmIXTPuStKpNvyetJ3MVgpmc0iLSgV4=",
-        "InsurerId": 1,
-        "Roles": ["GPAA"],
-        "Specializations": ["GENR"],
-        "BigNumber": "01234567890"
-    },
-    {
-        "Id": 3,
-        "FirstName": "Specialist",
-        "LastName": "Specialisterton",
-        "Email": "specialist@specialist.com",
-        "Gender": "FM",
-        "DateOfBirth": "1985-04-12T00:00:00Z",
-        "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc=",
-        "InsurerId": 2,
-        "Roles": [ "SPEC" ],
-        "Specializations": [ "CARD", "DERM" ],
-        "BigNumber": "09876543210"
-    },
-    {
-        "Id": 4,
-        "FirstName": "Admin",
-        "LastName": "Istrator",
-        "Email": "admin@admin.com",
-        "Gender": "ML",
-        "DateOfBirth": "1985-04-12T00:00:00Z",
-        "PasswordHash": "Fod0TPNGc80VIcK5fiaIzg==.HW+3ivOawDnchaC8LAe8Io54hHeOZ2LRKgZVOjpn+ag=",
-        "InsurerId": 2,
-        "Roles": [ "ADMN" ],
-        "Specializations": [],
-        "BigNumber": "09876543210"
-    }
+  {
+    "Id": 1,
+    "FirstName": "Patient",
+    "LastName": "Patientington",
+    "Email": "patient@patient.com",
+    "Gender": "FM",
+    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "PasswordHash": "xo+WmmGcE36dBj9gp0nnrQ==.n6N9dMfnZy1JFwLFm8d/iAHHGjKYlHPFCse38ov+2Wk=",
+    "InsurerId": 1,
+    "Roles": ["PAIT"],
+    "Specializations": [],
+    "BigNumber": null
+  },
+  {
+    "Id": 2,
+    "FirstName": "General",
+    "LastName": "Practitionerton",
+    "Email": "gp@gp.com",
+    "Gender": "ML",
+    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "PasswordHash": "ZprWBqmMkxi+iaO2Hi8yeQ==.5vC5G+i5bmrMtmIXTPuStKpNvyetJ3MVgpmc0iLSgV4=",
+    "InsurerId": 1,
+    "Roles": ["GPAA"],
+    "Specializations": ["GENR"],
+    "BigNumber": "01234567890"
+  },
+  {
+    "Id": 3,
+    "FirstName": "Specialist",
+    "LastName": "Specialisterton",
+    "Email": "specialist@specialist.com",
+    "Gender": "FM",
+    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc=",
+    "InsurerId": 2,
+    "Roles": ["SPEC"],
+    "Specializations": ["CARD", "DERM"],
+    "BigNumber": "09876543210"
+  },
+  {
+    "Id": 4,
+    "FirstName": "Admin",
+    "LastName": "Istrator",
+    "Email": "admin@admin.com",
+    "Gender": "ML",
+    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "PasswordHash": "Fod0TPNGc80VIcK5fiaIzg==.HW+3ivOawDnchaC8LAe8Io54hHeOZ2LRKgZVOjpn+ag=",
+    "InsurerId": 2,
+    "Roles": ["ADMN"],
+    "Specializations": [],
+    "BigNumber": "09876543210"
+  }
 ]

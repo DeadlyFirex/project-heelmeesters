@@ -27,7 +27,6 @@ namespace project_heelmeesters.Server.Database.Models
         public required string PasswordHash { get; set; }
 
         [Required]
-        [ForeignKey(nameof(Insurer))]
         public int InsurerId { get; set; }
 
         // Many-to-one relationship between Users and Insurer

@@ -8,15 +8,18 @@ namespace project_heelmeesters.Server.Database.Models
         public int Id { get; set; }
 
         [Required]
-        public string Name { get; set; }
+        [MaxLength(100)]
+        public required string Name { get; set; }
 
         [Required]
         [Phone]
-        public string PhoneNumber { get; set; }
+        [MaxLength(20)]
+        public required string PhoneNumber { get; set; }
 
         [Required]
         [EmailAddress]
-        public string Email { get; set; }
+        [MaxLength(320)]
+        public required string Email { get; set; }
 
         // One-to-many relationship between Insurer and Users
         public ICollection<User> Users { get; set; } = new HashSet<User>();
