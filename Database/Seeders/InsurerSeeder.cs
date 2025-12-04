@@ -28,14 +28,13 @@ public class InsurerSeeder : IDataSeeder
     {
         using var scope = _serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<InsurersDbContext>();
-        var userContext = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
 
         await context.Database.MigrateAsync();
 
-        await SeedInsurersAsync(context, userContext);
+        await SeedInsurersAsync(context);
     }
 
-    private async Task SeedInsurersAsync(InsurersDbContext context, UsersDbContext userContext)
+    private async Task SeedInsurersAsync(InsurersDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["Insurer"]);
         if (!File.Exists(path)) return;
@@ -50,7 +49,7 @@ public class InsurerSeeder : IDataSeeder
 
         foreach (var dto in items)
         {
-            var exists = await context.Insurer.AnyAsync(u => u.Email == dto.Email);
+            var exists = await context.Insurer.AnyAsync(i => i.Email == dto.Email);
             if (exists)
                 continue;
 
@@ -61,19 +60,6 @@ public class InsurerSeeder : IDataSeeder
                 PhoneNumber = dto.PhoneNumber,
                 Email = dto.Email,
             };
-
-            // Attach users by Id
-            if (dto.Users.Count > 0)
-            {
-                var userEntities = await userContext.User
-                    .Where(u => dto.Users.Contains(u.Id))
-                    .ToListAsync();
-
-                foreach (var user in userEntities)
-                {
-                    insurer.Users.Add(user);
-                }
-            }
 
             context.Insurer.Add(insurer);
         }

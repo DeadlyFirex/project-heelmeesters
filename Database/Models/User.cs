@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace project_heelmeesters.Server.Database.Models
 {
@@ -30,7 +29,7 @@ namespace project_heelmeesters.Server.Database.Models
         public required int InsurerId { get; set; }
 
         // Many-to-one relationship between Users and Insurer
-        public Insurer Insurer { get; set; }
+        public Insurer Insurer { get; set; } = null!;
         
         // Many-to-many relationship between Users and UserRole
         public ICollection<UserRole> Roles { get; set; } = new HashSet<UserRole>();

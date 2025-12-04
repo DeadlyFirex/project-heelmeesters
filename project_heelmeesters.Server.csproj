@@ -35,8 +35,6 @@
 	<!--    <ProjectReference Include="Client\project_heelmeesters.Client.esproj">-->
     <!--    <ReferenceOutputAssembly>false</ReferenceOutputAssembly>-->
     <!--    </ProjectReference>-->
-  
-    <Folder Include="Migrations\InsurersDb\" />
   </ItemGroup>
 
   <ItemGroup>
