@@ -41,21 +41,21 @@ namespace project_heelmeesters.Server.Database.Seeders
             if (!File.Exists(path)) return;
 
             var json = await File.ReadAllTextAsync(path);
-            var items = JsonSerializer.Deserialize<List<Treatment>>(json) ?? new List<Treatment>();
+            var items = JsonSerializer.Deserialize<List<TreatmentDto>>(json) ?? new List<TreatmentDto>();
 
-            foreach (var item in items)
+            foreach (var dto in items)
             {
-                var exists = await context.Treatment.AnyAsync(r => r.Id == item.Id);
+                var exists = await context.Treatment.AnyAsync(t => t.Id == dto.Id);
                 if (!exists)
                 {
                     context.Treatment.Add(new Treatment
                     {
-                        Id = item.Id,
-                        TreatmentCode = item.TreatmentCode,
-                        SpecialismId = item.SpecialismId,
-                        Description = item.Description,
-                        Duration = item.Duration,
-                        Price = item.Price
+                        Id = dto.Id,
+                        TreatmentCode = dto.TreatmentCode,
+                        SpecialismId = dto.SpecialismId,
+                        Description = dto.Description,
+                        Duration = dto.Duration,
+                        Price = dto.Price
                     });
                 }
             }

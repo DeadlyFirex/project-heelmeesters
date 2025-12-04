@@ -24,6 +24,8 @@ builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
+builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
@@ -39,11 +41,23 @@ if (useSqlServer)
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlServer(connectionString));
+    builder.Services.AddDbContext<TreatmentsDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlServer(connectionString));
+    builder.Services.AddDbContext<ReferralsDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlServer(connectionString));
 }
 else
 {
     Console.WriteLine("Using SQLite database");
     builder.Services.AddDbContext<UsersDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+    builder.Services.AddDbContext<TreatmentsDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+    builder.Services.AddDbContext<ReferralsDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
 }

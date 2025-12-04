@@ -20,13 +20,13 @@ namespace project_heelmeesters.Server.Database.Contexts
             // Referrals <-> Users
             modelBuilder.Entity<Referral>()
                 .HasOne(u => u.Patient)
-                .WithMany(r => r.Referrals)
+                .WithMany(r => r.PatientReferrals)
                 .HasForeignKey(ur => ur.PatientId);
 
             // Referrals <-> Users
             modelBuilder.Entity<Referral>()
                 .HasOne(u => u.GeneralPractitioner)
-                .WithMany(r => r.Referrals)
+                .WithMany(r => r.GpReferrals)
                 .HasForeignKey(ur => ur.GeneralPractitionerId);
 
 

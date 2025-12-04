@@ -16,6 +16,9 @@ namespace project_heelmeesters.Server.Database.Contexts
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<User>().Ignore(u => u.PatientReferrals);
+            modelBuilder.Entity<User>().Ignore(u => u.GpReferrals);
+
             // Relationships
             // Treatments <-> Specialisms
             modelBuilder.Entity<Treatment>()

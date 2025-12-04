@@ -31,8 +31,11 @@ namespace project_heelmeesters.Server.Database.Models
         // Many-to-many relationship between Users and UserSpecialism
         public ICollection<UserSpecialism> Specializations { get; set; } = new HashSet<UserSpecialism>();
 
-        // One-to-many relationship between User and Referrals
-        public ICollection<Referral> Referrals { get; set; } = new HashSet<Referral>();
+        // One-to-many relationship between User and Referrals (patient)
+        public ICollection<Referral> PatientReferrals { get; set; } = new HashSet<Referral>();
+
+        // One-to-many relationship between User and Referrals (general practitioner)
+        public ICollection<Referral> GpReferrals { get; set; } = new HashSet<Referral>();
 
         [MaxLength(11)]
         // Employee specific field

@@ -39,22 +39,21 @@ namespace project_heelmeesters.Server.Database.Seeders
             if (!File.Exists(path)) return;
 
             var json = await File.ReadAllTextAsync(path);
-            var items = JsonSerializer.Deserialize<List<Referral>>(json) ?? new List<Referral>();
+            var items = JsonSerializer.Deserialize<List<ReferralDto>>(json) ?? new List<ReferralDto>();
 
-            foreach (var item in items)
+            foreach (var dto in items)
             {
-                var exists = await context.Referral.AnyAsync(r => r.Id == item.Id);
+                var exists = await context.Referral.AnyAsync(r => r.Id == dto.Id);
                 if (!exists)
                 {
                     context.Referral.Add(new Referral
                     {
-                        Id = item.Id,
-                        ReferralCode =  item.ReferralCode,
-                        TreatmentId = item.TreatmentId,
-                        Description =  item.Description,
-                        CreatedAt =  item.CreatedAt,
-                        GeneralPractitionerId =  item.GeneralPractitionerId,
-                        PatientId =  item.PatientId
+                        Id = dto.Id,
+                        ReferralCode =  dto.ReferralCode,
+                        TreatmentId = dto.TreatmentId,
+                        Description =  dto.Description,
+                        GeneralPractitionerId =  dto.GeneralPractitionerId,
+                        PatientId =  dto.PatientId
                     });
                 }
             }

@@ -12,14 +12,14 @@ namespace project_heelmeesters.Server.Database.Models
         public required string ReferralCode { get; set; }
 
         [Required, MaxLength(5)]
-        public required string TreatmentId { get; set; }
+        public required int TreatmentId { get; set; }
         public Treatment Treatment { get; set; }
 
         [Required, MaxLength(250)]
         public required string Description { get; set; }
 
         [Required]
-        public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         [Required]
         public required int GeneralPractitionerId { get; set; }
