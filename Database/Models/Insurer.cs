@@ -7,18 +7,13 @@ namespace project_heelmeesters.Server.Database.Models
         [Key]
         public int Id { get; set; }
 
-        [Required]
-        [MaxLength(100)]
+        [Required, MaxLength(100)]
         public required string Name { get; set; }
 
-        [Required]
-        [Phone]
-        [MaxLength(20)]
+        [Required, Phone, MaxLength(20)]
         public required string PhoneNumber { get; set; }
 
-        [Required]
-        [EmailAddress]
-        [MaxLength(320)]
+        [Required, EmailAddress, MaxLength(320)]
         public required string Email { get; set; }
 
         // One-to-many relationship between Insurer and Users
