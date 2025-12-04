@@ -30,6 +30,7 @@ namespace project_heelmeesters.Server.Database.Models
         
         // Many-to-many relationship between Users and UserSpecialism
         public ICollection<UserSpecialism> Specializations { get; set; } = new HashSet<UserSpecialism>();
+        public ICollection<AuditTrail> AuditTrails { get; set; } = new HashSet<AuditTrail>();
 
         [MaxLength(11)]
         // Employee specific field

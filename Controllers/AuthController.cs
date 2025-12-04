@@ -1,3 +1,4 @@
+using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
@@ -16,17 +17,20 @@ public class AuthController : ControllerBase
     private readonly UsersDbContext _context;
     private readonly PasswordService _passwordService;
     private readonly JwtService _jwtService;
+    private readonly IAuditService _auditService;
 
     public AuthController(
         UsersDbContext context,
         PasswordService passwordService,
-        JwtService jwtService)
+        JwtService jwtService,
+        IAuditService auditService)
     {
         _context = context;
         _passwordService = passwordService;
         _jwtService = jwtService;
+        _auditService = auditService;
     }
-        
+
     // POST /auth/register
     [HttpPost]
     [Route("register")]
@@ -36,7 +40,10 @@ public class AuthController : ControllerBase
 
         // EF Core cant translate StringComparison so use .tolower()
         if (await _context.User.AnyAsync(u => u.Email.ToLower() == email))
+        {
+            await _auditService.LogAsync(null, "Register_Failed", "User", email, "Email already in use.");
             return Conflict(new { error = "Email already in use." });
+        }
 
         var user = new User
         {
@@ -55,9 +62,11 @@ public class AuthController : ControllerBase
         {
             _context.User.Add(user);
             await _context.SaveChangesAsync();
+            await _auditService.LogAsync(user.Id, "Register_Success", "User", email, "User registered successfully.");
         }
         catch (Exception)
         {
+            await _auditService.LogAsync(null, "Register_Failed", "User", email, "Internal server error during registration attempt.");
             return StatusCode(500, new
             {
                 error = "Internal servererror during attempt to save the user."
@@ -83,8 +92,10 @@ public class AuthController : ControllerBase
 
         //previously StringComparison.CurrentCultureIgnoreCase was used but it caused issues with frontend
         if (await _context.User.AnyAsync(u => u.Email.ToLower() == email))
+        {
+            await _auditService.LogAsync(null, "Register_Failed", "User", email, "Email already in use.");
             return Conflict(new { error = "Email already in use." });
-
+        }
         var user = new User
         {
             FirstName = dto.FirstName,
@@ -102,9 +113,12 @@ public class AuthController : ControllerBase
         {
             _context.User.Add(user);
             await _context.SaveChangesAsync();
+
+            await _auditService.LogAsync(user.Id, "Register_Success", "User", email, "Employee registered successfully.");
         }
         catch (Exception)
         {
+            await _auditService.LogAsync(null, "Register_Failed", "User", email, "Internal server error during employee registration attempt.");
             return StatusCode(500, new
             {
                 error = "Internal server error during attempt to save the user."
@@ -126,17 +140,21 @@ public class AuthController : ControllerBase
     [Route("login")]
     public async Task<IActionResult> Login([FromBody] UserLoginForm response)
     {
-        var user = await _context.User.Include(user => user.Roles).FirstOrDefaultAsync(
-            u => u.Email.ToLower() == response.Email.Trim().ToLower()
-        );
+        var email = response.Email.Trim().ToLower();
+
+        var user = await _context.User.Include(user => user.Roles).FirstOrDefaultAsync
+            (u => u.Email.ToLower() == email);
 
         if (user == null || string.IsNullOrEmpty(user.PasswordHash) ||
             !_passwordService.Verify(response.Password, user.PasswordHash))
         {
+            await _auditService.LogAsync(user?.Id, "Login_Failed", "User", email, "Invalid login attempt.");
             return Unauthorized( new { error = "Invalid login details." } );
         }
 
         var token = _jwtService.GenerateToken(user);
+
+        await _auditService.LogAsync(user.Id, "Login_Success", "User", email, "User logged in successfully.");
 
         return Ok(new UserAuthenticationResponse
         {
