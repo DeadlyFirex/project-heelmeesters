@@ -1,46 +1,35 @@
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Models;
 
-namespace project_heelmeesters.Server.Database.Contexts
+namespace project_heelmeesters.Server.Database.Contexts;
+
+public class AppointmentsDbContext : DbContext
 {
-    public class AppointmentsDbContext : DbContext
+    public AppointmentsDbContext(DbContextOptions<AppointmentsDbContext> options)
+        : base(options)
     {
-        public AppointmentsDbContext(DbContextOptions<AppointmentsDbContext> options)
-            : base(options)
-        {
-        }
+    }
 
-        public DbSet<Appointments> Appointments { get; set; }
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            // Users
-            modelBuilder.Entity<User>(entity =>
-            {
-                entity.ToTable("Users");
-                entity.HasKey(u => u.Id);
-            });   
-            
-            // Appointments
-            // patient
-            modelBuilder.Entity<Appointments>()
-                .HasOne(a => a.Patient)
-                .WithMany() 
-                .HasForeignKey(a => a.PatientId)
-                .OnDelete(DeleteBehavior.Restrict); 
+    public DbSet<Appointments> Appointments { get; set; }
 
-            // doctor
-            modelBuilder.Entity<Appointments>()
-                .HasOne(a => a.Doctor)
-                .WithMany()
-                .HasForeignKey(a => a.DoctorId)
-                .OnDelete(DeleteBehavior.Restrict);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {     
+        // Appointments
+        // patient
+        modelBuilder.Entity<Appointments>()
+            .HasOne(a => a.Patient)
+            .WithMany() 
+            .HasForeignKey(a => a.PatientId)
+            .OnDelete(DeleteBehavior.Restrict); 
 
-            base.OnModelCreating(modelBuilder);
-        }
+        // doctor
+        modelBuilder.Entity<Appointments>()
+            .HasOne(a => a.Doctor)
+            .WithMany()
+            .HasForeignKey(a => a.DoctorId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        { 
-           
-        }
+        base.OnModelCreating(modelBuilder);
     }
 }
+

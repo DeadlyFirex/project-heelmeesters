@@ -41,12 +41,7 @@ public class AppointmentSeeder : IDataSeeder
         if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);
-
-        var items = JsonSerializer.Deserialize<List<AppointmentDto>>(json,
-            new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            }) ?? new List<AppointmentDto>();
+        var items = JsonSerializer.Deserialize<List<AppointmentDto>>(json) ?? new List<AppointmentDto>();
 
         foreach (var dto in items)
         {
@@ -62,7 +57,9 @@ public class AppointmentSeeder : IDataSeeder
                 DoctorId = dto.DoctorId,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
-                Reason = dto.Reason
+                Remark = dto.Remark,
+                Patient = null!,
+                Doctor = null!
             };
 
             context.Appointments.Add(appointment);
