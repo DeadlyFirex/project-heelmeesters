@@ -37,13 +37,7 @@ namespace project_heelmeesters.Server.Migrations.Referrals
                     b.Property<int>("PatientId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("ReferralCode")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("TreatmentId")
-                        .HasMaxLength(5)
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");

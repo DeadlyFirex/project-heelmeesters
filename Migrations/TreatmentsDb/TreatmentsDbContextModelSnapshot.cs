@@ -22,6 +22,9 @@ namespace project_heelmeesters.Server.Migrations.TreatmentsDb
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal>("Cost")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(250)
@@ -29,9 +32,6 @@ namespace project_heelmeesters.Server.Migrations.TreatmentsDb
 
                     b.Property<int>("Duration")
                         .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("TEXT");
 
                     b.Property<int>("SpecialismId")
                         .HasColumnType("INTEGER");

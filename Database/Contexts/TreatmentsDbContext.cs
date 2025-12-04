@@ -17,6 +17,13 @@ namespace project_heelmeesters.Server.Database.Contexts
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.Ignore<UserSpecialism>(); // Ignore User entity in this contex to avoid migration conflicts (creating UserSpecialisms table again)
+
+            // Relationships
+            // Treatments <-> Specialisms
+            modelBuilder.Entity<Treatment>()
+                .HasOne(s => s.Specialism)
+                .WithMany(t => t.Treatments)
+                .HasForeignKey(st => st.SpecialismId);
         }
     }
 }

@@ -55,7 +55,7 @@ namespace project_heelmeesters.Server.Database.Seeders
                         SpecialismId = dto.SpecialismId,
                         Description = dto.Description,
                         Duration = dto.Duration,
-                        Price = dto.Price
+                        Cost = dto.Cost
                     });
                 }
             }

@@ -49,9 +49,9 @@ namespace project_heelmeesters.Server.Database.Seeders
                     context.Referral.Add(new Referral
                     {
                         Id = dto.Id,
-                        ReferralCode =  dto.ReferralCode,
                         TreatmentId = dto.TreatmentId,
                         Description =  dto.Description,
+                        CreatedAt = DateTime.UtcNow,
                         GeneralPractitionerId =  dto.GeneralPractitionerId,
                         PatientId =  dto.PatientId
                     });

@@ -12,14 +12,16 @@ namespace project_heelmeesters.Server.Database.Models
 
         [Required]
         public required int SpecialismId { get; set; }
+        public UserSpecialism Specialism { get; set; }
 
         [Required, MaxLength(250)]
         public required string Description { get; set; }
 
+        // Duration in 15-minute increments
         [Required]
         public required int Duration { get; set; }
 
         [Required]
-        public required decimal Price { get; set; }
+        public required decimal Cost { get; set; }
     }
 }

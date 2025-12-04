@@ -7,6 +7,6 @@
         public required int SpecialismId { get; set; }
         public required string Description { get; set; }
         public required int Duration { get; set; }
-        public required decimal Price { get; set; }
+        public required decimal Cost { get; set; }
     }
 }
