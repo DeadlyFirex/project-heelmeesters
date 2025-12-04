@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace project_heelmeesters.Server.Database.Models
 {
@@ -32,9 +33,11 @@ namespace project_heelmeesters.Server.Database.Models
         public ICollection<UserSpecialism> Specializations { get; set; } = new HashSet<UserSpecialism>();
 
         // One-to-many relationship between User and Referrals (patient)
+        [NotMapped]
         public ICollection<Referral> PatientReferrals { get; set; } = new HashSet<Referral>();
 
         // One-to-many relationship between User and Referrals (general practitioner)
+        [NotMapped]
         public ICollection<Referral> GpReferrals { get; set; } = new HashSet<Referral>();
 
         [MaxLength(11)]

@@ -16,15 +16,7 @@ namespace project_heelmeesters.Server.Database.Contexts
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<User>().Ignore(u => u.PatientReferrals);
-            modelBuilder.Entity<User>().Ignore(u => u.GpReferrals);
-
-            // Relationships
-            // Treatments <-> Specialisms
-            modelBuilder.Entity<Treatment>()
-                .HasOne(s => s.Specialism)
-                .WithMany(t => t.Treatments)
-                .HasForeignKey(st => st.SpecialismId);
+            modelBuilder.Ignore<UserSpecialism>(); // Ignore User entity in this contex to avoid migration conflicts (creating UserSpecialisms table again)
         }
     }
 }

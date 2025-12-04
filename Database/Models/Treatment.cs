@@ -12,7 +12,6 @@ namespace project_heelmeesters.Server.Database.Models
 
         [Required]
         public required int SpecialismId { get; set; }
-        public UserSpecialism Specialism { get; set; }
 
         [Required, MaxLength(250)]
         public required string Description { get; set; }
