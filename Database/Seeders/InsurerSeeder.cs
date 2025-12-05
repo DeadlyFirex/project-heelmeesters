@@ -40,7 +40,6 @@ public class InsurerSeeder : IDataSeeder
         if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);
-
         var items = JsonSerializer.Deserialize<List<InsurerDto>>(json) ?? new List<InsurerDto>();
 
         foreach (var dto in items)
