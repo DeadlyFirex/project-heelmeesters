@@ -1,9 +1,8 @@
-﻿using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Models.DTO.User;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Interface;
+using System.Text.Json;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
@@ -14,9 +13,7 @@ public class DeclarationsSeeder : IDataSeeder
     private readonly string _basePath;
     private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
     {
-        //add own json files here
-        { "User", "user.json" },
-        { "UserRole", "userRole.json" },
+        { "declaration.json", "declarationLine.json" },
     };
 
     public DeclarationsSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
@@ -29,62 +26,64 @@ public class DeclarationsSeeder : IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
 
         await context.Database.MigrateAsync();
 
-        await SeedUsersSpecialismsAsync(context);
-        await SeedUserRolesAsync(context);
+        await SeedDeclarationLinesAsync(context);
+        await SeedDeclarationsAsync(context);
     }
 
-    private async Task SeedUserRolesAsync(UsersDbContext context)
+    private async Task SeedDeclarationsAsync(DeclarationsDbContext context)
     {
-        var path = Path.Combine(_basePath, _basePaths["UserRole"]);
+        var path = Path.Combine(_basePath, _basePaths["Declaration"]);
         if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);
-        var items = JsonSerializer.Deserialize<List<UserRole>>(json) ?? new List<UserRole>();
+        var items = JsonSerializer.Deserialize<List<Declaration>>(json) ?? new List<Declaration>();
 
         foreach (var item in items)
         {
-            var exists = await context.UserRole.AnyAsync(r => r.Name == item.Name);
+            var exists = await context.Declaration.AnyAsync(r => r.Id == item.Id);
             if (!exists)
             {
-                context.UserRole.Add(new UserRole
+                context.Declaration.Add(new Declaration
                 {
                     Id = item.Id,
-                    Name = item.Name,
-                    Description = item.Description,
-                    Code = item.Code,
-                    Employee = item.Employee
+                    PatientId = item.PatientId,
+                    AppointmentId = item.AppointmentId,
+                    SpecialistId = item.SpecialistId,
+                    InsurerId = item.InsurerId,
+                    CreatedAt = DateTime.UtcNow
                 });
             }
         }
-
-        await context.SaveChangesAsync();
     }
 
-    private async Task SeedUsersSpecialismsAsync(UsersDbContext context)
+        private async Task SeedDeclarationLinesAsync(DeclarationsDbContext context)
     {
-        var path = Path.Combine(_basePath, _basePaths["UserSpecialism"]);
+        var path = Path.Combine(_basePath, _basePaths["DeclarationLine"]);
         if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);
-        var items = JsonSerializer.Deserialize<List<UserSpecialism>>(json) ?? new List<UserSpecialism>();
+        var items = JsonSerializer.Deserialize<List<DeclarationLine>>(json) ?? new List<DeclarationLine>();
 
         foreach (var item in items)
         {
-            var exists = await context.UserSpecialism.AnyAsync(s => s.Code == item.Code);
+            var exists = await context.DeclarationLine.AnyAsync(l => l.Id == item.Id);
             if (!exists)
             {
-                context.UserSpecialism.Add(new UserSpecialism
-                {
-                    Id = item.Id,
-                    Name = item.Name,
-                    Description = item.Description,
-                    Code = item.Code
-                });
+                continue;
             }
+
+            context.DeclarationLine.Add(new DeclarationLine
+            {
+                Id = item.Id,
+                DeclarationId = item.DeclarationId,
+                TreatmentCode = item.TreatmentCode,
+                Description = item.Description,
+                TreatmentCost = item.TreatmentCost
+            });
         }
 
         await context.SaveChangesAsync();

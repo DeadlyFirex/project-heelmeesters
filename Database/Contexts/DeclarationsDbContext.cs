@@ -11,7 +11,7 @@ public class DeclarationsDbContext : DbContext
         : base(options)
     {
     }
-
+ 
     public DbSet<Declaration> Declaration { get; set; } = null!;
     public DbSet<DeclarationLine> DeclarationLine { get; set; } = null!;
 

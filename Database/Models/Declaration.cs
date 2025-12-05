@@ -19,14 +19,14 @@ public class Declaration
     [Required]
     public required int SpecialistId { get; set; }
 
-    // Identifier or foreign key to the insurer
+    // foreign key to the insurer
     [Required]
     public required int InsurerId { get; set; }
 
     [Required]
     public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public DateTime? SubmittedAt { get; set; }
+    public DateTime? SubmittedAt { get; set; } = null;
 
     // Collection of the individual treatment lines for this declaration
     public ICollection<DeclarationLine> Lines { get; set; } = new HashSet<DeclarationLine>();

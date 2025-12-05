@@ -27,7 +27,7 @@ builder.Services.AddScoped<JwtService>();
 
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
 
-builder.Services.AddScoped<DeclarationSeeder>();
+builder.Services.AddScoped<DeclarationsSeeder>();
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
