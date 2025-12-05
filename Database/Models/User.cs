@@ -19,8 +19,6 @@ namespace project_heelmeesters.Server.Database.Models
         [Required, MaxLength(2)]
         public required string Gender { get; set; }
         
-        [Required]
-        public required DateTime DateOfBirth { get; set; }
         
         [Required, MaxLength(500)]
         public required string PasswordHash { get; set; }
@@ -36,4 +34,6 @@ namespace project_heelmeesters.Server.Database.Models
         // BIG number for employees, always contains 11 digits
         public string? BigNumber { get; set; }
     }
+
+// dit is een comment
 }
