@@ -4,61 +4,61 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Models.DTO.Referral;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Interface;
-namespace project_heelmeesters.Server.Database.Seeders
+
+namespace project_heelmeesters.Server.Database.Seeders;
+
+public class ReferralSeeder :IDataSeeder
 {
-    public class ReferralSeeder :IDataSeeder
+    private readonly IServiceProvider _serviceProvider;
+    private readonly IHostEnvironment _env;
+    private readonly string _basePath;
+    private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
     {
-        private readonly IServiceProvider _serviceProvider;
-        private readonly IHostEnvironment _env;
-        private readonly string _basePath;
-        private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
+        { "Referral", "referral.json" }
+    };
+
+    public ReferralSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
+    {
+        _serviceProvider = serviceProvider;
+        _env = env;
+        _basePath = Path.Combine(_env.ContentRootPath, "Database/Data");
+    }
+
+    public async Task SeedAsync()
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ReferralsDbContext>();
+
+        await context.Database.MigrateAsync();
+
+        await SeedReferralsAsync(context);
+    }
+
+    private async Task SeedReferralsAsync(ReferralsDbContext context)
+    {
+        var path = Path.Combine(_basePath, _basePaths["Referral"]);
+        if (!File.Exists(path)) return;
+
+        var json = await File.ReadAllTextAsync(path);
+        var items = JsonSerializer.Deserialize<List<ReferralDto>>(json) ?? new List<ReferralDto>();
+
+        foreach (var dto in items)
         {
-            { "Referral", "referral.json" }
-        };
-
-        public ReferralSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
-        {
-            _serviceProvider = serviceProvider;
-            _env = env;
-            _basePath = Path.Combine(_env.ContentRootPath, "Database/Data");
-        }
-
-        public async Task SeedAsync()
-        {
-            using var scope = _serviceProvider.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<ReferralsDbContext>();
-
-            await context.Database.MigrateAsync();
-
-            await SeedReferralsAsync(context);
-        }
-
-        private async Task SeedReferralsAsync(ReferralsDbContext context)
-        {
-            var path = Path.Combine(_basePath, _basePaths["Referral"]);
-            if (!File.Exists(path)) return;
-
-            var json = await File.ReadAllTextAsync(path);
-            var items = JsonSerializer.Deserialize<List<ReferralDto>>(json) ?? new List<ReferralDto>();
-
-            foreach (var dto in items)
+            var exists = await context.Referral.AnyAsync(r => r.Id == dto.Id);
+            if (!exists)
             {
-                var exists = await context.Referral.AnyAsync(r => r.Id == dto.Id);
-                if (!exists)
+                context.Referral.Add(new Referral
                 {
-                    context.Referral.Add(new Referral
-                    {
-                        Id = dto.Id,
-                        TreatmentId = dto.TreatmentId,
-                        Description =  dto.Description,
-                        CreatedAt = DateTime.UtcNow,
-                        GeneralPractitionerId =  dto.GeneralPractitionerId,
-                        PatientId =  dto.PatientId
-                    });
-                }
+                    Id = dto.Id,
+                    TreatmentId = dto.TreatmentId,
+                    Description =  dto.Description,
+                    CreatedAt = DateTime.UtcNow,
+                    GeneralPractitionerId =  dto.GeneralPractitionerId,
+                    PatientId =  dto.PatientId
+                });
             }
-
-            await context.SaveChangesAsync();
         }
+
+        await context.SaveChangesAsync();
     }
 }
