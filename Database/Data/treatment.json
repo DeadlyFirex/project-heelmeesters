@@ -5,7 +5,7 @@
     "SpecialismId": 2,
     "Description": "Consult hart",
     "Duration": 3,
-    "Price": 144
+    "Cost": 144
   },
   {
     "Id": 2,
@@ -13,7 +13,7 @@
     "SpecialismId": 3,
     "Description": "Consult huid",
     "Duration": 3,
-    "Price": 51
+    "Cost": 51
   },
   {
     "Id": 3,
@@ -21,7 +21,7 @@
     "SpecialismId": 1,
     "Description": "Consult longen",
     "Duration": 2,
-    "Price": 117
+    "Cost": 117
   },
   {
     "Id": 4,
@@ -29,7 +29,7 @@
     "SpecialismId": 1,
     "Description": "Consult ogen",
     "Duration": 3,
-    "Price": 114
+    "Cost": 114
   },
   {
     "Id": 5,
@@ -37,7 +37,7 @@
     "SpecialismId": 1,
     "Description": "Consult oren",
     "Duration": 3,
-    "Price": 65
+    "Cost": 65
   },
   {
     "Id": 6,
@@ -45,7 +45,7 @@
     "SpecialismId": 7,
     "Description": "Operatie knie",
     "Duration": 2,
-    "Price": 1084
+    "Cost": 1084
   },
   {
     "Id": 7,
@@ -53,7 +53,7 @@
     "SpecialismId": 7,
     "Description": "Operatie heup",
     "Duration": 3,
-    "Price": 2909
+    "Cost": 2909
   },
   {
     "Id": 8,
@@ -61,7 +61,7 @@
     "SpecialismId": 2,
     "Description": "Operatie hart",
     "Duration": 4,
-    "Price": 2572
+    "Cost": 2572
   },
   {
     "Id": 9,
@@ -69,7 +69,7 @@
     "SpecialismId": 1,
     "Description": "Operatie huid",
     "Duration": 4,
-    "Price": 2739
+    "Cost": 2739
   },
   {
     "Id": 10,
@@ -77,7 +77,7 @@
     "SpecialismId": 7,
     "Description": "Operatie rug",
     "Duration": 3,
-    "Price": 2903
+    "Cost": 2903
   },
   {
     "Id": 11,
@@ -85,7 +85,7 @@
     "SpecialismId": 2,
     "Description": "Controle hart",
     "Duration": 3,
-    "Price": 187
+    "Cost": 187
   },
   {
     "Id": 12,
@@ -93,7 +93,7 @@
     "SpecialismId": 3,
     "Description": "Controle huid",
     "Duration": 4,
-    "Price": 172
+    "Cost": 172
   },
   {
     "Id": 13,
@@ -101,7 +101,7 @@
     "SpecialismId": 1,
     "Description": "Controle longen",
     "Duration": 3,
-    "Price": 72
+    "Cost": 72
   },
   {
     "Id": 14,
@@ -109,7 +109,7 @@
     "SpecialismId": 1,
     "Description": "Controle ogen",
     "Duration": 3,
-    "Price": 96
+    "Cost": 96
   },
   {
     "Id": 15,
@@ -117,7 +117,7 @@
     "SpecialismId": 1,
     "Description": "Controle oren",
     "Duration": 4,
-    "Price": 150
+    "Cost": 150
   },
   {
     "Id": 16,
@@ -125,7 +125,7 @@
     "SpecialismId": 1,
     "Description": "MRI-scan hoofd",
     "Duration": 2,
-    "Price": 609
+    "Cost": 609
   },
   {
     "Id": 17,
@@ -133,7 +133,7 @@
     "SpecialismId": 1,
     "Description": "MRI-scan knie",
     "Duration": 3,
-    "Price": 223
+    "Cost": 223
   },
   {
     "Id": 18,
@@ -141,7 +141,7 @@
     "SpecialismId": 1,
     "Description": "MRI-scan rug",
     "Duration": 3,
-    "Price": 314
+    "Cost": 314
   },
   {
     "Id": 19,
@@ -149,7 +149,7 @@
     "SpecialismId": 1,
     "Description": "MRI-scan hart",
     "Duration": 2,
-    "Price": 728
+    "Cost": 728
   },
   {
     "Id": 20,
@@ -157,7 +157,7 @@
     "SpecialismId": 1,
     "Description": "MRI-scan buik",
     "Duration": 2,
-    "Price": 395
+    "Cost": 395
   },
   {
     "Id": 21,
@@ -165,7 +165,7 @@
     "SpecialismId": 1,
     "Description": "CT-scan hoofd",
     "Duration": 3,
-    "Price": 682
+    "Cost": 682
   },
   {
     "Id": 22,
@@ -173,7 +173,7 @@
     "SpecialismId": 1,
     "Description": "CT-scan knie",
     "Duration": 3,
-    "Price": 616
+    "Cost": 616
   },
   {
     "Id": 23,
@@ -181,7 +181,7 @@
     "SpecialismId": 1,
     "Description": "CT-scan rug",
     "Duration": 3,
-    "Price": 378
+    "Cost": 378
   },
   {
     "Id": 24,
@@ -189,7 +189,7 @@
     "SpecialismId": 1,
     "Description": "CT-scan hart",
     "Duration": 3,
-    "Price": 793
+    "Cost": 793
   },
   {
     "Id": 25,
@@ -197,7 +197,7 @@
     "SpecialismId": 1,
     "Description": "CT-scan buik",
     "Duration": 4,
-    "Price": 448
+    "Cost": 448
   },
   {
     "Id": 26,
@@ -205,7 +205,7 @@
     "SpecialismId": 1,
     "Description": "Bloedonderzoek algemeen",
     "Duration": 1,
-    "Price": 55
+    "Cost": 55
   },
   {
     "Id": 27,
@@ -213,7 +213,7 @@
     "SpecialismId": 1,
     "Description": "Bloedonderzoek hormonen",
     "Duration": 2,
-    "Price": 92
+    "Cost": 92
   },
   {
     "Id": 28,
@@ -221,7 +221,7 @@
     "SpecialismId": 1,
     "Description": "Bloedonderzoek infecties",
     "Duration": 1,
-    "Price": 71
+    "Cost": 71
   },
   {
     "Id": 29,
@@ -229,7 +229,7 @@
     "SpecialismId": 1,
     "Description": "Bloedonderzoek suiker",
     "Duration": 4,
-    "Price": 98
+    "Cost": 98
   },
   {
     "Id": 30,
@@ -237,6 +237,6 @@
     "SpecialismId": 1,
     "Description": "Bloedonderzoek cholesterol",
     "Duration": 3,
-    "Price": 38
+    "Cost": 38
   }
 ]

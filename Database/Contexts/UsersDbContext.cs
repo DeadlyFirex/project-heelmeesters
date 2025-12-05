@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Models;
 
 namespace project_heelmeesters.Server.Database.Contexts
+
 {
     public class UsersDbContext : DbContext
     {

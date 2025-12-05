@@ -41,4 +41,4 @@ public class ReferralsDbContext : DbContext
             .HasForeignKey(tr => tr.TreatmentId)
             .OnDelete(DeleteBehavior.Cascade);
     }
-    }
+}
