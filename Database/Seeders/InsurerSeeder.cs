@@ -41,11 +41,7 @@ public class InsurerSeeder : IDataSeeder
 
         var json = await File.ReadAllTextAsync(path);
 
-        var items = JsonSerializer.Deserialize<List<InsurerDto>>(json,
-            new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            }) ?? new List<InsurerDto>();
+        var items = JsonSerializer.Deserialize<List<InsurerDto>>(json) ?? new List<InsurerDto>();
 
         foreach (var dto in items)
         {
