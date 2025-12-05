@@ -14,15 +14,14 @@ public class AppointmentsDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {     
-        // Appointments
-        // patient
+        // Relation: Patient to Appointments
         modelBuilder.Entity<Appointments>()
             .HasOne(a => a.Patient)
             .WithMany() 
             .HasForeignKey(a => a.PatientId)
             .OnDelete(DeleteBehavior.Restrict); 
 
-        // doctor
+        // Relation: Doctor to Appointments
         modelBuilder.Entity<Appointments>()
             .HasOne(a => a.Doctor)
             .WithMany()

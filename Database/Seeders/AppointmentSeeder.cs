@@ -45,7 +45,7 @@ public class AppointmentSeeder : IDataSeeder
 
         foreach (var dto in items)
         {
-            // Check of afspraak al bestaat (op basis van ID)
+            // Check if appointment already exists
             var exists = await context.Appointments.AnyAsync(a => a.Id == dto.Id);
             if (exists)
                 continue;

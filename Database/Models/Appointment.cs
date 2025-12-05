@@ -15,7 +15,7 @@ public class Appointments
     [Required]
     public required int DoctorId { get; set; }
     [Required]
-    public required User? Doctor { get; set; }
+    public required User Doctor { get; set; }
     
     [Required]
     public required DateTime StartTime { get; set; }
