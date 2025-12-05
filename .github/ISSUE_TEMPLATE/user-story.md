@@ -1,22 +1,23 @@
 ---
 name: User Story
 about: Write your User Story according to this template
-title: "[US] "
+title: ''
 labels: enhancement
 assignees: ''
 
 ---
 
-## User Story  
+## User Story
+
 Als een **[type of user]**, wil ik **[een feature of capabiltieit]** zodat **[de waarde of voordeel]**.
 
 ---
 
 ## Acceptance Criteria  
-- [ ] **GEGEVEN** [context]  
+- [ ] US-TST-001: _test titel_
+  **GEGEVEN** [context]  
   **WANNEER** [action]  
   **DAN** [outcome]
-Meer AC's wanneer nodig...
 
 ---
 
