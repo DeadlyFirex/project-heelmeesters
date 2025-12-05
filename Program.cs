@@ -35,6 +35,7 @@ builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
@@ -50,6 +51,9 @@ if (useSqlServer)
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlServer(connectionString));
+    builder.Services.AddDbContext<InsurersDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlServer(connectionString));
 }
 else
 {
@@ -57,6 +61,10 @@ else
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+    builder.Services.AddDbContext<InsurersDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+
 }
 
 // JWT configuration
