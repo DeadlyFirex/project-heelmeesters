@@ -9,13 +9,11 @@ public class Appointments
 
     [Required]
     public required int PatientId { get; set; }
-    [Required]
-    public User Patient { get; set; }
+    public User? Patient { get; set; }
     
     [Required]
     public required int DoctorId { get; set; }
-    [Required]
-    public User Doctor { get; set; }
+    public User? Doctor { get; set; }
     
     [Required]
     public required DateTime StartTime { get; set; }
