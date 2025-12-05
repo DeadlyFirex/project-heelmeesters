@@ -1,28 +1,27 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Models;
 
-namespace project_heelmeesters.Server.Database.Contexts
+namespace project_heelmeesters.Server.Database.Contexts;
+
+public class InsurersDbContext : DbContext
 {
-    public class InsurersDbContext : DbContext
+    public InsurersDbContext(DbContextOptions<InsurersDbContext> options)
+        : base(options)
     {
-        public InsurersDbContext(DbContextOptions<InsurersDbContext> options)
-            : base(options)
-        {
-        }
+    }
 
-        public DbSet<Insurer> Insurer { get; set; } = null!;
+    public DbSet<Insurer> Insurer { get; set; } = null!;
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
 
-            // Relationships
-            // Insurer <-> User
-            modelBuilder.Entity<Insurer>()
-                .HasMany(i => i.Users)
-                .WithOne(u => u.Insurer)
-                .HasForeignKey(u => u.InsurerId)
-                .OnDelete(DeleteBehavior.Cascade);
-        }
+        // Relationships
+        // Insurer <-> User
+        modelBuilder.Entity<Insurer>()
+            .HasMany(i => i.Users)
+            .WithOne(u => u.Insurer)
+            .HasForeignKey(u => u.InsurerId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
