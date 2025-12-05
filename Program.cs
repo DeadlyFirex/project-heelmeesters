@@ -10,7 +10,7 @@ using project_heelmeesters.Server.Services;
 using project_heelmeesters.Server.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
-// Test comment
+
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddCors(options =>
