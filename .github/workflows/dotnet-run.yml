@@ -31,7 +31,7 @@ jobs:
 
     - name: Run app
       env:
-        APP_URL: http://localhost:55050/  # <-- change to your endpoint
+        APP_URL: http://localhost:55050/login  # <-- change to your endpoint
       run: |
         set -euo pipefail
 

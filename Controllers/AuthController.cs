@@ -32,9 +32,12 @@ public class AuthController : ControllerBase
     [Route("register")]
     public async Task<IActionResult> Register([FromBody] UserRegisterForm dto)
     {
-        if (await _context.User.AnyAsync(u => u.Email.Equals(dto.Email.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+        var email = dto.Email.Trim().ToLower();
+
+        // EF Core cant translate StringComparison so use .tolower()
+        if (await _context.User.AnyAsync(u => u.Email.ToLower() == email))
             return Conflict(new { error = "Email already in use." });
-            
+
         var user = new User
         {
             FirstName = dto.FirstName,
@@ -76,9 +79,12 @@ public class AuthController : ControllerBase
     [Route("employee/register")]
     public async Task<IActionResult> Register([FromBody] EmployeeRegisterForm dto)
     {
-        if (await _context.User.AnyAsync(u => u.Email.Equals(dto.Email.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+        var email = dto.Email.Trim().ToLower();
+
+        //previously StringComparison.CurrentCultureIgnoreCase was used but it caused issues with frontend
+        if (await _context.User.AnyAsync(u => u.Email.ToLower() == email))
             return Conflict(new { error = "Email already in use." });
-            
+
         var user = new User
         {
             FirstName = dto.FirstName,
@@ -101,7 +107,7 @@ public class AuthController : ControllerBase
         {
             return StatusCode(500, new
             {
-                error = "Internal servererror during attempt to save the user."
+                error = "Internal server error during attempt to save the user."
             });
         }
 

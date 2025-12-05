@@ -31,8 +31,7 @@ namespace project_heelmeesters.Server.Services
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: claims,
-                // TODO: Change to config based expiration
-                expires: DateTime.UtcNow.AddHours(24),
+                expires: DateTime.UtcNow.AddMinutes(int.Parse(_config["Jwt:ExpiresMinutes"] ?? "60")),
                 signingCredentials: credentials
             );
 
