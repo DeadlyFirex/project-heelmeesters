@@ -13,17 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowFrontend",
-        policy =>
-        {
-            policy.WithOrigins("http://localhost:55050")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod()
-                  .AllowCredentials();
-        });
-});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddLogging(loggingBuilder =>
@@ -35,10 +25,8 @@ builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
 
-// bestaande user seeder
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
 
-// nieuwe declaration seeder (zelfde patroon als UserSeeder)
 builder.Services.AddScoped<DeclarationSeeder>();
 
 // Retrieve the connection string from environment variable
@@ -46,7 +34,6 @@ var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_
 // TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
 Console.WriteLine($"Connection string: {connectionString}");
 
-// Decide whether to use a remote SQL Server or local SQLite
 var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
 if (useSqlServer)
@@ -56,7 +43,6 @@ if (useSqlServer)
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlServer(connectionString));
 
-    // Declarations use the same SQL Server database
     builder.Services.AddDbContext<DeclarationsDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlServer(connectionString));
@@ -68,7 +54,6 @@ else
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
 
-    // Declarations use the same SQLite database
     builder.Services.AddDbContext<DeclarationsDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
@@ -107,15 +92,16 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
-    var declarationsDb = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
-    const int maxRetries = 3;
+    var db2 = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
+
+    var maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
 
     for (var attempts = 0; attempts < maxRetries; attempts++)
         try
         {
             db.Database.Migrate();
-            declarationsDb.Database.Migrate();
+            db2.Database.Migrate();
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }
@@ -132,7 +118,7 @@ using (var scope = app.Services.CreateScope())
     var userSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
     await userSeeder.SeedAsync();
 
-    var declarationSeeder = scope.ServiceProvider.GetRequiredService<DeclarationSeeder>();
+    var declarationSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
     await declarationSeeder.SeedAsync();
 }
 
@@ -147,7 +133,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("AllowFrontend");
 app.UseAuthorization();
 app.MapControllers();
 app.MapFallbackToFile("/index.html");

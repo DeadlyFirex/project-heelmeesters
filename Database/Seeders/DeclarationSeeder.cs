@@ -1,120 +1,92 @@
 ﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Models.DTO.User;
 using project_heelmeesters.Server.Database.Models;
-using project_heelmeesters.Server.Models.DTO.Declaration;
+using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
-public class DeclarationSeeder
+public class DeclarationsSeeder : IDataSeeder
 {
-    private const string DeclarationsFileName = "declaration.json";
-    private const string DeclarationLinesFileName = "declarationLine.json";
-
-    private readonly DeclarationsDbContext _context;
+    private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
     private readonly string _basePath;
-
-    public DeclarationSeeder(DeclarationsDbContext context, IHostEnvironment env)
+    private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
     {
-        _context = context;
+        //add own json files here
+        { "User", "user.json" },
+        { "UserRole", "userRole.json" },
+    };
+
+    public DeclarationsSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
+    {
+        _serviceProvider = serviceProvider;
         _env = env;
-        _basePath = Path.Combine(_env.ContentRootPath, "Database", "Data");
+        _basePath = Path.Combine(_env.ContentRootPath, "Database/Data");
     }
 
     public async Task SeedAsync()
     {
-        await SeedDeclarationsAsync();
-        await SeedDeclarationLinesAsync();
+        using var scope = _serviceProvider.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+
+        await context.Database.MigrateAsync();
+
+        await SeedUsersSpecialismsAsync(context);
+        await SeedUserRolesAsync(context);
     }
 
-    private async Task SeedDeclarationsAsync()
+    private async Task SeedUserRolesAsync(UsersDbContext context)
     {
-        // If there are already declarations, skip seeding
-        if (await _context.Declaration.AnyAsync())
-        {
-            return;
-        }
-
-        var path = Path.Combine(_basePath, DeclarationsFileName);
-        if (!File.Exists(path))
-        {
-            return;
-        }
+        var path = Path.Combine(_basePath, _basePaths["UserRole"]);
+        if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);
+        var items = JsonSerializer.Deserialize<List<UserRole>>(json) ?? new List<UserRole>();
 
-        var items = JsonSerializer.Deserialize<List<DeclarationSeedDto>>(
-                       json,
-                       new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-                   ) ?? new List<DeclarationSeedDto>();
-
-        foreach (var dto in items)
+        foreach (var item in items)
         {
-            var exists = await _context.Declaration.AnyAsync(d => d.Id == dto.Id);
-            if (exists)
+            var exists = await context.UserRole.AnyAsync(r => r.Name == item.Name);
+            if (!exists)
             {
-                continue;
+                context.UserRole.Add(new UserRole
+                {
+                    Id = item.Id,
+                    Name = item.Name,
+                    Description = item.Description,
+                    Code = item.Code,
+                    Employee = item.Employee
+                });
             }
-
-            var declaration = new Declaration
-            {
-                Id = dto.Id,
-                PatientId = dto.PatientId,
-                AppointmentId = dto.AppointmentId,
-                SpecialistId = dto.SpecialistId,
-                InsurerId = dto.InsurerId,
-                CreatedAt = dto.CreatedAt,
-                SubmittedAt = dto.SubmittedAt
-            };
-
-            _context.Declaration.Add(declaration);
         }
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 
-    private async Task SeedDeclarationLinesAsync()
+    private async Task SeedUsersSpecialismsAsync(UsersDbContext context)
     {
-        // If there are already declaration lines, skip seeding
-        if (await _context.DeclarationLine.AnyAsync())
-        {
-            return;
-        }
-
-        var path = Path.Combine(_basePath, DeclarationLinesFileName);
-        if (!File.Exists(path))
-        {
-            return;
-        }
+        var path = Path.Combine(_basePath, _basePaths["UserSpecialism"]);
+        if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);
+        var items = JsonSerializer.Deserialize<List<UserSpecialism>>(json) ?? new List<UserSpecialism>();
 
-        var items = JsonSerializer.Deserialize<List<DeclarationLineSeedDto>>(
-                       json,
-                       new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-                   ) ?? new List<DeclarationLineSeedDto>();
-
-        foreach (var dto in items)
+        foreach (var item in items)
         {
-            var exists = await _context.DeclarationLine.AnyAsync(l => l.Id == dto.Id);
-            if (exists)
+            var exists = await context.UserSpecialism.AnyAsync(s => s.Code == item.Code);
+            if (!exists)
             {
-                continue;
+                context.UserSpecialism.Add(new UserSpecialism
+                {
+                    Id = item.Id,
+                    Name = item.Name,
+                    Description = item.Description,
+                    Code = item.Code
+                });
             }
-
-            var line = new DeclarationLine
-            {
-                Id = dto.Id,
-                DeclarationId = dto.DeclarationId,
-                TreatmentCode = dto.TreatmentCode,
-                Description = dto.Description,
-                TreatmentAmount = dto.TreatmentAmount
-            };
-
-            _context.DeclarationLine.Add(line);
         }
 
-        await _context.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 }

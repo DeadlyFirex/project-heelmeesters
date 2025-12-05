@@ -23,7 +23,8 @@ public class Declaration
     [Required]
     public required int InsurerId { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    [Required]
+    public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? SubmittedAt { get; set; }
 
