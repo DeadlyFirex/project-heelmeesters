@@ -102,7 +102,6 @@ public class AuthController : ControllerBase
             LastName = dto.LastName,
             Email = dto.Email,
             Gender = dto.Gender,
-            DateOfBirth = dto.DateOfBirth,
             PasswordHash = _passwordService.Hash(dto.Password),
             Roles = new List<UserRole>() {_context.UserRole.FirstOrDefault(r => r.Code == "GPAA")!},
             Specializations = new List<UserSpecialism>() {_context.UserSpecialism.FirstOrDefault(r => r.Code == "GENR")!},

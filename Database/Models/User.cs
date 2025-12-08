@@ -19,8 +19,8 @@ namespace project_heelmeesters.Server.Database.Models
         [Required, MaxLength(2)]
         public required string Gender { get; set; }
         
-        [Required]
-        public required DateTime DateOfBirth { get; set; }
+        // not required for employees, required for patients
+        public DateTime DateOfBirth { get; set; }
         
         [Required, MaxLength(500)]
         public required string PasswordHash { get; set; }

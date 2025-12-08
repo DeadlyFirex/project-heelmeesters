@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 
@@ -10,10 +10,11 @@ export function useLogin() {
     email: '',
     password: ''
   })
+  const errorMessage = ref<string | null>(null) // ← hier
 
   async function login() {
     if (!form.email || !form.password) {
-      alert("Vul e-mail en wachtwoord in")
+      errorMessage.value = "Vul e-mail en wachtwoord in"
       return
     }
 
@@ -32,9 +33,9 @@ export function useLogin() {
       router.push('/dashboard')
     } catch (err: any) {
       console.error(err)
-      alert(err.response?.data?.error ?? "Inloggen mislukt")
-    }
+      errorMessage.value =
+        err.response?.data?.error ?? 'Er ging iets mis bij het inloggen'    }
   }
 
-  return { form, login }
+  return { form, login, errorMessage }
 }

@@ -1,5 +1,12 @@
 <template>
   <div class="p-6 md:p-10">
+    <!-- Error Message -->
+    <div
+      v-if="errorMessage"
+      class="bg-red-100 border border-red-300 text-red-800 px-4 py-3 rounded-lg mb-4"
+    >
+      {{ errorMessage }}
+    </div>
 
     <!-- Role Selector -->
     <div class="flex gap-2 mb-6 justify-center flex-wrap">
@@ -31,9 +38,11 @@
       <InputField id="password" v-model="form.password" label="Wachtwoord" type="password" placeholder="••••••••" />
       <InputField id="confirm_password" v-model="form.confirm_password" label="Wachtwoord Bevestigen" type="password" placeholder="••••••••" />
 
+
+      <div v-if="role == 'Patiënt'">
       <!-- Date of birth -->
       <InputField id="dob" v-model="form.dateOfBirth" label="Geboortedatum" type="date" />
-
+      </div>
       <!-- Gender -->
       <div>
         <label class="block text-sm mb-1 font-medium">Geslacht</label>
@@ -72,7 +81,7 @@ import { useRegister } from '../components/composeables/UseRegister'
 import InputField from '../components/Input.vue'
 import Button from '../components/Button.vue'
 
-const { form, role, loading, register, roles } = useRegister()
+const { form, role, loading, register, roles, errorMessage } = useRegister()
 
 function onSubmit() {
   register()

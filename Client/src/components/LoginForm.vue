@@ -3,6 +3,14 @@
 
     <h2 class="text-2xl font-bold mb-6 text-center">Inloggen</h2>
 
+        <!-- Error Message -->
+    <div
+      v-if="errorMessage"
+      class="bg-red-100 border border-red-300 text-red-800 px-4 py-3 rounded-lg mb-4"
+    >
+      {{ errorMessage }}
+    </div>
+
     <form @submit.prevent="login" class="space-y-4">
 
       <!-- Email -->
@@ -30,5 +38,5 @@ import InputField from '../components/Input.vue'
 import Button from '../components/Button.vue'
 import { useLogin } from '../components/composeables/UseLogin'
 
-const { form, login } = useLogin()
+const { form, login, errorMessage } = useLogin()
 </script>

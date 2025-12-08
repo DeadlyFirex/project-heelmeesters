@@ -10,7 +10,7 @@ interface RegisterForm {
   confirm_password: string
   dateOfBirth: string
   gender: string
-  bigNumber: string // geen optional, altijd string
+  bigNumber: string
 }
 
 interface RegisterResponse {
@@ -31,16 +31,20 @@ export function useRegister() {
     confirm_password: '',
     dateOfBirth: '',
     gender: '',
-    bigNumber: '' // default string
+    bigNumber: ''
   })
 
+  const roles = ['Patiënt', 'Medewerker']
   const role = ref<typeof roles[number]>('Patiënt')
-  const roles = ['Patiënt', 'Medewerker'] // voeg dit toe
+
   const loading = ref(false)
+  const errorMessage = ref<string | null>(null) // ← hier
 
   async function register() {
+    errorMessage.value = null
+
     if (form.password !== form.confirm_password) {
-      alert('Wachtwoorden komen niet overeen')
+      errorMessage.value = 'Wachtwoorden komen niet overeen'
       return
     }
 
@@ -53,10 +57,12 @@ export function useRegister() {
       email: form.email,
       password: form.password,
       gender: form.gender,
-      dateOfBirth: form.dateOfBirth
     }
-    if (role.value !== 'Patiënt') payload.bigNumber = form.bigNumber
-
+    if (role.value === 'Patiënt') {
+      payload.dateOfBirth = form.dateOfBirth
+    } else {
+      payload.bigNumber = form.bigNumber
+    }
     try {
       const res = await axios.post<RegisterResponse>(API_URL + endpoint, payload)
 
@@ -77,7 +83,8 @@ export function useRegister() {
       router.push('/dashboard')
     } catch (err: any) {
       console.error(err)
-      alert(err.response?.data?.error ?? 'Er ging iets mis bij de registratie')
+      errorMessage.value =
+        err.response?.data?.error ?? 'Er ging iets mis bij de registratie'
     } finally {
       loading.value = false
     }
@@ -88,6 +95,7 @@ export function useRegister() {
     role,
     roles,
     loading,
+    errorMessage, // ← expose to UI
     register
   }
 }

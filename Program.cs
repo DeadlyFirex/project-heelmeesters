@@ -34,6 +34,7 @@ builder.Services.AddLogging(loggingBuilder =>
 builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
 
 // Retrieve the connection string from environment variable

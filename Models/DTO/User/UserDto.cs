@@ -7,7 +7,7 @@ public class UserDto
     public required string LastName { get; set; }
     public required string Email { get; set; }
     public required string Gender { get; set; }
-    public required DateTime DateOfBirth { get; set; }
+    public DateTime DateOfBirth { get; set; }
     public required string PasswordHash { get; set; }
     // ReSharper disable once CollectionNeverUpdated.Global
     public List<string> Roles { get; set; } = new();
