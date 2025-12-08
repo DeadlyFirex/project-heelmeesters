@@ -3,12 +3,14 @@
     "Id": 1,
     "Name": "Zorg Onzeker",
     "PhoneNumber": "+31612345678",
-    "Email": "info@zorgonzeker.nl"
+    "Email": "info@zorgonzeker.nl",
+    "Users": []
   },
   {
     "Id": 2,
     "Name": "Verzekeraar Twee",
     "PhoneNumber": "+31687654321",
-    "Email": "noreply@verzekeraartwee.com"
+    "Email": "noreply@verzekeraartwee.com",
+    "Users": []
   }
 ]

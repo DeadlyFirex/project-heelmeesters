@@ -109,7 +109,6 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
     var dbAppointments = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
 
-    var maxRetries = 3;
     const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
 

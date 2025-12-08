@@ -26,7 +26,7 @@ namespace project_heelmeesters.Server.Database.Models
         public required string PasswordHash { get; set; }
 
         [Required]
-        public required int InsurerId { get; set; }
+        public int InsurerId { get; set; }
 
         // Many-to-one relationship between Users and Insurer
         public Insurer Insurer { get; set; } = null!;
