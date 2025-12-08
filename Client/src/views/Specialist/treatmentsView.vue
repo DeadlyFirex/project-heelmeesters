@@ -6,7 +6,7 @@
 </template>
 
 <script>
-export default { name: 'BehandelingenView' }
+export default { name: 'treatmentsView' }
 </script>
 <style scoped>
 .view-container { padding: 40px; text-align: center; border: 1px dashed #2c3e50; margin: 20px; }

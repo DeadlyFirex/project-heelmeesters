@@ -5,7 +5,7 @@ import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
 import specialistDashboard from '../views/Specialist/SpecialistDashboard.vue'
 import agendaView from "../views/Specialist/agendaView.vue";
-import BehandelingenView from "@/views/Specialist/behandelingenView.vue";
+import treatmentsView from "@/views/Specialist/treatmentsView.vue";
 import DossiersView from "@/views/Specialist/dossiersView.vue";
 const routes: Array<RouteRecordRaw> = [
   {
@@ -49,7 +49,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/specialist/behandelingen',
     name: 'Behandelingen',
-    component: BehandelingenView,
+    component: treatmentsView,
     meta: { requiresAuth: true, requiredRole: 'Specialist' }
   }
   // Later kun je dit toevoegen:
