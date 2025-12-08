@@ -13,7 +13,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
-
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddLogging(loggingBuilder =>
@@ -24,9 +23,7 @@ builder.Services.AddLogging(loggingBuilder =>
 builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
-
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
-
 builder.Services.AddScoped<DeclarationsSeeder>();
 
 // Retrieve the connection string from environment variable
@@ -91,17 +88,18 @@ var app = builder.Build();
 // Ensure database is migrated on startup with retry logic
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
-    var db2 = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
-
-    var maxRetries = 3;
+    var UserDb = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+    var DeclarationDb = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
+    const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
 
     for (var attempts = 0; attempts < maxRetries; attempts++)
         try
         {
-            db.Database.Migrate();
-            db2.Database.Migrate();
+            UserDb.Database.Migrate();
+            Console.WriteLine("Database migrations successfully completed.");
+
+            DeclarationDb.Database.Migrate();
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }

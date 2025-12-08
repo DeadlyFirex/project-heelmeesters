@@ -73,17 +73,17 @@ public class DeclarationsSeeder : IDataSeeder
             var exists = await context.DeclarationLine.AnyAsync(l => l.Id == item.Id);
             if (!exists)
             {
-                continue;
+                context.DeclarationLine.Add(new DeclarationLine
+                {
+                    Id = item.Id,
+                    DeclarationId = item.DeclarationId,
+                    TreatmentCode = item.TreatmentCode,
+                    Description = item.Description,
+                    TreatmentCost = item.TreatmentCost
+                });
             }
 
-            context.DeclarationLine.Add(new DeclarationLine
-            {
-                Id = item.Id,
-                DeclarationId = item.DeclarationId,
-                TreatmentCode = item.TreatmentCode,
-                Description = item.Description,
-                TreatmentCost = item.TreatmentCost
-            });
+            
         }
 
         await context.SaveChangesAsync();
