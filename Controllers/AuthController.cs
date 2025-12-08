@@ -31,18 +31,30 @@ public class AuthController : ControllerBase
         _auditService = auditService;
     }
 
-    // POST /auth/register
     [HttpPost]
     [Route("register")]
     public async Task<IActionResult> Register([FromBody] UserRegisterForm dto)
     {
         var email = dto.Email.Trim().ToLower();
 
-        // EF Core cant translate StringComparison so use .tolower()
         if (await _context.User.AnyAsync(u => u.Email.ToLower() == email))
         {
             await _auditService.LogAsync(null, "Register_Failed", "User", email, "Email already in use.");
             return Conflict(new { error = "Email already in use." });
+        }
+
+        // Optionele huisarts validatie
+        User? huisarts = null;
+        if (dto.GeneralPracticerId.HasValue)
+        {
+            huisarts = await _context.User
+                .Include(u => u.Roles)
+                .FirstOrDefaultAsync(u => u.Id == dto.GeneralPracticerId.Value && u.Roles.Any(r => r.Code == "GPAA"));
+
+            if (huisarts == null)
+            {
+                return BadRequest(new { error = "Invalid huisarts selected." });
+            }
         }
 
         var user = new User
@@ -53,9 +65,9 @@ public class AuthController : ControllerBase
             Gender = dto.Gender,
             DateOfBirth = dto.DateOfBirth,
             PasswordHash = _passwordService.Hash(dto.Password),
-            Roles = new List<UserRole>() {_context.UserRole.FirstOrDefault(r => r.Code == "PAIT")!},
-            Specializations = new List<UserSpecialism>() {},
-            BigNumber = null
+            Roles = new List<UserRole>() { _context.UserRole.FirstOrDefault(r => r.Code == "PAIT")! },
+            Specializations = new List<UserSpecialism>(),
+            GeneralPracticer = huisarts // relatie naar huisarts
         };
 
         try
@@ -67,10 +79,7 @@ public class AuthController : ControllerBase
         catch (Exception)
         {
             await _auditService.LogAsync(null, "Register_Failed", "User", email, "Internal server error during registration attempt.");
-            return StatusCode(500, new
-            {
-                error = "Internal servererror during attempt to save the user."
-            });
+            return StatusCode(500, new { error = "Internal server error during attempt to save the user." });
         }
 
         var token = _jwtService.GenerateToken(user);
@@ -82,6 +91,7 @@ public class AuthController : ControllerBase
             Token = token
         });
     }
+
     
     // POST /auth/register
     [HttpPost]

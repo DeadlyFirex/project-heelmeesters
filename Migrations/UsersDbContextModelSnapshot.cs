@@ -118,6 +118,9 @@ namespace project_heelmeesters.Server.Migrations
                         .HasMaxLength(2)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("GeneralPracticerId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -129,6 +132,8 @@ namespace project_heelmeesters.Server.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GeneralPracticerId");
 
                     b.ToTable("User");
                 });
@@ -230,7 +235,19 @@ namespace project_heelmeesters.Server.Migrations
 
             modelBuilder.Entity("project_heelmeesters.Server.Database.Models.User", b =>
                 {
+                    b.HasOne("project_heelmeesters.Server.Database.Models.User", "GeneralPracticer")
+                        .WithMany("Patients")
+                        .HasForeignKey("GeneralPracticerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("GeneralPracticer");
+                });
+
+            modelBuilder.Entity("project_heelmeesters.Server.Database.Models.User", b =>
+                {
                     b.Navigation("AuditTrails");
+
+                    b.Navigation("Patients");
                 });
 #pragma warning restore 612, 618
         }

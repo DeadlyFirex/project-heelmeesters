@@ -40,6 +40,13 @@ namespace project_heelmeesters.Server.Database.Contexts
                 .WithMany(u => u.AuditTrails)
                 .HasForeignKey(a => a.UserId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+                // Self-referencing relationship: User -> GeneralPracticer (huisarts)
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.GeneralPracticer)
+                .WithMany(gp => gp.Patients)
+                .HasForeignKey(u => u.GeneralPracticerId)
+                .OnDelete(DeleteBehavior.Restrict); // voorkomt cascade delete
         }
     }
 }
