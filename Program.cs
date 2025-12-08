@@ -35,6 +35,8 @@ builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
+builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
@@ -50,6 +52,12 @@ if (useSqlServer)
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlServer(connectionString));
+    builder.Services.AddDbContext<AppointmentsDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlServer(connectionString));
+    builder.Services.AddDbContext<InsurersDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlServer(connectionString));
 }
 else
 {
@@ -57,6 +65,13 @@ else
     builder.Services.AddDbContext<UsersDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+    builder.Services.AddDbContext<AppointmentsDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+    builder.Services.AddDbContext<InsurersDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+
 }
 
 // JWT configuration
@@ -92,6 +107,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+    var dbAppointments = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
+
+    var maxRetries = 3;
     const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
 
@@ -99,6 +117,7 @@ using (var scope = app.Services.CreateScope())
         try
         {
             db.Database.Migrate();
+            dbAppointments.Database.Migrate();  
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }

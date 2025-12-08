@@ -22,6 +22,12 @@ namespace project_heelmeesters.Server.Database.Models
         
         [Required, MaxLength(500)]
         public required string PasswordHash { get; set; }
+
+        [Required]
+        public required int InsurerId { get; set; }
+
+        // Many-to-one relationship between Users and Insurer
+        public Insurer Insurer { get; set; } = null!;
         
         // Many-to-many relationship between Users and UserRole
         public ICollection<UserRole> Roles { get; set; } = new HashSet<UserRole>();

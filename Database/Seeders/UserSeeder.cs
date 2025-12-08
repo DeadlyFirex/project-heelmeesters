@@ -119,6 +119,7 @@ public class UserSeeder : IDataSeeder
                 Gender = dto.Gender,
                 DateOfBirth = dto.DateOfBirth,
                 PasswordHash = dto.PasswordHash,
+                InsurerId = dto.InsurerId,
                 BigNumber = dto.BigNumber
             };
 
