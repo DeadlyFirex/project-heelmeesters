@@ -14,5 +14,7 @@ public class UserDto
     public List<string> Roles { get; set; } = new();
     // ReSharper disable once CollectionNeverUpdated.Global
     public List<string> Specializations { get; set; } = new();
+    public List<string> PatientReferrals { get; set; } = new();
+    public List<string> GeneralPractitionerReferrals { get; set; } = new();
     public string? BigNumber { get; set; }
 }

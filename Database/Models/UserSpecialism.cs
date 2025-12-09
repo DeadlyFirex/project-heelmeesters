@@ -18,5 +18,8 @@ namespace project_heelmeesters.Server.Database.Models
         
         // Many-to-many relationship between UserSpecialism and User
         public ICollection<User> Users { get; set; } = new HashSet<User>();
+
+        // One-to-many relationship between UserSpecialism and Treatments
+        public ICollection<Treatment> Treatments { get; set; } = new HashSet<Treatment>();
     }
 }

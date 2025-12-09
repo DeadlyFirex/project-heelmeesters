@@ -1,0 +1,242 @@
+[
+  {
+    "Id": 1,
+    "TreatmentCode": "Z0001",
+    "SpecialismId": 2,
+    "Description": "Consult hart",
+    "Duration": 3,
+    "Cost": 144
+  },
+  {
+    "Id": 2,
+    "TreatmentCode": "Z0002",
+    "SpecialismId": 3,
+    "Description": "Consult huid",
+    "Duration": 3,
+    "Cost": 51
+  },
+  {
+    "Id": 3,
+    "TreatmentCode": "Z0003",
+    "SpecialismId": 1,
+    "Description": "Consult longen",
+    "Duration": 2,
+    "Cost": 117
+  },
+  {
+    "Id": 4,
+    "TreatmentCode": "Z0004",
+    "SpecialismId": 1,
+    "Description": "Consult ogen",
+    "Duration": 3,
+    "Cost": 114
+  },
+  {
+    "Id": 5,
+    "TreatmentCode": "Z0005",
+    "SpecialismId": 1,
+    "Description": "Consult oren",
+    "Duration": 3,
+    "Cost": 65
+  },
+  {
+    "Id": 6,
+    "TreatmentCode": "Z0006",
+    "SpecialismId": 7,
+    "Description": "Operatie knie",
+    "Duration": 2,
+    "Cost": 1084
+  },
+  {
+    "Id": 7,
+    "TreatmentCode": "Z0007",
+    "SpecialismId": 7,
+    "Description": "Operatie heup",
+    "Duration": 3,
+    "Cost": 2909
+  },
+  {
+    "Id": 8,
+    "TreatmentCode": "Z0008",
+    "SpecialismId": 2,
+    "Description": "Operatie hart",
+    "Duration": 4,
+    "Cost": 2572
+  },
+  {
+    "Id": 9,
+    "TreatmentCode": "Z0009",
+    "SpecialismId": 1,
+    "Description": "Operatie huid",
+    "Duration": 4,
+    "Cost": 2739
+  },
+  {
+    "Id": 10,
+    "TreatmentCode": "Z0010",
+    "SpecialismId": 7,
+    "Description": "Operatie rug",
+    "Duration": 3,
+    "Cost": 2903
+  },
+  {
+    "Id": 11,
+    "TreatmentCode": "Z0011",
+    "SpecialismId": 2,
+    "Description": "Controle hart",
+    "Duration": 3,
+    "Cost": 187
+  },
+  {
+    "Id": 12,
+    "TreatmentCode": "Z0012",
+    "SpecialismId": 3,
+    "Description": "Controle huid",
+    "Duration": 4,
+    "Cost": 172
+  },
+  {
+    "Id": 13,
+    "TreatmentCode": "Z0013",
+    "SpecialismId": 1,
+    "Description": "Controle longen",
+    "Duration": 3,
+    "Cost": 72
+  },
+  {
+    "Id": 14,
+    "TreatmentCode": "Z0014",
+    "SpecialismId": 1,
+    "Description": "Controle ogen",
+    "Duration": 3,
+    "Cost": 96
+  },
+  {
+    "Id": 15,
+    "TreatmentCode": "Z0015",
+    "SpecialismId": 1,
+    "Description": "Controle oren",
+    "Duration": 4,
+    "Cost": 150
+  },
+  {
+    "Id": 16,
+    "TreatmentCode": "Z0016",
+    "SpecialismId": 1,
+    "Description": "MRI-scan hoofd",
+    "Duration": 2,
+    "Cost": 609
+  },
+  {
+    "Id": 17,
+    "TreatmentCode": "Z0017",
+    "SpecialismId": 1,
+    "Description": "MRI-scan knie",
+    "Duration": 3,
+    "Cost": 223
+  },
+  {
+    "Id": 18,
+    "TreatmentCode": "Z0018",
+    "SpecialismId": 1,
+    "Description": "MRI-scan rug",
+    "Duration": 3,
+    "Cost": 314
+  },
+  {
+    "Id": 19,
+    "TreatmentCode": "Z0019",
+    "SpecialismId": 1,
+    "Description": "MRI-scan hart",
+    "Duration": 2,
+    "Cost": 728
+  },
+  {
+    "Id": 20,
+    "TreatmentCode": "Z0020",
+    "SpecialismId": 1,
+    "Description": "MRI-scan buik",
+    "Duration": 2,
+    "Cost": 395
+  },
+  {
+    "Id": 21,
+    "TreatmentCode": "Z0021",
+    "SpecialismId": 1,
+    "Description": "CT-scan hoofd",
+    "Duration": 3,
+    "Cost": 682
+  },
+  {
+    "Id": 22,
+    "TreatmentCode": "Z0022",
+    "SpecialismId": 1,
+    "Description": "CT-scan knie",
+    "Duration": 3,
+    "Cost": 616
+  },
+  {
+    "Id": 23,
+    "TreatmentCode": "Z0023",
+    "SpecialismId": 1,
+    "Description": "CT-scan rug",
+    "Duration": 3,
+    "Cost": 378
+  },
+  {
+    "Id": 24,
+    "TreatmentCode": "Z0024",
+    "SpecialismId": 1,
+    "Description": "CT-scan hart",
+    "Duration": 3,
+    "Cost": 793
+  },
+  {
+    "Id": 25,
+    "TreatmentCode": "Z0025",
+    "SpecialismId": 1,
+    "Description": "CT-scan buik",
+    "Duration": 4,
+    "Cost": 448
+  },
+  {
+    "Id": 26,
+    "TreatmentCode": "Z0026",
+    "SpecialismId": 1,
+    "Description": "Bloedonderzoek algemeen",
+    "Duration": 1,
+    "Cost": 55
+  },
+  {
+    "Id": 27,
+    "TreatmentCode": "Z0027",
+    "SpecialismId": 1,
+    "Description": "Bloedonderzoek hormonen",
+    "Duration": 2,
+    "Cost": 92
+  },
+  {
+    "Id": 28,
+    "TreatmentCode": "Z0028",
+    "SpecialismId": 1,
+    "Description": "Bloedonderzoek infecties",
+    "Duration": 1,
+    "Cost": 71
+  },
+  {
+    "Id": 29,
+    "TreatmentCode": "Z0029",
+    "SpecialismId": 1,
+    "Description": "Bloedonderzoek suiker",
+    "Duration": 4,
+    "Cost": 98
+  },
+  {
+    "Id": 30,
+    "TreatmentCode": "Z0030",
+    "SpecialismId": 1,
+    "Description": "Bloedonderzoek cholesterol",
+    "Duration": 3,
+    "Cost": 38
+  }
+]

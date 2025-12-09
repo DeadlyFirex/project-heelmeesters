@@ -41,6 +41,12 @@ namespace project_heelmeesters.Server.Database.Models
         //optional but to later get all patients for GP
         public ICollection<User> Patients { get; set; } = new HashSet<User>(); 
 
+        // One-to-many relationship between User and Referrals (patient)
+        public ICollection<Referral> PatientReferrals { get; set; } = new HashSet<Referral>();
+
+        // One-to-many relationship between User and Referrals (general practitioner)
+        public ICollection<Referral> GeneralPractitionerReferrals { get; set; } = new HashSet<Referral>();
+
         [MaxLength(11)]
         // Employee specific field
         // BIG number for employees, always contains 11 digits
