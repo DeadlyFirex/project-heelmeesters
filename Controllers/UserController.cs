@@ -112,7 +112,7 @@ public class UserController : ControllerBase
     public async Task<IActionResult> GetGeneralPractitioner()
     {
         var GeneralPractitioner = await _context.User
-            .Where(u => u.Roles.Any(r => r.Code == "GPAA")) // alleen huisartsen
+            .Where(u => u.Roles.Any(r => r.Code == "GPAA")) // only GeneralPractitioners
             .Select(u => new { u.Id, Name = u.FirstName + " " + u.LastName })
             .ToListAsync();
 

@@ -49,7 +49,7 @@ export function useRegister() {
   const doctors = ref<Doctor[]>([])
   const selectedDoctor = ref<number | null>(null)
 
-  // Fetch huisartsen when component mounts
+  // Fetch GeneralPractitioners when component mounts
   onMounted(async () => {
     try {
       const res = await axios.get<Doctor[]>('http://localhost:8080/users' + '/GeneralPractitioner')

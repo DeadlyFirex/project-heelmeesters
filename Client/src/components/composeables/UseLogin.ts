@@ -10,10 +10,11 @@ export function useLogin() {
     email: '',
     password: ''
   })
-  const errorMessage = ref<string | null>(null) // ← hier
+  const errorMessage = ref<string | null>(null)
 
   async function login() {
     if (!form.email || !form.password) {
+      //if something goes wrong with login, errormessage will be sent to vue component
       errorMessage.value = "Vul e-mail en wachtwoord in"
       return
     }
@@ -24,6 +25,7 @@ export function useLogin() {
         password: form.password
       })
 
+      // add id and email and token to localhost
       localStorage.setItem('user', JSON.stringify({
         id: res.data.id,
         email: res.data.email,

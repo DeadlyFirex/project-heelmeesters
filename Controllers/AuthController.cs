@@ -31,6 +31,11 @@ public class AuthController : ControllerBase
         _auditService = auditService;
     }
 
+    /// <summary>
+    /// Registers a new patient user.
+    /// </summary>
+    /// <param name="dto">The patient registration form containing first name, last name, email, password, gender, date of birth, and optional general practitioner ID.</param>
+    /// <returns>HTTP 200 with authentication token if successful; HTTP 409 if email already exists; HTTP 400 if invalid general practitioner; HTTP 500 on internal errors.</returns>
     [HttpPost]
     [Route("register")]
     public async Task<IActionResult> Register([FromBody] UserRegisterForm dto)
@@ -43,7 +48,7 @@ public class AuthController : ControllerBase
             return Conflict(new { error = "Email already in use." });
         }
 
-        // Optionele huisarts validatie
+        // optional GeneralPractitioner validation
         User? huisarts = null;
         if (dto.GeneralPracticerId.HasValue)
         {
@@ -67,17 +72,19 @@ public class AuthController : ControllerBase
             PasswordHash = _passwordService.Hash(dto.Password),
             Roles = new List<UserRole>() { _context.UserRole.FirstOrDefault(r => r.Code == "PAIT")! },
             Specializations = new List<UserSpecialism>(),
-            GeneralPracticer = huisarts // relatie naar huisarts
+            GeneralPracticer = huisarts // relation to GeneralPractitioner
         };
 
         try
         {
+            // add user to db and add audit trail
             _context.User.Add(user);
             await _context.SaveChangesAsync();
             await _auditService.LogAsync(user.Id, "Register_Success", "User", email, "User registered successfully.");
         }
         catch (Exception)
         {
+            // log failed register in audit trail
             await _auditService.LogAsync(null, "Register_Failed", "User", email, "Internal server error during registration attempt.");
             return StatusCode(500, new { error = "Internal server error during attempt to save the user." });
         }
@@ -92,7 +99,11 @@ public class AuthController : ControllerBase
         });
     }
 
-    
+    /// <summary>
+    /// Registers a new employee user.
+    /// </summary>
+    /// <param name="dto">The employee registration form containing first name, last name, email, password, gender, and BIG number.</param>
+    /// <returns>HTTP 200 with authentication token if successful; HTTP 409 if email already exists; HTTP 500 on internal errors.</returns>
     // POST /auth/register
     [HttpPost]
     [Route("employee/register")]
@@ -144,6 +155,11 @@ public class AuthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Logs in a user with email and password.
+    /// </summary>
+    /// <param name="response">The login form containing email and password.</param>
+    /// <returns>HTTP 200 with authentication token if login succeeds; HTTP 401 if login fails.</returns>
     // POST /auth/login
     [HttpPost]
     [Route("login")]
