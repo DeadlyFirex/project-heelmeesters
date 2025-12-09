@@ -31,6 +31,7 @@ var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_
 // TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
 Console.WriteLine($"Connection string: {connectionString}");
 
+// Decide whether to use a remote SQL Server or local SQLite
 var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
 if (useSqlServer)
