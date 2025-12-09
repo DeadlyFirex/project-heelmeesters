@@ -35,6 +35,7 @@ builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
 builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
 builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
 builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
@@ -55,14 +56,15 @@ DatabaseUtilities.RegisterDbContext<TreatmentsDbContext>(builder, connectionStri
 DatabaseUtilities.RegisterDbContext<ReferralsDbContext>(builder, connectionString);
 DatabaseUtilities.RegisterDbContext<AppointmentsDbContext>(builder, connectionString);
 DatabaseUtilities.RegisterDbContext<InsurersDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<DeclarationsDbContext>(builder, connectionString);
 
 // JWT configuration
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 builder.Services.AddAuthentication(options =>
-    {
-        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-    })
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -86,6 +88,7 @@ using (var scope = app.Services.CreateScope())
 {
     var usersDb = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
     var appointmentsDb = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
+    var declarationsDb = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
     
     const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
@@ -94,7 +97,8 @@ using (var scope = app.Services.CreateScope())
         try
         {
             usersDb.Database.Migrate();
-            appointmentsDb.Database.Migrate();  
+            appointmentsDb.Database.Migrate();
+            declarationsDb.Database.Migrate();
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }
@@ -108,8 +112,11 @@ using (var scope = app.Services.CreateScope())
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    var seeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
-    await seeder.SeedAsync();
+    var userSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
+    await userSeeder.SeedAsync();
+
+    var declarationSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
+    await declarationSeeder.SeedAsync();
 }
 
 // Configure the HTTP request pipeline.
