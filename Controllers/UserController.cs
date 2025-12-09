@@ -27,7 +27,7 @@ public class UserController : ControllerBase
     // GET /users/all
     [HttpGet]
     [Route("all")]
-    [Authorize]
+
     public async Task<ActionResult<IEnumerable<UserFetchResponse>>> GetUsers()
     {
         var users = await _context.User
@@ -102,10 +102,20 @@ public class UserController : ControllerBase
         {
             return StatusCode(500, new
             {
-                error = "Internal servererror during attempt to save the user."
+                error = "Internal server error during attempt to save the user."
             });
         }
 
         return Ok();
+    }
+    [HttpGet("GeneralPractitioner")]
+    public async Task<IActionResult> GetGeneralPractitioner()
+    {
+        var GeneralPractitioner = await _context.User
+            .Where(u => u.Roles.Any(r => r.Code == "GPAA")) // only GeneralPractitioners
+            .Select(u => new { u.Id, Name = u.FirstName + " " + u.LastName })
+            .ToListAsync();
+
+        return Ok(GeneralPractitioner);
     }
 }

@@ -1,6 +1,17 @@
 <template>
-  <div class="p-6 md:p-10">
-    <form @submit.prevent="onSubmit" class="space-y-4">
+  <div class="p-6 md:p-10 max-w-md mx-auto">
+
+    <h2 class="text-2xl font-bold mb-6 text-center">Inloggen</h2>
+
+        <!-- Error Message -->
+    <div
+      v-if="errorMessage"
+      class="bg-red-100 border border-red-300 text-red-800 px-4 py-3 rounded-lg mb-4"
+    >
+      {{ errorMessage }}
+    </div>
+
+    <form @submit.prevent="login" class="space-y-4">
 
       <!-- Email -->
       <InputField id="email" v-model="form.email" label="E-mail" type="email" placeholder="naam@voorbeeld.nl" />
@@ -8,8 +19,11 @@
       <!-- Password -->
       <InputField id="password" v-model="form.password" label="Wachtwoord" type="password" placeholder="••••••••" />
 
+
       <!-- Submit -->
-      <Button type="submit" class="w-full py-3 mt-4 bg-red-900 hover:bg-red-800 text-white font-bold rounded-lg transition-colors">Inloggen</Button>
+      <Button type="submit" class="w-full py-3 mt-4 bg-red-900 hover:bg-red-800 text-white font-bold rounded-lg transition-colors">
+        Inloggen
+      </Button>
 
       <!-- Optional: forgot password / register links -->
       <div class="flex justify-between mt-2 text-sm text-gray-500">
@@ -20,17 +34,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
 import InputField from '../components/Input.vue'
 import Button from '../components/Button.vue'
+import { useLogin } from '../components/composeables/UseLogin'
 
-const form = reactive({
-  email: '',
-  password: ''
-})
-
-function onSubmit() {
-  console.log('Login submitted', form)
-  alert(`Inloggen succesvol (demo)`)
-}
+const { form, login, errorMessage } = useLogin()
 </script>
