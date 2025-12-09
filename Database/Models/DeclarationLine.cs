@@ -14,13 +14,7 @@ public class DeclarationLine
     // Navigation property
     public Declaration? Declaration { get; set; }
 
-    [Required, MaxLength(50)]
-    public required string TreatmentCode { get; set; }
-
     [Required, MaxLength(1000)]
     public required string Description { get; set; }
-
-    // Monetary amount for this specific treatment
-    [Required]
-    public required decimal TreatmentCost { get; set; }
+  
 }

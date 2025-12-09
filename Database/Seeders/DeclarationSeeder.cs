@@ -13,7 +13,8 @@ public class DeclarationsSeeder : IDataSeeder
     private readonly string _basePath;
     private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
     {
-        { "declaration.json", "declarationLine.json" },
+        { "Declaration", "declaration.json" },
+        {"DeclarationLine" , "declarationLine.json" }
     };
 
     public DeclarationsSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
@@ -58,6 +59,8 @@ public class DeclarationsSeeder : IDataSeeder
                 });
             }
         }
+
+        await context.SaveChangesAsync();
     }
 
         private async Task SeedDeclarationLinesAsync(DeclarationsDbContext context)

@@ -24,7 +24,7 @@ public class DeclarationsDbContext : DbContext
             .HasMany(d => d.Lines)
             .WithOne(l => l.Declaration)
             .HasForeignKey(l => l.DeclarationId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
          
     }
 }
