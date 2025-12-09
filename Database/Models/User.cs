@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace project_heelmeesters.Server.Database.Models
 {
@@ -19,8 +20,8 @@ namespace project_heelmeesters.Server.Database.Models
         [Required, MaxLength(2)]
         public required string Gender { get; set; }
         
-        [Required]
-        public required DateTime DateOfBirth { get; set; }
+        // not required for employees, required for patients
+        public DateTime DateOfBirth { get; set; }
         
         [Required, MaxLength(500)]
         public required string PasswordHash { get; set; }
@@ -36,10 +37,19 @@ namespace project_heelmeesters.Server.Database.Models
         
         // Many-to-many relationship between Users and UserSpecialism
         public ICollection<UserSpecialism> Specializations { get; set; } = new HashSet<UserSpecialism>();
+        public ICollection<AuditTrail> AuditTrails { get; set; } = new HashSet<AuditTrail>();
+        //optional but to later get all patients for GP
+        public ICollection<User> Patients { get; set; } = new HashSet<User>(); 
 
         [MaxLength(11)]
         // Employee specific field
         // BIG number for employees, always contains 11 digits
         public string? BigNumber { get; set; }
+
+        // Self-referencing relationship
+        [ForeignKey("GeneralPracticerId")]
+        public User? GeneralPracticer { get; set; } // optional huisarts
+
+        public int? GeneralPracticerId { get; set; } // FK to User.Id
     }
 }

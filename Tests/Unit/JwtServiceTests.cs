@@ -1,51 +1,99 @@
-﻿using Microsoft.Extensions.Configuration;
-using project_heelmeesters.Server.Database.Models;
-using project_heelmeesters.Server.Services;
-using System.Data;
+﻿using System;
 using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Collections.Generic;
+using Xunit;
+using project_heelmeesters.Server.Services;
+using project_heelmeesters.Server.Database.Models;
+using Microsoft.Extensions.Configuration;
 
-public class JwtServiceTests
+namespace project_heelmeesters.Tests.Services
 {
-    [Fact]
-    public void GenerateToken_ShouldContainClaims()
+    public class JwtServiceTests
     {
-        var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string>
-            {
-                { "Jwt:Key", "this_is_a_very_long_test_key_123456789" },
-                { "Jwt:Issuer", "TestIssuer" },
-                { "Jwt:Audience", "TestAudience" }
-            })
-            .Build();
+        private readonly JwtService _service;
 
-
-        var service = new JwtService(config);
-        var user = new User
+        public JwtServiceTests()
         {
-            Id = 1,
-            Email = "test@example.com",
-            FirstName = "Test",
-            LastName = "User",
-            Gender = "M",
-            DateOfBirth = new DateTime(1990, 1, 1),
-            PasswordHash = "hashedpassword",
-            Roles = new List<UserRole>
-            {
-                new UserRole
+            // Configuratie voor JWT
+            var config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new[]
                 {
-                    Name = "Administrator",
-                    Description = "Admin role",
-                    Code = "ADMIN",
-                    Employee = false
-                }
-            }
-        };
+                    new KeyValuePair<string,string>("Jwt:Key", "ThisIsASecretKeyForTestsOnly123!"),
+                    new KeyValuePair<string,string>("Jwt:Issuer", "TestIssuer"),
+                    new KeyValuePair<string,string>("Jwt:Audience", "TestAudience")
+                }).Build();
 
-        string token = service.GenerateToken(user);
-        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
+            _service = new JwtService(config);
+        }
 
-        Assert.Equal("1", jwt.Subject);
-        Assert.Contains(jwt.Claims, c => c.Type == "email" && c.Value == "test@example.com");
-        Assert.Contains(jwt.Claims, c => c.Type == "roles" && c.Value.Contains("ADMIN"));
+        [Fact]
+        public void GenerateToken_ShouldReturnNonNullString()
+        {
+            // Maak een volledige User aan met alle required members
+            var user = new User
+            {
+                Id = 1,
+                FirstName = "John",
+                LastName = "Doe",
+                Email = "test@test.com",
+                Gender = "M",
+                DateOfBirth = DateTime.UtcNow.AddYears(-30),
+                PasswordHash = "hashedpassword",
+                Roles = new List<UserRole>
+                {
+                    new UserRole
+                    {
+                        Code = "GPAA",
+                        Name = "Employee",
+                        Description = "General Practitioner",
+                        Employee = true
+                    }
+                },
+                Specializations = new List<UserSpecialism>()
+            };
+
+            var token = _service.GenerateToken(user);
+
+            Assert.False(string.IsNullOrEmpty(token));
+        }
+
+        [Fact]
+        public void GenerateToken_ShouldContainCorrectClaims()
+        {
+            // Maak een User aan met alle required members
+            var user = new User
+            {
+                Id = 5,
+                FirstName = "Alice",
+                LastName = "Smith",
+                Email = "user@example.com",
+                Gender = "F",
+                DateOfBirth = DateTime.UtcNow.AddYears(-28),
+                PasswordHash = "hashedpassword",
+                Roles = new List<UserRole>
+                {
+                    new UserRole
+                    {
+                        Code = "Admin",
+                        Name = "Administrator",
+                        Description = "System administrator role",
+                        Employee = true
+                    }
+                },
+                Specializations = new List<UserSpecialism>()
+            };
+
+            var token = _service.GenerateToken(user);
+
+            var handler = new JwtSecurityTokenHandler();
+            var jwt = handler.ReadJwtToken(token);
+
+            // Controleer claims
+            Assert.Equal(user.Id.ToString(), jwt.Claims.First(c => c.Type == JwtRegisteredClaimNames.Sub).Value);
+            Assert.Equal(user.Email, jwt.Claims.First(c => c.Type == "email").Value);
+            Assert.Equal("Admin", jwt.Claims.First(c => c.Type == "roles").Value); // let op: "roles" plural
+            Assert.True(jwt.ValidTo > DateTime.UtcNow);
+        }
     }
 }

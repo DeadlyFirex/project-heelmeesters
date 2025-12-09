@@ -17,5 +17,7 @@ public class UserRegisterForm
     public required DateTime DateOfBirth { get; set; }
     [Required(ErrorMessage = "Password is required.")]
     public required string Password { get; set; }
+
+    public int? GeneralPracticerId { get; set; }
 }
 

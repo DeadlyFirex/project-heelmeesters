@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import axios from 'axios'
 import { useRouter } from 'vue-router'
 
@@ -10,13 +10,19 @@ interface RegisterForm {
   confirm_password: string
   dateOfBirth: string
   gender: string
-  bigNumber: string // geen optional, altijd string
+  bigNumber: string
+  generalPracticerId?: number
 }
 
 interface RegisterResponse {
   id: string
   token: string
   specialisms?: string[]
+}
+
+interface Doctor {
+  id: number
+  name: string
 }
 
 export function useRegister() {
@@ -31,16 +37,40 @@ export function useRegister() {
     confirm_password: '',
     dateOfBirth: '',
     gender: '',
-    bigNumber: '' // default string
+    bigNumber: ''
   })
 
+  const roles = ['Patiënt', 'Medewerker']
   const role = ref<typeof roles[number]>('Patiënt')
-  const roles = ['Patiënt', 'Medewerker'] // voeg dit toe
+
   const loading = ref(false)
+  const errorMessage = ref<string | null>(null)
+
+  const doctors = ref<Doctor[]>([])
+  const selectedDoctor = ref<number | null>(null)
+
+  // Fetch GeneralPractitioners when component mounts
+  onMounted(async () => {
+    try {
+      const res = await axios.get<Doctor[]>('http://localhost:8080/users' + '/GeneralPractitioner')
+      doctors.value = res.data
+      console.log(doctors.value)
+    } catch (err: any) {
+      console.error('Error fetching doctors:', err)
+      errorMessage.value = 'Kon huisartsen niet ophalen.'
+    }
+  })
 
   async function register() {
+    errorMessage.value = null
+
     if (form.password !== form.confirm_password) {
-      alert('Wachtwoorden komen niet overeen')
+      errorMessage.value = 'Wachtwoorden komen niet overeen'
+      return
+    }
+
+    if (role.value === 'Patiënt' && !selectedDoctor.value) {
+      errorMessage.value = 'Kies een huisarts.'
       return
     }
 
@@ -52,10 +82,15 @@ export function useRegister() {
       lastName: form.lastName,
       email: form.email,
       password: form.password,
-      gender: form.gender,
-      dateOfBirth: form.dateOfBirth
+      gender: form.gender
     }
-    if (role.value !== 'Patiënt') payload.bigNumber = form.bigNumber
+
+    if (role.value === 'Patiënt') {
+      payload.dateOfBirth = form.dateOfBirth
+      payload.generalPracticerId = selectedDoctor.value
+    } else {
+      payload.bigNumber = form.bigNumber
+    }
 
     try {
       const res = await axios.post<RegisterResponse>(API_URL + endpoint, payload)
@@ -77,7 +112,8 @@ export function useRegister() {
       router.push('/dashboard')
     } catch (err: any) {
       console.error(err)
-      alert(err.response?.data?.error ?? 'Er ging iets mis bij de registratie')
+      errorMessage.value =
+        err.response?.data?.error ?? 'Er ging iets mis bij de registratie'
     } finally {
       loading.value = false
     }
@@ -88,6 +124,9 @@ export function useRegister() {
     role,
     roles,
     loading,
-    register
+    errorMessage,
+    register,
+    doctors,
+    selectedDoctor
   }
 }
