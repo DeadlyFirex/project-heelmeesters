@@ -13,6 +13,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:55050")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        });
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddLogging(loggingBuilder =>
@@ -23,9 +34,12 @@ builder.Services.AddLogging(loggingBuilder =>
 builder.Services.AddHttpLogging(o => { });
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<IDataSeeder, UserSeeder>();
 builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
 builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
+builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
+builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
@@ -47,6 +61,12 @@ if (useSqlServer)
     builder.Services.AddDbContext<ReferralsDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlServer(connectionString));
+    builder.Services.AddDbContext<AppointmentsDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlServer(connectionString));
+    builder.Services.AddDbContext<InsurersDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlServer(connectionString));
 }
 else
 {
@@ -60,6 +80,13 @@ else
     builder.Services.AddDbContext<ReferralsDbContext>(options =>
         options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
             .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+    builder.Services.AddDbContext<AppointmentsDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+    builder.Services.AddDbContext<InsurersDbContext>(options =>
+        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
+            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+
 }
 
 // JWT configuration
@@ -95,23 +122,23 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+    var dbAppointments = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
+
     var maxRetries = 3;
+    const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
-    var attempt = 0;
 
     for (var attempts = 0; attempts < maxRetries; attempts++)
         try
         {
             db.Database.Migrate();
+            dbAppointments.Database.Migrate();  
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }
         catch (Exception ex)
         {
-            attempt++;
-            Console.WriteLine($"Migration attempt {attempt}/{maxRetries} failed: {ex.Message}");
-            if (attempt >= maxRetries)
-                throw;
+            Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
             Thread.Sleep(delay);
         }
 }
@@ -134,6 +161,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors("AllowFrontend");
 app.UseAuthorization();
 app.MapControllers();
 app.MapFallbackToFile("/index.html");
