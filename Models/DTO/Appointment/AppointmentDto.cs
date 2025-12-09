@@ -8,6 +8,5 @@ public class AppointmentDto
     public required DateTime StartTime { get; set; }
     public required DateTime EndTime { get; set; }
     public string? Remark { get; set; } = string.Empty;
-
     public string? Result { get; set; } = string.Empty;
 }
