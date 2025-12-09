@@ -1,7 +1,6 @@
 ﻿using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Seeders;
@@ -49,52 +48,16 @@ Console.WriteLine($"Connection string: {connectionString}");
 // Decide whether to use a remote SQL Server or local SQLite
 var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
-if (useSqlServer)
-{
-    Console.WriteLine("Using SQL Server database");
-    builder.Services.AddDbContext<UsersDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlServer(connectionString));
-    builder.Services.AddDbContext<TreatmentsDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlServer(connectionString));
-    builder.Services.AddDbContext<ReferralsDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlServer(connectionString));
-    builder.Services.AddDbContext<AppointmentsDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlServer(connectionString));
-    builder.Services.AddDbContext<InsurersDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlServer(connectionString));
-}
-else
-{
-    Console.WriteLine("Using SQLite database");
-    builder.Services.AddDbContext<UsersDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
-    builder.Services.AddDbContext<TreatmentsDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
-    builder.Services.AddDbContext<ReferralsDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
-    builder.Services.AddDbContext<AppointmentsDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
-    builder.Services.AddDbContext<InsurersDbContext>(options =>
-        options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning))
-            .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
-
-}
+// Register DbContexts
+Console.WriteLine(useSqlServer ? "Using SQL Server database" : "Using SQLite database");
+DatabaseUtilities.RegisterDbContext<UsersDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<TreatmentsDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<ReferralsDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<AppointmentsDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<InsurersDbContext>(builder, connectionString);
 
 // JWT configuration
 var jwtSettings = builder.Configuration.GetSection("Jwt");
-var jwtKey = jwtSettings["Key"];
-var jwtIssuer = jwtSettings["Issuer"];
-var jwtAudience = jwtSettings["Audience"];
-
 builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -105,14 +68,14 @@ builder.Services.AddAuthentication(options =>
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidIssuer = jwtIssuer,
+            ValidIssuer = jwtSettings["Issuer"],
 
             ValidateAudience = true,
-            ValidAudience = jwtAudience,
+            ValidAudience = jwtSettings["Audience"],
 
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey ?? string.Empty))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["Key"] ?? string.Empty))
         };
     });
 
@@ -121,18 +84,17 @@ var app = builder.Build();
 // Ensure database is migrated on startup with retry logic
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
-    var dbAppointments = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
-
-    var maxRetries = 3;
+    var usersDb = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+    var appointmentsDb = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
+    
     const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
 
     for (var attempts = 0; attempts < maxRetries; attempts++)
         try
         {
-            db.Database.Migrate();
-            dbAppointments.Database.Migrate();  
+            usersDb.Database.Migrate();
+            appointmentsDb.Database.Migrate();  
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }
