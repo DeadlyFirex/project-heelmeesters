@@ -57,7 +57,8 @@ public class AppointmentSeeder : IDataSeeder
                 DoctorId = dto.DoctorId,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
-                Remark = dto.Remark
+                Remark = dto.Remark,
+                Result = dto.Result
             };
 
             context.Appointments.Add(appointment);
