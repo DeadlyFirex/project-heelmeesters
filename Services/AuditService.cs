@@ -6,7 +6,7 @@ namespace project_heelmeesters.Server.Services
 {
     public interface IAuditService
     {
-        Task LogAsync(int? userId, AuditType actionType, string details);
+        Task LogAsync(AuditType actionType, string details);
     }
 
     public class AuditService : IAuditService
@@ -18,12 +18,11 @@ namespace project_heelmeesters.Server.Services
             _context = context;
         }
 
-        public async Task LogAsync(int? userId, AuditType actionType, string details)
+        public async Task LogAsync(AuditType actionType, string details)
         {
             var audit = new Audit
             {
                 CreatedAt = DateTime.UtcNow,
-                UserId = userId,
                 Type = actionType,
                 Details = details,
             };

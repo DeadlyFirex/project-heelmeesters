@@ -1,24 +1,16 @@
 [
   {
     "Id": 1,
-    "FirstName": "Patient",
-    "LastName": "Patientington",
-    "Email": "patient@patient.com",
-    "Gender": "FM",
+    "UserId": 1,
     "DateOfBirth": "1985-04-12T00:00:00Z",
-    "PasswordHash": "xo+WmmGcE36dBj9gp0nnrQ==.n6N9dMfnZy1JFwLFm8d/iAHHGjKYlHPFCse38ov+2Wk=",
-    "GeneralPractitionerId": 1,
+    "GeneralPractitionerId": 3,
     "InsurerId": 1
   },
   {
     "Id": 2,
-    "FirstName": "Patientington",
-    "LastName": "Patient",
-    "Email": "patient_2@patient.com",
-    "Gender": "ML",
+    "UserId": 2,
     "DateOfBirth": "1985-04-12T00:00:00Z",
-    "PasswordHash": "xo+WmmGcE36dBj9gp0nnrQ==.n6N9dMfnZy1JFwLFm8d/iAHHGjKYlHPFCse38ov+2Wk=",
-    "GeneralPractitionerId": 2,
+    "GeneralPractitionerId": 4,
     "InsurerId": 2
   }
 ]

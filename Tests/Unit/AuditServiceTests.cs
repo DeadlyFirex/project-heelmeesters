@@ -22,11 +22,10 @@ public class AuditServiceTests
         using var context = GetInMemoryContext();
         var auditService = new AuditService(context);
 
-        await auditService.LogAsync(42, AuditType.Login, "user@example.com logged in");
+        await auditService.LogAsync(AuditType.Login, "user@example.com logged in");
 
         var entry = await context.Audit.FirstOrDefaultAsync();
         Assert.NotNull(entry);
-        Assert.Equal(42, entry.UserId);
         Assert.Equal(AuditType.Login, entry.Type);
         Assert.Equal("user@example.com logged in", entry.Details);
         // TODO: Rigid time check might be error prone
@@ -39,7 +38,7 @@ public class AuditServiceTests
         await using var context = GetInMemoryContext();
         var auditService = new AuditService(context);
 
-        await auditService.LogAsync(1, AuditType.UserUpdate, "Entity was updated");
+        await auditService.LogAsync(AuditType.UserUpdate, "Entity was updated");
 
         var entry = await context.Audit.FirstOrDefaultAsync();
         Assert.NotNull(entry);

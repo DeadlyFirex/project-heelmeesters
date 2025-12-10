@@ -21,7 +21,7 @@ public class EmployeesDbContextFactory : IDesignTimeDbContextFactory<EmployeesDb
         var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
-            optionsBuilder.UseSqlite("Data Source=ph.db");
+            optionsBuilder.UseSqlite($"Data Source={nameof(UsersDbContext)}.db");
         }
         else
         {

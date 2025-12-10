@@ -103,19 +103,15 @@ public class EmployeeSeeder : IDataSeeder
 
         foreach (var dto in items)
         {
-            var exists = await context.Employee.AnyAsync(u => u.Email == dto.Email);
+            var exists = await context.Employee.AnyAsync(u => u.BigNumber == dto.BigNumber);
             if (exists)
                 continue;
 
             var employee = new Employee
             {
                 Id = dto.Id,
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
-                Email = dto.Email,
-                Gender = dto.Gender,
-                PasswordHash = dto.PasswordHash,
-                BigNumber = dto.BigNumber
+                BigNumber = dto.BigNumber,
+                UserId = dto.UserId,
             };
 
             // Attach roles by code

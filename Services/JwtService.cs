@@ -2,7 +2,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using project_heelmeesters.Server.Models.Abstract;
+using project_heelmeesters.Server.Database.Models;
 
 namespace project_heelmeesters.Server.Services
 {
@@ -15,7 +15,7 @@ namespace project_heelmeesters.Server.Services
             _config = config;
         }
 
-        public string GenerateToken(IUser user)
+        public string GenerateToken(User user)
         {
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_config["Jwt:Key"] ?? string.Empty)

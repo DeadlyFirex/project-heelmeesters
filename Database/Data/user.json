@@ -1,0 +1,58 @@
+[
+  {
+    "Id": 1,
+    "FirstName": "Henk",
+    "LastName": "De Vries",
+    "Email": "patient1@patient.com",
+    "Gender": "FM",
+    "PasswordHash": "xo+WmmGcE36dBj9gp0nnrQ==.n6N9dMfnZy1JFwLFm8d/iAHHGjKYlHPFCse38ov+2Wk="
+  },
+  {
+    "Id": 2,
+    "FirstName": "Ingrid",
+    "LastName": "De Vries",
+    "Email": "patient2@patient.com",
+    "Gender": "ML",
+    "PasswordHash": "xo+WmmGcE36dBj9gp0nnrQ==.n6N9dMfnZy1JFwLFm8d/iAHHGjKYlHPFCse38ov+2Wk="
+  },
+  {
+    "Id": 3,
+    "FirstName": "J",
+    "LastName": "Janssen",
+    "Email": "gp1@gp.com",
+    "Gender": "FM",
+    "PasswordHash": "ZprWBqmMkxi+iaO2Hi8yeQ==.5vC5G+i5bmrMtmIXTPuStKpNvyetJ3MVgpmc0iLSgV4="
+  },
+  {
+    "Id": 4,
+    "FirstName": "J.S",
+    "LastName": "Halsema-Wenselaar",
+    "Email": "gp2@gp.com",
+    "Gender": "FM",
+    "PasswordHash": "ZprWBqmMkxi+iaO2Hi8yeQ==.5vC5G+i5bmrMtmIXTPuStKpNvyetJ3MVgpmc0iLSgV4="
+  },
+  {
+    "Id": 5,
+    "FirstName": "I.T.A",
+    "LastName": "Janssen",
+    "Email": "specialist1@specialist.com",
+    "Gender": "FM",
+    "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc="
+  },
+  {
+    "Id": 6,
+    "FirstName": "R.W.A",
+    "LastName": "Janssens",
+    "Email": "specialist2@specialist.com",
+    "Gender": "ML",
+    "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc="
+  },
+  {
+    "Id": 7,
+    "FirstName": "Admin",
+    "LastName": "Istrator",
+    "Email": "admin@admin.com",
+    "Gender": "ML",
+    "PasswordHash": "Fod0TPNGc80VIcK5fiaIzg==.HW+3ivOawDnchaC8LAe8Io54hHeOZ2LRKgZVOjpn+ag="
+  }
+]
