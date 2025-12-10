@@ -1,0 +1,23 @@
+[
+  {
+    "Id": 1,
+    "DeclarationId": 1,
+    "TreatmentCode": "Z0001",
+    "Description": "Consult hart",
+    "TreatmentCost": 144.00
+  },
+  {
+    "Id": 2,
+    "DeclarationId": 1,
+    "TreatmentCode": "Z0002",
+    "Description": "Consult huid",
+    "TreatmentCost": 51.00
+  },
+  {
+    "Id": 3,
+    "DeclarationId": 2,
+    "TreatmentCode": "Z0003",
+    "Description": "Consult longen",
+    "TreatmentCost": 117.00
+  }
+]

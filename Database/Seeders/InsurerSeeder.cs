@@ -1,8 +1,8 @@
 ﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Models.DTO.Insurer;
 using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Database.Seeders;
@@ -48,17 +48,14 @@ public class InsurerSeeder : IDataSeeder
             if (exists)
                 continue;
 
-            var insurer = new Insurer
+            context.Insurer.Add(new Insurer
             {
                 Id = dto.Id,
                 Name = dto.Name,
                 PhoneNumber = dto.PhoneNumber,
                 Email = dto.Email,
-            };
-
-            context.Insurer.Add(insurer);
+            });
         }
-
         await context.SaveChangesAsync();
     }
 }

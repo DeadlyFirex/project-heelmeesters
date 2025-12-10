@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
-using project_heelmeesters.Server.Models.DTO.Appointment;
+using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Database.Seeders;
@@ -46,24 +46,28 @@ public class AppointmentSeeder : IDataSeeder
         foreach (var dto in items)
         {
             // Check if appointment already exists
-            var exists = await context.Appointments.AnyAsync(a => a.Id == dto.Id);
+            var exists = await context.Appointment.AnyAsync(a => a.Id == dto.Id);
             if (exists)
                 continue;
 
-            var appointment = new Appointments
+            context.Appointment.Add(new Appointment
             {
                 Id = dto.Id, 
                 PatientId = dto.PatientId,
-                DoctorId = dto.DoctorId,
+                SpecialistId = dto.SpecialistId,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
+<<<<<<< HEAD
                 Remark = dto.Remark,
                 Result = dto.Result
             };
 
             context.Appointments.Add(appointment);
+=======
+                Remark = dto.Remark
+            });
+>>>>>>> origin/development
         }
-
         await context.SaveChangesAsync();
     }
 }

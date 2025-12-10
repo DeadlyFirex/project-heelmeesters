@@ -1,5 +1,12 @@
 <template>
   <div class="p-6 md:p-10">
+    <!-- Error Message -->
+    <div
+      v-if="errorMessage"
+      class="bg-red-100 border border-red-300 text-red-800 px-4 py-3 rounded-lg mb-4"
+    >
+      {{ errorMessage }}
+    </div>
 
     <!-- Role Selector -->
     <div class="flex gap-2 mb-6 justify-center flex-wrap">
@@ -31,8 +38,22 @@
       <InputField id="password" v-model="form.password" label="Wachtwoord" type="password" placeholder="••••••••" />
       <InputField id="confirm_password" v-model="form.confirm_password" label="Wachtwoord Bevestigen" type="password" placeholder="••••••••" />
 
-      <!-- Date of birth -->
-      <InputField id="dob" v-model="form.dateOfBirth" label="Geboortedatum" type="date" />
+      <!-- Patiënt Specifiek -->
+      <div v-if="role == 'Patiënt'">
+        <InputField id="dob" v-model="form.dateOfBirth" label="Geboortedatum" type="date" />
+        <div>
+          <label class="block text-sm mb-1 font-medium">Kies huisarts</label>
+          <select
+            v-model="selectedDoctor"
+            class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900"
+          >
+            <option disabled value="">Selecteer</option>
+            <option v-for="doc in doctors" :key="doc.id" :value="doc.id">
+              {{ doc.name }}
+            </option>
+          </select>
+        </div>
+      </div>
 
       <!-- Gender -->
       <div>
@@ -63,7 +84,6 @@
     <div class="flex justify-center mt-2 text-sm text-gray-500">
       <a href="/login" class="hover:underline">Heb je al een account?</a>
     </div>
-
   </div>
 </template>
 
@@ -72,7 +92,7 @@ import { useRegister } from '../components/composeables/UseRegister'
 import InputField from '../components/Input.vue'
 import Button from '../components/Button.vue'
 
-const { form, role, loading, register, roles } = useRegister()
+const { form, role, loading, register, roles, errorMessage, doctors, selectedDoctor } = useRegister()
 
 function onSubmit() {
   register()

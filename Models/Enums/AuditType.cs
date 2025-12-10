@@ -1,0 +1,17 @@
+namespace project_heelmeesters.Server.Models.Enums;
+
+public enum AuditType
+{
+    UserCreate = 0,
+    UserRead = 1,
+    UserUpdate = 2,
+    UserDelete = 3,
+    Login = 4,
+    Logout = 5,
+    FailedLogin = 6,
+    PasswordChange = 7,
+    RoleAssign = 8,
+    RoleRemove = 9,
+    Register = 10,
+    FailedRegister = 11
+}

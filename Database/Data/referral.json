@@ -1,0 +1,23 @@
+[
+  {
+    "Id": 1,
+    "TreatmentId": 1,
+    "Description": "Consult hart i.v.m. pijn in de borst",
+    "GeneralPractitionerId": 2,
+    "PatientId": 1
+  },
+  {
+    "Id": 2,
+    "TreatmentId": 2,
+    "Description": "Huiduitslag op de armen",
+    "GeneralPractitionerId": 2,
+    "PatientId": 1
+  },
+  {
+    "Id": 3,
+    "TreatmentId": 29,
+    "Description": "Patient screenen op diabetes",
+    "GeneralPractitionerId": 2,
+    "PatientId": 1
+  }
+]
