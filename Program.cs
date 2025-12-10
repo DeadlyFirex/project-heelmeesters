@@ -31,10 +31,8 @@ builder.Services.AddLogging(loggingBuilder =>
         .SetMinimumLevel(LogLevel.Information)
 );
 builder.Services.AddHttpLogging(o => { });
-builder.Services.AddScoped<PasswordService>();
-builder.Services.AddScoped<JwtService>();
-builder.Services.AddScoped<IAuditService, AuditService>();
-builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+builder.Services.AddScoped<IDataSeeder, EmployeeSeeder>();
+builder.Services.AddScoped<IDataSeeder, PatientSeeder>();
 builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
 builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
 builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
@@ -51,12 +49,19 @@ var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
 // Register DbContexts
 Console.WriteLine(useSqlServer ? "Using SQL Server database" : "Using SQLite database");
-DatabaseUtilities.RegisterDbContext<UsersDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<EmployeesDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<PatientsDbContext>(builder, connectionString);
 DatabaseUtilities.RegisterDbContext<TreatmentsDbContext>(builder, connectionString);
 DatabaseUtilities.RegisterDbContext<ReferralsDbContext>(builder, connectionString);
 DatabaseUtilities.RegisterDbContext<AppointmentsDbContext>(builder, connectionString);
 DatabaseUtilities.RegisterDbContext<InsurersDbContext>(builder, connectionString);
 DatabaseUtilities.RegisterDbContext<DeclarationsDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<AuditsDbContext>(builder, connectionString);
+
+// Register services
+builder.Services.AddScoped<PasswordService>();
+builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
 
 // JWT configuration
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -86,9 +91,14 @@ var app = builder.Build();
 // Ensure database is migrated on startup with retry logic
 using (var scope = app.Services.CreateScope())
 {
-    var usersDb = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
     var appointmentsDb = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
     var declarationsDb = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
+    var employeesDb = scope.ServiceProvider.GetRequiredService<EmployeesDbContext>();
+    var patientsDb = scope.ServiceProvider.GetRequiredService<PatientsDbContext>();
+    var treatmentsDb = scope.ServiceProvider.GetRequiredService<TreatmentsDbContext>();
+    var referralsDb = scope.ServiceProvider.GetRequiredService<ReferralsDbContext>();
+    var insurersDb = scope.ServiceProvider.GetRequiredService<InsurersDbContext>();
+    var auditsDb = scope.ServiceProvider.GetRequiredService<AuditsDbContext>();
     
     const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
@@ -96,9 +106,14 @@ using (var scope = app.Services.CreateScope())
     for (var attempts = 0; attempts < maxRetries; attempts++)
         try
         {
-            usersDb.Database.Migrate();
             appointmentsDb.Database.Migrate();
             declarationsDb.Database.Migrate();
+            employeesDb.Database.Migrate();
+            patientsDb.Database.Migrate();
+            treatmentsDb.Database.Migrate();
+            referralsDb.Database.Migrate();
+            insurersDb.Database.Migrate();
+            auditsDb.Database.Migrate();
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }
@@ -112,11 +127,8 @@ using (var scope = app.Services.CreateScope())
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    var userSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
-    await userSeeder.SeedAsync();
-
-    var declarationSeeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
-    await declarationSeeder.SeedAsync();
+    var seeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
+    await seeder.SeedAsync();
 }
 
 // Configure the HTTP request pipeline.

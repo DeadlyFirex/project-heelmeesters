@@ -14,7 +14,7 @@ public class DeclarationsSeeder : IDataSeeder
     private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
     {
         { "Declaration", "declaration.json" },
-        {"DeclarationLine" , "declarationLine.json" }
+        { "DeclarationLine", "declarationLine.json" }
     };
 
     public DeclarationsSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
@@ -43,23 +43,22 @@ public class DeclarationsSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<Declaration>>(json) ?? new List<Declaration>();
 
-        foreach (var item in items)
+        foreach (var dto in items)
         {
-            var exists = await context.Declaration.AnyAsync(r => r.Id == item.Id);
-            if (!exists)
+            var exists = await context.Declaration.AnyAsync(r => r.Id == dto.Id);
+            if (exists)
+                continue;
+            
+            context.Declaration.Add(new Declaration
             {
-                context.Declaration.Add(new Declaration
-                {
-                    Id = item.Id,
-                    PatientId = item.PatientId,
-                    AppointmentId = item.AppointmentId,
-                    SpecialistId = item.SpecialistId,
-                    InsurerId = item.InsurerId,
-                    CreatedAt = DateTime.UtcNow
-                });
-            }
+                Id = dto.Id,
+                PatientId = dto.PatientId,
+                AppointmentId = dto.AppointmentId,
+                SpecialistId = dto.SpecialistId,
+                InsurerId = dto.InsurerId,
+                CreatedAt = DateTime.UtcNow
+            });
         }
-
         await context.SaveChangesAsync();
     }
 
@@ -71,24 +70,20 @@ public class DeclarationsSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<DeclarationLine>>(json) ?? new List<DeclarationLine>();
 
-        foreach (var item in items)
+        foreach (var dto in items)
         {
-            var exists = await context.DeclarationLine.AnyAsync(l => l.Id == item.Id);
-            if (!exists)
-            {
-                context.DeclarationLine.Add(new DeclarationLine
-                {
-                    Id = item.Id,
-                    DeclarationId = item.DeclarationId,
-                    TreatmentCode = item.TreatmentCode,
-                    Description = item.Description,
-                    TreatmentCost = item.TreatmentCost
-                });
-            }
-
+            var exists = await context.DeclarationLine.AnyAsync(l => l.Id == dto.Id);
+            if (exists)
+                continue;
             
+            context.DeclarationLine.Add(new DeclarationLine
+            {
+                Id = dto.Id,
+                TreatmentId = dto.TreatmentId,
+                DeclarationId = dto.DeclarationId,
+                Description = dto.Description,
+            });
         }
-
         await context.SaveChangesAsync();
     }
 }

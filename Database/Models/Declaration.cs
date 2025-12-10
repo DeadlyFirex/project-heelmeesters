@@ -6,28 +6,26 @@ public class Declaration
 {
     [Key]
     public int Id { get; set; }
-
-    // Foreign key to the patient or user
+    
     [Required]
     public required int PatientId { get; set; }
-
-    // Foreign key to the appointment this declaration belongs to
+    public Patient? Patient { get; set; }
+    
     [Required]
     public required int AppointmentId { get; set; }
-
-    // Foreign key to the specialist who performed the treatment
+    public Appointment? Appointment { get; set; }
+    
     [Required]
     public required int SpecialistId { get; set; }
-
-    // foreign key to the insurer
+    public Employee? Specialist { get; set; }
+    
     [Required]
     public required int InsurerId { get; set; }
+    public Insurer? Insurer { get; set; }
 
     [Required]
     public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-    public DateTime? SubmittedAt { get; set; } = null;
-
-    // Collection of the individual treatment lines for this declaration
+    public DateTime? SubmittedAt { get; set; }
+    
     public ICollection<DeclarationLine> Lines { get; set; } = new HashSet<DeclarationLine>();
 }

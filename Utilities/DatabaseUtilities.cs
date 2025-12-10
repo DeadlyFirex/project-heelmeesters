@@ -27,7 +27,7 @@ public static class DatabaseUtilities
             builder.Services.AddDbContext<TContext>(options =>
                 options.ConfigureWarnings(w =>
                         w.Ignore(RelationalEventId.PendingModelChangesWarning))
-                    .UseSqlite("Data Source=ph.db").EnableSensitiveDataLogging());
+                    .UseSqlite($"Data Source=Output/{typeof(TContext).Name}.db").EnableSensitiveDataLogging());
             return;
         }
         builder.Services.AddDbContext<TContext>(options =>

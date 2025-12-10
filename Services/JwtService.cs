@@ -2,7 +2,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.Abstract;
 
 namespace project_heelmeesters.Server.Services
 {
@@ -15,7 +15,7 @@ namespace project_heelmeesters.Server.Services
             _config = config;
         }
 
-        public string GenerateToken(User user)
+        public string GenerateToken(IUser user)
         {
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_config["Jwt:Key"] ?? string.Empty)
@@ -23,9 +23,8 @@ namespace project_heelmeesters.Server.Services
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var claims = new[]
             {
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                new Claim("email", user.Email),
-                new Claim("roles", string.Join(",", user.Roles.Select(r => r.Code)))
+                new Claim(JwtRegisteredClaimNames.Sub, user.Email),
+                // new Claim("roles", string.Join(",", user.Roles.Select(r => r.Code)))
             };
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:Issuer"],

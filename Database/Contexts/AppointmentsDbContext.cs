@@ -10,25 +10,26 @@ public class AppointmentsDbContext : DbContext
     {
     }
 
-    public DbSet<Appointments> Appointments { get; set; }
+    public DbSet<Appointment> Appointment { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {     
-        // Relation: Patient to Appointments
-        modelBuilder.Entity<Appointments>()
+    {
+        base.OnModelCreating(modelBuilder);
+        
+        // Relationships
+        // Appointments -> Patient
+        modelBuilder.Entity<Appointment>()
             .HasOne(a => a.Patient)
-            .WithMany() 
-            .HasForeignKey(a => a.PatientId)
-            .OnDelete(DeleteBehavior.Restrict); 
-
-        // Relation: Doctor to Appointments
-        modelBuilder.Entity<Appointments>()
-            .HasOne(a => a.Doctor)
-            .WithMany()
-            .HasForeignKey(a => a.DoctorId)
+            .WithMany(p => p.Appointments)
+            .HasForeignKey(ap => ap.PatientId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        base.OnModelCreating(modelBuilder);
+        // Appointment -> Employee
+        modelBuilder.Entity<Appointment>()
+            .HasOne(a => a.Specialist)
+            .WithMany(e => e.Appointments)
+            .HasForeignKey(ae => ae.SpecialistId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

@@ -16,29 +16,26 @@ public class ReferralsDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Ignore<User>(); // Ignore User entity in this contex to avoid migration conflicts (creating Users table again)
-        modelBuilder.Ignore<UserRole>(); // Ignore UserRole entity in this contex to avoid migration conflicts (creating UserRoles table again)
-
         // Relationships
-        // Referrals <-> Users
+        // Referrals -> Patients
         modelBuilder.Entity<Referral>()
-            .HasOne(u => u.Patient)
-            .WithMany(r => r.PatientReferrals)
-            .HasForeignKey(ur => ur.PatientId)
+            .HasOne(r => r.Patient)
+            .WithMany(p => p.Referrals)
+            .HasForeignKey(rp => rp.PatientId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Referrals <-> Users
+        // Referrals -> Employees
         modelBuilder.Entity<Referral>()
             .HasOne(u => u.GeneralPractitioner)
-            .WithMany(r => r.GeneralPractitionerReferrals)
+            .WithMany(r => r.Referrals)
             .HasForeignKey(ur => ur.GeneralPractitionerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Referrals <-> Treatments
+        // Referrals -> Treatments
         modelBuilder.Entity<Referral>()
-            .HasOne(t => t.Treatment)
-            .WithMany()
-            .HasForeignKey(tr => tr.TreatmentId)
+            .HasOne(r => r.Treatment)
+            .WithMany(t => t.Referrals)
+            .HasForeignKey(rt => rt.TreatmentId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

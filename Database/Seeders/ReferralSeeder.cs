@@ -1,8 +1,8 @@
 ﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Models.DTO.Referral;
 using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Database.Seeders;
@@ -45,20 +45,19 @@ public class ReferralSeeder :IDataSeeder
         foreach (var dto in items)
         {
             var exists = await context.Referral.AnyAsync(r => r.Id == dto.Id);
-            if (!exists)
+            if (exists)
+                continue;
+            
+            context.Referral.Add(new Referral
             {
-                context.Referral.Add(new Referral
-                {
-                    Id = dto.Id,
-                    TreatmentId = dto.TreatmentId,
-                    Description =  dto.Description,
-                    CreatedAt = DateTime.UtcNow,
-                    GeneralPractitionerId =  dto.GeneralPractitionerId,
-                    PatientId =  dto.PatientId
-                });
-            }
+                Id = dto.Id,
+                TreatmentId = dto.TreatmentId,
+                Description =  dto.Description,
+                CreatedAt = DateTime.UtcNow,
+                GeneralPractitionerId =  dto.GeneralPractitionerId,
+                PatientId =  dto.PatientId
+            });
         }
-
         await context.SaveChangesAsync();
     }
 }

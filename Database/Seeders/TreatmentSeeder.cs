@@ -1,8 +1,8 @@
 ﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Models.DTO.Treatment;
 using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Database.Seeders;
@@ -45,20 +45,19 @@ public class TreatmentSeeder : IDataSeeder
         foreach (var dto in items)
         {
             var exists = await context.Treatment.AnyAsync(t => t.Id == dto.Id);
-            if (!exists)
+            if (exists)
+                continue;
+            
+            context.Treatment.Add(new Treatment
             {
-                context.Treatment.Add(new Treatment
-                {
-                    Id = dto.Id,
-                    TreatmentCode = dto.TreatmentCode,
-                    SpecialismId = dto.SpecialismId,
-                    Description = dto.Description,
-                    Duration = dto.Duration,
-                    Cost = dto.Cost
-                });
-            }
+                Id = dto.Id,
+                Code = dto.Code,
+                SpecialismId = dto.SpecialismId,
+                Description = dto.Description,
+                Duration = dto.Duration,
+                Cost = dto.Cost
+            });
         }
-
         await context.SaveChangesAsync();
     }
 }

@@ -1,39 +1,34 @@
-﻿using Microsoft.AspNetCore.Http;
-using project_heelmeesters.Server.Database.Contexts;
+﻿using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
-using System.Text.Json;
+using project_heelmeesters.Server.Models.Enums;
 
 namespace project_heelmeesters.Server.Services
 {
     public interface IAuditService
     {
-        Task LogAsync(int? userId, string actionType, string entityName, string entityId, string? notes = null, object? oldValues = null, object? newValues = null);
+        Task LogAsync(int? userId, AuditType actionType, string details);
     }
 
     public class AuditService : IAuditService
     {
-        private readonly UsersDbContext _context;
+        private readonly AuditsDbContext _context;
 
-        public AuditService(UsersDbContext context)
+        public AuditService(AuditsDbContext context)
         {
             _context = context;
         }
 
-        public async Task LogAsync(int? userId, string actionType, string entityName, string entityId, string? notes = null, object? oldValues = null, object? newValues = null)
+        public async Task LogAsync(int? userId, AuditType actionType, string details)
         {
-            var audit = new AuditTrail
+            var audit = new Audit
             {
-                Timestamp = DateTime.UtcNow,
+                CreatedAt = DateTime.UtcNow,
                 UserId = userId,
-                ActionType = actionType,
-                EntityName = entityName,
-                EntityId = entityId,
-                Notes = notes,
-                OldValues = oldValues != null ? JsonSerializer.Serialize(oldValues) : null,
-                NewValues = newValues != null ? JsonSerializer.Serialize(newValues) : null
+                Type = actionType,
+                Details = details,
             };
 
-            _context.AuditTrails.Add(audit);
+            _context.Audit.Add(audit);
             await _context.SaveChangesAsync();
         }
     }

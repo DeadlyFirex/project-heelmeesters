@@ -1,0 +1,12 @@
+using project_heelmeesters.Server.Models.Enums;
+
+namespace project_heelmeesters.Server.Models.DTO;
+
+public class AuditDto
+{
+    public int Id { get; set; }
+    public int? UserId { get; set; }
+    public required DateTime CreatedAt { get; set; }
+    public required AuditType Type { get; set; }
+    public required string Details { get; set; }
+}
