@@ -1,0 +1,87 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Models.Response;
+
+namespace project_heelmeesters.Server.Controllers;
+
+[ApiController]
+[Route("employee")]
+public class EmployeeController : ControllerBase
+{
+    private readonly EmployeesDbContext _employeesDbContext;
+
+    public EmployeeController(
+        EmployeesDbContext employeesDbContext)
+    {
+        _employeesDbContext = employeesDbContext;
+    }
+
+    // GET /employee/all
+    /// <summary>
+    /// Fetches all employees.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="EmployeeFetchResponse"/>] </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("all")]
+    [Authorize]
+    public async Task<ActionResult<IEnumerable<EmployeeFetchResponse>>> GetEmployees()
+    {
+        return Ok(await _employeesDbContext.Employee
+            .Select(u => new EmployeeFetchResponse
+            {
+                Id = u.Id,
+                FirstName = u.User!.FirstName,
+                LastName =  u.User!.LastName,
+                Email = u.User!.Email,
+                Gender =  u.User!.Gender,
+                BigNumber =  u.BigNumber,
+                Roles = u.Roles.Select(r => r.Code).ToList(),
+                Specializations = u.Specializations.Select(s => s.Code).ToList(),
+            }).ToListAsync());
+    }
+    
+    // GET /employee/{id}
+    /// <summary>
+    /// Fetches a single employee by Id.
+    /// </summary>
+    /// <param name="id">
+    /// Id of Employee to Fetch, from route
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="EmployeeFetchResponse"/>] </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("{id}")]
+    [Authorize]
+    public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeeById([FromRoute] int id)
+    {
+        var employee = await _employeesDbContext.Employee
+            .Where(u => u.Id == id)
+            .Select(u => new EmployeeFetchResponse
+            {
+                Id = u.Id,
+                FirstName = u.User!.FirstName,
+                LastName =  u.User!.LastName,
+                Email = u.User!.Email,
+                Gender =  u.User!.Gender,
+                BigNumber = u.BigNumber,
+                Roles = u.Roles.Select(r => r.Code).ToList(),
+                Specializations = u.Specializations.Select(s => s.Code).ToList(),
+            }).FirstOrDefaultAsync();
+
+        if (employee == null)
+        {
+            return NotFound(new { Message = $"Employee with ID {id} not found." });
+        }
+        
+        return Ok(employee);
+    }
+}

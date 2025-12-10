@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Models;
-using project_heelmeesters.Server.Models.Abstract;
 
 namespace project_heelmeesters.Server.Database.Contexts;
 
@@ -18,6 +17,13 @@ public class PatientsDbContext : DbContext
         base.OnModelCreating(modelBuilder);
             
         // Relationships
+        // Patient -> User
+        modelBuilder.Entity<Patient>()
+            .HasOne(p => p.User)
+            .WithOne(e => e.Patient)
+            .HasForeignKey<Patient>(pe => pe.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+        
         // Patient -> Employee
         modelBuilder.Entity<Patient>()
             .HasOne(p => p.GeneralPractitioner)

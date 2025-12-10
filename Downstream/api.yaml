@@ -1,0 +1,70 @@
+
+openapi: 3.0.0
+info:
+  title: Zorgverzekeraar Declaratie API
+  version: 1.0.0
+  description: API voor het indienen van declaraties door zorgaanbieders en het ontvangen van vergoedingsinformatie.
+servers:
+  - url: https://api.zorgverzekeraar.nl/v1
+paths:
+  /declaraties:
+    post:
+      summary: Dien een declaratie in
+      description: Zorgaanbieders kunnen een declaratie indienen met polisnummer, behandelcode en bedrag.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                polisnummer:
+                  type: string
+                  example: "ABC123456"
+                behandelcode:
+                  type: string
+                  example: "FYSIO001"
+                bedrag:
+                  type: number
+                  format: float
+                  example: 75.00
+              required:
+                - polisnummer
+                - behandelcode
+                - bedrag
+      responses:
+        '200':
+          description: Declaratie succesvol verwerkt
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  polisnummer:
+                    type: string
+                    example: "ABC123456"
+                  behandelcode:
+                    type: string
+                    example: "FYSIO001"
+                  bedrag_ingediend:
+                    type: number
+                    format: float
+                    example: 75.00
+                  bedrag_vergoed:
+                    type: number
+                    format: float
+                    example: 50.00
+                  reden:
+                    type: string
+                    description: Reden van (gedeeltelijke) vergoeding of afwijzing
+                    enum:
+                      - polisvoorwaarde
+                      - maximum bereikt
+                      - polisnummer ongeldig
+                    example: "polisvoorwaarde"
+        '400':
+          description: Ongeldige invoer
+        '404':
+          description: Polisnummer niet gevonden
+        '500':
+          description: Interne serverfout

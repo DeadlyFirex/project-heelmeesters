@@ -44,19 +44,15 @@ public class PatientSeeder : IDataSeeder
 
         foreach (var dto in items)
         {
-            var exists = await context.Patient.AnyAsync(u => u.Email == dto.Email);
+            var exists = await context.Patient.AnyAsync(u => u.Id == dto.Id);
             if (exists)
                 continue;
 
             context.Patient.Add(new Patient
             {
                 Id = dto.Id,
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
-                Email = dto.Email,
-                Gender = dto.Gender,
                 DateOfBirth = dto.DateOfBirth,
-                PasswordHash = dto.PasswordHash,
+                UserId = dto.UserId,
                 GeneralPractitionerId = dto.GeneralPractitionerId,
                 InsurerId = dto.InsurerId,
             });
