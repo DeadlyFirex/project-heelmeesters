@@ -10,11 +10,15 @@ public class Appointment
     [Required]
     public required int PatientId { get; set; }
     public Patient? Patient { get; set; }
-    
+
     [Required]
     public required int SpecialistId { get; set; }
     public Employee? Specialist { get; set; }
-    
+
+    [Required]
+    public required int ReferralId { get; set; }
+    public Referral? Referral { get; set; }
+
     [Required]
     public required DateTime StartTime { get; set; }
 

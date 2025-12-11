@@ -9,7 +9,7 @@ using project_heelmeesters.Server.Models.Response;
 namespace project_heelmeesters.Server.Controllers;
 
 [ApiController]
-[Route("appointments")]
+[Route("appointment")]
 public class AppointmentController : ControllerBase
 {
     private readonly SchemaDbContext _context;
@@ -20,7 +20,7 @@ public class AppointmentController : ControllerBase
         _context = schemaDbContext;
     }
 
-    // GET /appointments/all
+    // GET /appointment/all
     [HttpGet]
     [Route("all")]
     public async Task<ActionResult<IEnumerable<AppointmentFetchResponse>>> GetAppointments()
@@ -33,12 +33,17 @@ public class AppointmentController : ControllerBase
                 end = a.EndTime,
                 Remark = a.Remark,
                 PatientId = a.PatientId,
+                PatientName = a.Patient!.User!.FirstName + " " + a.Patient!.User!.LastName,
                 SpecialistId = a.SpecialistId,
+                SpecialistName = a.Specialist!.User!.FirstName + " " + a.Specialist!.User!.LastName,
+                ReferralId = a.ReferralId,
+                ReferralDescription = a.Referral!.Description,
+                TreatmentDescription = a.Referral!.Treatment!.Description,
             }).ToListAsync();
         return Ok(appointments);
     }
 
-    // GET /appointments/patient/{patientId}
+    // GET /appointment/patient/{patientId}
     [HttpGet]
     [Route("patient/{patientId:int}")]
     public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentByPatientId([FromRoute] int patientId)
@@ -52,7 +57,12 @@ public class AppointmentController : ControllerBase
                 end = a.EndTime,
                 Remark = a.Remark,
                 PatientId = a.PatientId,
+                PatientName = a.Patient!.User!.FirstName + " " + a.Patient!.User!.LastName,
                 SpecialistId = a.SpecialistId,
+                SpecialistName = a.Specialist!.User!.FirstName + " " + a.Specialist!.User!.LastName,
+                ReferralId = a.ReferralId,
+                ReferralDescription = a.Referral!.Description,
+                TreatmentDescription = a.Referral!.Treatment!.Description,
             }).ToListAsync();
         if (appointments == null)
         {
@@ -61,7 +71,7 @@ public class AppointmentController : ControllerBase
         return Ok(appointments);
     }
 
-    // GET /appointments/specialist/{specialistId}
+    // GET /appointment/specialist/{specialistId}
     [HttpGet]
     [Route("specialist/{specialistId:int}")]
     public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentBySpecialistId([FromRoute] int specialistId)
@@ -75,7 +85,12 @@ public class AppointmentController : ControllerBase
                 end = a.EndTime,
                 Remark = a.Remark,
                 PatientId = a.PatientId,
+                PatientName = a.Patient!.User!.FirstName + " " + a.Patient!.User!.LastName,
                 SpecialistId = a.SpecialistId,
+                SpecialistName = a.Specialist!.User!.FirstName + " " + a.Specialist!.User!.LastName,
+                ReferralId = a.ReferralId,
+                ReferralDescription = a.Referral!.Description,
+                TreatmentDescription = a.Referral!.Treatment!.Description,
             }).ToListAsync();
         if (appointments == null)
         {
@@ -84,7 +99,7 @@ public class AppointmentController : ControllerBase
         return Ok(appointments);
     }
 
-    // POST /appointments/create
+    // POST /appointment/create
     [HttpPost]
     [Route("create")]
     public async Task<ActionResult> CreateAppointment([FromBody] AppointmentCreationForm dto)
@@ -107,12 +122,31 @@ public class AppointmentController : ControllerBase
             return BadRequest(new { error = "Invalid patient selected." });
         }
 
+        // Check for existing, unused referral
+        var referral = await _context.Referral
+            .FirstOrDefaultAsync(u => u.Id == dto.ReferralId);
+
+        var appointmentsWithReferral = await _context.Appointment
+            .Where(a => a.ReferralId == dto.ReferralId)
+            .ToListAsync();
+
+        if (referral == null || appointmentsWithReferral != null)
+        {
+            return BadRequest(new { error = "Invalid referral selected." });
+        }
+
+        // Determine appointment end time based on treatment duration
+        var treatment = await _context.Treatment
+            .FirstOrDefaultAsync(t => t.Id == referral.TreatmentId);
+        var endTime = dto.StartTime.AddMinutes(treatment!.Duration);
+
         var appointment = new Appointment
         {
             StartTime = dto.StartTime,
-            EndTime = dto.EndTime,
+            EndTime = endTime,
             PatientId = patient.Id,
             SpecialistId = specialist.Id,
+            ReferralId = referral.Id,
             Remark = dto.Remark
         };
 

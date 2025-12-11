@@ -369,6 +369,117 @@
           }
         }
       }
+    },
+    "/appointment/patient/{id}": {
+      "get": {
+        "tags": [
+          "Appointment"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentFetchResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentFetchResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentFetchResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "/appointment/specialist/{id}": {
+        "get": {
+          "tags": [
+            "Appointment"
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "OK",
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "$ref": "#/components/schemas/AppointmentFetchResponse"
+                  }
+                },
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/AppointmentFetchResponse"
+                  }
+                },
+                "text/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/AppointmentFetchResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointment/create": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentCreationForm"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentCreationForm"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentCreationForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -607,8 +718,13 @@
           "id",
           "start",
           "end",
+          "PatientId",
+          "PatientName",
           "SpecialistId",
-          "PatientId"
+          "SpecialistName",
+          "ReferralId",
+          "ReferralDescription",
+          "TreatmentDescription"
         ],
         "type": "object",
         "properties": {
@@ -618,19 +734,63 @@
           },
           "start": {
             "type": "string",
-            "nullable": true
+            "format": "date-time"
           },
           "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "PatientId": {
+            "type": "int",
+            "format": "int32"
+          },
+          "PatientName": {
             "type": "string",
             "nullable": true
           },
           "SpecialistId": {
+            "type": "int",
+            "format": "int32"
+          },
+          "SpecialistName": {
             "type": "string",
             "nullable": true
           },
-          "PatientId": {
+          "ReferralId": {
             "type": "string",
             "nullable": true
+          },
+          "ReferralDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "TreatmentDescription": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AppointmentCreationForm": {
+        "required": [
+          "StartTime",
+          "PatientId",
+          "SpecialistId",
+          "ReferralId"
+        ],
+        "type": "object",
+        "properties": {
+          "StartTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "PatientId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ReferralId": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false

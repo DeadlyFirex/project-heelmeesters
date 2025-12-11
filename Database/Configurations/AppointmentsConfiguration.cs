@@ -22,5 +22,12 @@ public class AppointmentsConfiguration : IEntityTypeConfiguration<Appointment>
             .WithMany(e => e.Appointments)
             .HasForeignKey(ae => ae.SpecialistId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Appointment -> Referral
+        builder
+            .HasOne(a => a.Referral)
+            .WithOne(r => r.Appointment)
+            .HasForeignKey<Appointment>(ar => ar.ReferralId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
