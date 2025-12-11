@@ -1,6 +1,6 @@
 namespace project_heelmeesters.Server.Models.DTO;
 
-public abstract class UserDto
+public class UserDto
 {
     public required int Id { get; set; }
     public required string FirstName { get; set; }

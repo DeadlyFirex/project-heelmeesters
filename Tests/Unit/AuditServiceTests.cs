@@ -7,13 +7,13 @@ namespace project_heelmeesters.Tests.Unit;
 
 public class AuditServiceTests
 {
-    private AuditsDbContext GetInMemoryContext()
+    private SchemaDbContext GetInMemoryContext()
     {
-        var options = new DbContextOptionsBuilder<AuditsDbContext>()
+        var options = new DbContextOptionsBuilder<SchemaDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
 
-        return new AuditsDbContext(options);
+        return new SchemaDbContext(options);
     }
 
     [Fact]

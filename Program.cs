@@ -31,13 +31,19 @@ builder.Services.AddLogging(loggingBuilder =>
         .SetMinimumLevel(LogLevel.Information)
 );
 builder.Services.AddHttpLogging(o => { });
-builder.Services.AddScoped<IDataSeeder, EmployeeSeeder>();
-builder.Services.AddScoped<IDataSeeder, PatientSeeder>();
-builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
-builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
-builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
-builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
-builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
+{
+    builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
+    
+    builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+    builder.Services.AddScoped<IDataSeeder, EmployeeSeeder>();
+    builder.Services.AddScoped<IDataSeeder, PatientSeeder>();
+    
+    builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
+    builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
+    builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
+    builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
+}
+
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
@@ -49,14 +55,7 @@ var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
 // Register DbContexts
 Console.WriteLine(useSqlServer ? "Using SQL Server database" : "Using SQLite database");
-DatabaseUtilities.RegisterDbContext<EmployeesDbContext>(builder, connectionString);
-DatabaseUtilities.RegisterDbContext<PatientsDbContext>(builder, connectionString);
-DatabaseUtilities.RegisterDbContext<TreatmentsDbContext>(builder, connectionString);
-DatabaseUtilities.RegisterDbContext<ReferralsDbContext>(builder, connectionString);
-DatabaseUtilities.RegisterDbContext<AppointmentsDbContext>(builder, connectionString);
-DatabaseUtilities.RegisterDbContext<InsurersDbContext>(builder, connectionString);
-DatabaseUtilities.RegisterDbContext<DeclarationsDbContext>(builder, connectionString);
-DatabaseUtilities.RegisterDbContext<AuditsDbContext>(builder, connectionString);
+DatabaseUtilities.RegisterDbContext<SchemaDbContext>(builder, connectionString);
 
 // Register services
 builder.Services.AddScoped<PasswordService>();
@@ -91,29 +90,22 @@ var app = builder.Build();
 // Ensure database is migrated on startup with retry logic
 using (var scope = app.Services.CreateScope())
 {
-    var appointmentsDb = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
-    var declarationsDb = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
-    var employeesDb = scope.ServiceProvider.GetRequiredService<EmployeesDbContext>();
-    var patientsDb = scope.ServiceProvider.GetRequiredService<PatientsDbContext>();
-    var treatmentsDb = scope.ServiceProvider.GetRequiredService<TreatmentsDbContext>();
-    var referralsDb = scope.ServiceProvider.GetRequiredService<ReferralsDbContext>();
-    var insurersDb = scope.ServiceProvider.GetRequiredService<InsurersDbContext>();
-    var auditsDb = scope.ServiceProvider.GetRequiredService<AuditsDbContext>();
-    
+    var dbContexts = new DbContext[]
+    {
+        scope.ServiceProvider.GetRequiredService<SchemaDbContext>(),
+    };
+
     const int maxRetries = 3;
     var delay = TimeSpan.FromSeconds(5);
 
     for (var attempts = 0; attempts < maxRetries; attempts++)
+    {
         try
         {
-            appointmentsDb.Database.Migrate();
-            declarationsDb.Database.Migrate();
-            employeesDb.Database.Migrate();
-            patientsDb.Database.Migrate();
-            treatmentsDb.Database.Migrate();
-            referralsDb.Database.Migrate();
-            insurersDb.Database.Migrate();
-            auditsDb.Database.Migrate();
+            foreach (var dbContext in dbContexts)
+            {
+                dbContext.Database.Migrate();
+            }
             Console.WriteLine("Database migrations successfully completed.");
             break;
         }
@@ -122,14 +114,27 @@ using (var scope = app.Services.CreateScope())
             Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
             Thread.Sleep(delay);
         }
+    }
 }
 
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    var seeder = scope.ServiceProvider.GetRequiredService<IDataSeeder>();
-    await seeder.SeedAsync();
+    var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
+
+    foreach (var seeder in seeders)
+    {
+        try
+        {
+            await seeder.SeedAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error running seeder {seeder.GetType().Name}: {ex.Message}");
+        }
+    }
 }
+
 
 // Configure the HTTP request pipeline.
 app.UseDefaultFiles();

@@ -10,12 +10,12 @@ namespace project_heelmeesters.Server.Controllers;
 [Route("user")]
 public class UserController : ControllerBase
 {
-    private readonly UsersDbContext _usersDbContext;
+    private readonly SchemaDbContext _context;
 
     public UserController(
-        UsersDbContext usersDbContext)
+        SchemaDbContext schemaDbContext)
     {
-        _usersDbContext = usersDbContext;
+        _context = schemaDbContext;
     }
 
     // GET /user/all
@@ -32,7 +32,7 @@ public class UserController : ControllerBase
     [Authorize]
     public async Task<ActionResult<IEnumerable<UserFetchResponse>>> GetUsers()
     {
-        return Ok(await _usersDbContext.User
+        return Ok(await _context.User
             .Select(u => new UserFetchResponse
             {
                 Id = u.Id,
@@ -60,7 +60,7 @@ public class UserController : ControllerBase
     [Authorize]
     public async Task<ActionResult<UserFetchResponse>> GetUserById([FromRoute] int id)
     {
-        var user = await _usersDbContext.User
+        var user = await _context.User
             .Where(u => u.Id == id)
             .Select(u => new UserFetchResponse
             {

@@ -1,40 +1,30 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using project_heelmeesters.Server.Database.Models;
 
-namespace project_heelmeesters.Server.Database.Contexts;
+namespace project_heelmeesters.Server.Database.Configurations;
 
-public class EmployeesDbContext : DbContext
+public class EmployeesConfiguration : IEntityTypeConfiguration<Employee>
 {
-    public EmployeesDbContext(DbContextOptions<EmployeesDbContext> options)
-        : base(options)
+    public void Configure(EntityTypeBuilder<Employee> builder)
     {
-    }
-
-    public DbSet<Employee> Employee { get; set; } = null!;
-    public DbSet<EmployeeRole> EmployeeRole { get; set; } = null!;
-    public DbSet<EmployeeSpecialism> EmployeeSpecialism { get; set; } = null!;
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-        
         // Relationships
-        // Patient -> User
-        modelBuilder.Entity<Employee>()
+        // Employee -> User
+        builder
             .HasOne(p => p.User)
             .WithOne(e => e.Employee)
             .HasForeignKey<Employee>(pe => pe.UserId)
             .OnDelete(DeleteBehavior.Cascade);
         
         // Employee <-> EmployeeRole
-        modelBuilder.Entity<Employee>()
+        builder
             .HasMany(e => e.Roles)
             .WithMany(er => er.Employees)
             // Join table name
             .UsingEntity(j => j.ToTable("EmployeeEmployeeRole"));
 
         // Employee <-> EmployeeSpecialism
-        modelBuilder.Entity<Employee>()
+        builder
             .HasMany(e => e.Specializations)
             .WithMany(es => es.Employees)
             // Join table name

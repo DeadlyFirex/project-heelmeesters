@@ -10,12 +10,12 @@ namespace project_heelmeesters.Server.Controllers;
 [Route("patient")]
 public class PatientController : ControllerBase
 {
-    private readonly PatientsDbContext _patientsDbContext;
+    private readonly SchemaDbContext _context;
 
     public PatientController(
-        PatientsDbContext patientsDbContext)
+        SchemaDbContext context)
     {
-        _patientsDbContext = patientsDbContext;
+        _context = context;
     }
 
     // GET /patient/all
@@ -32,7 +32,7 @@ public class PatientController : ControllerBase
     [Authorize]
     public async Task<ActionResult<IEnumerable<PatientFetchResponse>>> GetPatients()
     {
-        return Ok(await _patientsDbContext.Patient
+        return Ok(await _context.Patient
             .Select(u => new PatientFetchResponse
             {
                 Id = u.Id,
@@ -61,7 +61,7 @@ public class PatientController : ControllerBase
     [Authorize]
     public async Task<ActionResult<PatientFetchResponse>> GetPatientById([FromRoute] int id)
     {
-        var patient = await _patientsDbContext.Patient
+        var patient = await _context.Patient
             .Where(u => u.Id == id)
             .Select(u => new PatientFetchResponse
             {
