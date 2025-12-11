@@ -43,20 +43,17 @@ public class ReferralController : ControllerBase
             if (generalPractitionerId == 0) 
                 return StatusCode(500, new { error = "Huisarts-ID voor verzender (ID 1) niet gevonden in database." });
             
-            
-
-                // 2. AFLEIDING: Bestaat de Treatment voor dit Specialisme?
                 var treatment = await _schemaDbContext.Treatment
                     .FirstOrDefaultAsync(t => t.SpecialismId == request.SpecialismId.Value);
             
                 if (treatment == null)
                     return BadRequest(new { error = "Geen geldige behandeling gevonden voor dit specialisme. Zorg dat Treatment data bestaat." });
             
-            // 3. BOUW ENTITY & OPSLAAN
+            // 3. BOUW ENTITY
             var newReferral = new Referral
             {
                 // Frontend data
-                PatientId = request.PatientId.Value, // Gebruik .Value op nullable int
+                PatientId = request.PatientId.Value,
                 SpecialismId = request.SpecialismId.Value,
                 Description = request.Reason,
                 
@@ -73,12 +70,10 @@ public class ReferralController : ControllerBase
         }
         catch (Exception ex)
         {
-            // Vang alle crashes tijdens de opslag/validatie
             return StatusCode(501, new { error = $"CRASH DETECTED: {ex.Message}. Controleer de interne logs voor de stack trace." });
         }
     }
     
-    // Nodig voor de CreatedAtAction response
     [HttpGet("{id}")]
     // [Authorize] 
     public async Task<IActionResult> GetReferralById(int id)

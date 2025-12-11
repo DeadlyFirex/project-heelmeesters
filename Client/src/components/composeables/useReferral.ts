@@ -38,11 +38,11 @@ export function useReferral() {
 
   const referralReason = ref<string>('')
 
-  // NIEUW: Status variabelen voor het verzenden
+  // Status variabelen voor het verzenden
   const isSubmitting = ref(false)
   const submitMessage = ref<string | null>(null)
 
-  // NIEUW: Computed property voor formulier validatie
+  // formulier validatie
   const isFormValid = computed(() => {
     return selectedPatient.value !== null &&
       selectedSpecialism.value !== null &&
@@ -69,7 +69,6 @@ export function useReferral() {
 
       submitMessage.value = 'Verwijzing succesvol opgeslagen!'
 
-      // Optioneel: Formulier resetten na succes
       selectedPatient.value = null
       selectedSpecialism.value = null
       referralReason.value = ''
