@@ -7,5 +7,5 @@ public class AppointmentFetchResponse
     public required DateTime end { get; set; }
     public required int PatientId { get; set; }
     public required int SpecialistId { get; set; }
-    public required string Remark { get; set; }
+    public string? Remark { get; set; }
 }
