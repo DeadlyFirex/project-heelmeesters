@@ -4,7 +4,7 @@ import RegisterPage from '../views/Register.vue'
 import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
 import InsurerDashboard from '../views/Insurer/insurerDashboard.vue'
-import Referalpage from "../views/Insurer/referalpage.vue";
+import Referralpage from "../views/Insurer/referralpage.vue";
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -33,9 +33,9 @@ const routes: Array<RouteRecordRaw> = [
     component: InsurerDashboard
   },
   {
-    path: '/insurer/referal',
-    name: 'referalPage',
-    component: Referalpage
+    path: '/insurer/referral',
+    name: 'referralPage',
+    component: Referralpage
   }
   // Later kun je dit toevoegen:
   // {

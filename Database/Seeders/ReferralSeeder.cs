@@ -52,6 +52,7 @@ public class ReferralSeeder :IDataSeeder
             {
                 Id = dto.Id,
                 TreatmentId = dto.TreatmentId,
+                SpecialismId = dto.SpecialismId,
                 Description =  dto.Description,
                 CreatedAt = DateTime.UtcNow,
                 GeneralPractitionerId =  dto.GeneralPractitionerId,

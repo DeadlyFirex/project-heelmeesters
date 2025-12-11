@@ -37,5 +37,12 @@ public class ReferralsDbContext : DbContext
             .WithMany(t => t.Referrals)
             .HasForeignKey(rt => rt.TreatmentId)
             .OnDelete(DeleteBehavior.Cascade);
+        
+        // 2. Relatie met Specialism 
+        modelBuilder.Entity<Referral>()
+            .HasOne(r => r.Specialism)
+            .WithMany() 
+            .HasForeignKey(rs => rs.SpecialismId)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

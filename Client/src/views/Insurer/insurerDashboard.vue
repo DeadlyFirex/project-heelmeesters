@@ -9,7 +9,7 @@
         <action-tile
           title="Maak doorverwijzing"
           description="test"
-          route-name="referalPage"
+          route-name="referralPage"
           @clickAction="goTo"/>
       </div>
     </main>

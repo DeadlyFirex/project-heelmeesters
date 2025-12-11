@@ -4,7 +4,7 @@ using project_heelmeesters.Server.Database.Contexts;
 
 namespace project_heelmeesters.Server.Database.Factories;
 
-public class ReferallsDbContextFactory : IDesignTimeDbContextFactory<ReferralsDbContext>
+public class ReferralsDbContextFactory : IDesignTimeDbContextFactory<ReferralsDbContext>
 {
     public ReferralsDbContext CreateDbContext(string[] args)
     {
