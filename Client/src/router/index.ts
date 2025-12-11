@@ -3,8 +3,8 @@ import LoginPage from '../views/Login.vue'
 import RegisterPage from '../views/Register.vue'
 import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
-import InsurerDashboard from '../views/Insurer/insurerDashboard.vue'
-import Referralpage from "../views/Insurer/referralpage.vue";
+import GpDashboard from '../views/generalpractitioner/GPDashboard.vue'
+import Referralpage from "../views/generalpractitioner/referralpage.vue";
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -28,12 +28,12 @@ const routes: Array<RouteRecordRaw> = [
     component: dashboard
   },
   {
-    path: '/insurer/Dashboard',
-    name: 'insurerDashboard',
-    component: InsurerDashboard
+    path: '/generalpractitioner/dashboard',
+    name: 'GPDashboard',
+    component: GpDashboard
   },
   {
-    path: '/insurer/referral',
+    path: '/generalpractitioner/referral',
     name: 'referralPage',
     component: Referralpage
   }

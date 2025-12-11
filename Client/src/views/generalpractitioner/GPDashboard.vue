@@ -1,7 +1,7 @@
 ﻿﻿<template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
     <HeaderBar
-    title="Insurer"
+    title="huisarts"
     />
 
     <main class="flex-grow flex justify-center items-center p-4">
