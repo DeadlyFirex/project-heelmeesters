@@ -10,12 +10,12 @@ namespace project_heelmeesters.Server.Controllers;
 [Route("employee")]
 public class EmployeeController : ControllerBase
 {
-    private readonly EmployeesDbContext _employeesDbContext;
+    private readonly SchemaDbContext _context;
 
     public EmployeeController(
-        EmployeesDbContext employeesDbContext)
+        SchemaDbContext schemaDbContext)
     {
-        _employeesDbContext = employeesDbContext;
+        _context = schemaDbContext;
     }
 
     // GET /employee/all
@@ -32,7 +32,7 @@ public class EmployeeController : ControllerBase
     [Authorize]
     public async Task<ActionResult<IEnumerable<EmployeeFetchResponse>>> GetEmployees()
     {
-        return Ok(await _employeesDbContext.Employee
+        return Ok(await _context.Employee
             .Select(u => new EmployeeFetchResponse
             {
                 Id = u.Id,
@@ -63,7 +63,7 @@ public class EmployeeController : ControllerBase
     [Authorize]
     public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeeById([FromRoute] int id)
     {
-        var employee = await _employeesDbContext.Employee
+        var employee = await _context.Employee
             .Where(u => u.Id == id)
             .Select(u => new EmployeeFetchResponse
             {

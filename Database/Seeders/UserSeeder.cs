@@ -27,14 +27,14 @@ public class UserSeeder : IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<SchemaDbContext>();
         
         await context.Database.MigrateAsync();
         
         await SeedUserAsync(context);
     }
 
-    private async Task SeedUserAsync(UsersDbContext context)
+    private async Task SeedUserAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["User"]);
         if (!File.Exists(path)) return;

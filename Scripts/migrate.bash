@@ -3,11 +3,12 @@ set -euo pipefail
 
 # --- Sanity checks: project root ---
 PROJECT_NAME="project-heelmeesters"
+DOCKER_PROJECT_NAME="src"
 SOLUTION_FILE="project_heelmeesters.sln"
 CONTEXTS_DIR="Database/Contexts"
 
-if [[ "$(basename "$PWD")" != "$PROJECT_NAME" ]]; then
-  echo "Error: this script must be run from the project root '$PROJECT_NAME'."
+if [[ "$(basename "$PWD")" != "$PROJECT_NAME" && "$(basename "$PWD")" != "$DOCKER_PROJECT_NAME" ]]; then
+  echo "Error: this script must be run from the project root \`$PROJECT_NAME\` or from the Docker project directory \`$DOCKER_PROJECT_NAME\`."
   echo "Current directory is: '$(basename "$PWD")'"
   exit 1
 fi

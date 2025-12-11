@@ -3,17 +3,18 @@ using project_heelmeesters.Server.Database.Models;
 
 namespace project_heelmeesters.Server.Database.Contexts;
 
-public class AuditsDbContext : DbContext
+public class PatientsContext : DbContext
 {
-    public AuditsDbContext(DbContextOptions<AuditsDbContext> options)
+    public PatientsContext(DbContextOptions<PatientsContext> options)
         : base(options)
     {
     }
-    
-    public DbSet<Audit> Audit { get; set; } = null!;
+
+    public DbSet<Patient> Patient { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(SchemaDbContext).Assembly);
     }
 }

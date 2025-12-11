@@ -1,32 +1,37 @@
 [
   {
     "Id": 3,
+    "BigNumber": "79916402301",
+    "UserId": 3,
     "Roles": ["GPAA"],
-    "Specializations": ["GENR"],
-    "BigNumber": "79916402301"
+    "Specializations": ["GENR"]
   },
   {
     "Id": 4,
+    "BigNumber": "79041096101",
+    "UserId": 4,
     "Roles": ["GPAA"],
-    "Specializations": ["GENR"],
-    "BigNumber": "79041096101"
+    "Specializations": ["GENR"]
   },
   {
     "Id": 5,
+    "BigNumber": "89060638601",
+    "UserId": 5,
     "Roles": ["SPEC"],
-    "Specializations": ["CARD"],
-    "BigNumber": "89060638601"
+    "Specializations": ["CARD"]
   },
   {
     "Id": 6,
+    "BigNumber": "59044499601",
+    "UserId": 6,
     "Roles": ["SPEC"],
-    "Specializations": ["DERM"],
-    "BigNumber": "59044499601"
+    "Specializations": ["DERM"]
   },
   {
     "Id": 7,
+    "BigNumber": "00000000000",
+    "UserId": 7,
     "Roles": ["ADMN"],
-    "Specializations": [],
-    "BigNumber": "00000000000"
+    "Specializations": []
   }
 ]

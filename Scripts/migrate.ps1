@@ -3,13 +3,15 @@ $ErrorActionPreference = 'Stop'
 
 # --- Sanity checks: project root ---
 $ProjectName  = 'project-heelmeesters'
+$DockerProjectName = 'src'
 $SolutionFile = 'project_heelmeesters.sln'
 $ContextsDir  = 'Database/Contexts'
 
 $CurrentDirName = Split-Path -Leaf (Get-Location)
 
-if ($CurrentDirName -ne $ProjectName) {
-    Write-Error "This script must be run from the project root '$ProjectName'. Current directory is '$CurrentDirName'."
+if ($CurrentDirName -ne $ProjectName -and $CurrentDirName -ne $DockerProjectName) {
+    Write-Error "This script must be run from the project root '$ProjectName' or '$DockerProjectName'. 
+    Current directory is '$CurrentDirName'."
 }
 
 if (-not (Test-Path $SolutionFile)) {

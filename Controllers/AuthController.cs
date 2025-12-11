@@ -4,6 +4,7 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Form;
+using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
 using project_heelmeesters.Server.Services;
 
@@ -13,28 +14,19 @@ namespace project_heelmeesters.Server.Controllers;
 [Route("auth")]
 public class AuthController : ControllerBase
 {
-    private readonly UsersDbContext _usersDbContext;
-    private readonly PatientsDbContext _patientsDbContext;
-    private readonly EmployeesDbContext _employeesDbContext;
-    private readonly InsurersDbContext _insurersDbContext;
+    private readonly SchemaDbContext _context;
     private readonly PasswordService _passwordService;
     private readonly JwtService _jwtService;
     private readonly IAuditService _auditService;
 
     public AuthController(
-        UsersDbContext usersDbContext,
-        PatientsDbContext patientsDbContext,
-        EmployeesDbContext employeesDbContext,
-        InsurersDbContext insurersDbContext,
+        SchemaDbContext schemaDbContext,
         PasswordService passwordService,
         JwtService jwtService,
         IAuditService auditService)
     {
-        _usersDbContext = usersDbContext;
-        _patientsDbContext = patientsDbContext;
-        _employeesDbContext = employeesDbContext;
+        _context = schemaDbContext;
         _passwordService = passwordService;
-        _insurersDbContext = insurersDbContext;
         _jwtService = jwtService;
         _auditService = auditService;
     }
@@ -60,21 +52,21 @@ public class AuthController : ControllerBase
     {
         var email = dto.Email.Trim().ToLower();
 
-        if (await _patientsDbContext.Patient.AnyAsync(u => u.User!.Email.Equals(email, StringComparison.CurrentCultureIgnoreCase)))
+        if (await _context.Patient.AnyAsync(u => u.User!.Email == email))
         {
             await _auditService.LogAsync(AuditType.FailedRegister, $"{email} was already in use");
             return Conflict(new { error = "Email already in use." });
         }
 
         // Check for existing GP
-        var generalPractitioner = await _employeesDbContext.Employee
+        var generalPractitioner = await _context.Employee
             .Include(u => u.Roles)
             .FirstOrDefaultAsync(u => u.Id == dto.GeneralPractitionerId && u.Roles.Any(r => r.Code == "GPAA"));
         if (generalPractitioner == null)
             return BadRequest(new { error = "Invalid GP selected." });
         
         // Check for existing Insurer
-        var insurer = await _insurersDbContext.Insurer
+        var insurer = await _context.Insurer
             .FirstOrDefaultAsync(u => u.Id == dto.InsurerId);
         if (insurer == null)
             return BadRequest(new { error = "Invalid Insurer selected." });
@@ -98,10 +90,10 @@ public class AuthController : ControllerBase
 
         try
         {
-            _usersDbContext.User.Add(user);
-            _patientsDbContext.Patient.Add(patient);
-            await _usersDbContext.SaveChangesAsync();
-            await _patientsDbContext.SaveChangesAsync();
+            _context.User.Add(user);
+            _context.Patient.Add(patient);
+            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
             await _auditService.LogAsync(AuditType.Register, $"{email} registered successfully.");
         }
         catch (Exception)
@@ -141,7 +133,7 @@ public class AuthController : ControllerBase
     {
         var email = dto.Email.Trim().ToLower();
         
-        if (await _employeesDbContext.Employee.AnyAsync(u => u.User!.Email.Equals(email, StringComparison.CurrentCultureIgnoreCase)))
+        if (await _context.Employee.AnyAsync(u => u.User!.Email == email))
         {
             await _auditService.LogAsync(AuditType.FailedRegister, $"{email} was already in use");
             return Conflict(new { error = "Email already in use." });
@@ -159,17 +151,17 @@ public class AuthController : ControllerBase
         var employee = new Employee
         {
             UserId = user.Id,
-            Roles = new List<EmployeeRole>() {_employeesDbContext.EmployeeRole.FirstOrDefault(r => r.Code == "GPAA")!},
-            Specializations = new List<EmployeeSpecialism>() {_employeesDbContext.EmployeeSpecialism.FirstOrDefault(r => r.Code == "GENR")!},
+            Roles = new List<EmployeeRole>() {_context.EmployeeRole.FirstOrDefault(r => r.Code == "GPAA")!},
+            Specializations = new List<EmployeeSpecialism>() {_context.EmployeeSpecialism.FirstOrDefault(r => r.Code == "GENR")!},
             BigNumber = dto.BigNumber
         };
 
         try
         {
-            _usersDbContext.User.Add(user);
-            _employeesDbContext.Employee.Add(employee);
-            await _usersDbContext.SaveChangesAsync();
-            await _employeesDbContext.SaveChangesAsync();
+            _context.User.Add(user);
+            _context.Employee.Add(employee);
+            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
             await _auditService.LogAsync(AuditType.Register, $"{email} registered successfully.");
         }
         catch (Exception)
@@ -207,7 +199,7 @@ public class AuthController : ControllerBase
     {
         var email = form.Email.Trim().ToLower();
     
-        var user = await _usersDbContext.User.FirstOrDefaultAsync(u => u.Email.Equals(email, StringComparison.CurrentCultureIgnoreCase));
+        var user = await _context.User.FirstOrDefaultAsync(u => u.Email == email);
     
         if (user == null || !_passwordService.Verify(form.Password, user.PasswordHash))
         {

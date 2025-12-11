@@ -15,7 +15,7 @@ public class AppointmentSeeder : IDataSeeder
     
     private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
     {
-        { "Appointments", "appointments.json" }
+        { "Appointments", "appointment.json" }
     };
 
     public AppointmentSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
@@ -28,14 +28,14 @@ public class AppointmentSeeder : IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<AppointmentsDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<SchemaDbContext>();
         
         await context.Database.MigrateAsync();
         
         await SeedAppointmentsAsync(context);
     }
 
-    private async Task SeedAppointmentsAsync(AppointmentsDbContext context)
+    private async Task SeedAppointmentsAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["Appointments"]);
         if (!File.Exists(path)) return;

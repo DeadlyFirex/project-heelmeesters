@@ -4,11 +4,11 @@ using project_heelmeesters.Server.Database.Contexts;
 
 namespace project_heelmeesters.Server.Database.Factories;
 
-public class InsurersDbContextFactory : IDesignTimeDbContextFactory<InsurersDbContext>
+public class InsurersDbContextFactory : IDesignTimeDbContextFactory<InsurersContext>
 {
-    public InsurersDbContext CreateDbContext(string[] args)
+    public InsurersContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<InsurersDbContext>();
+        var optionsBuilder = new DbContextOptionsBuilder<InsurersContext>();
 
         // Use SQL Server for migrations
         var config = new ConfigurationBuilder()
@@ -21,13 +21,13 @@ public class InsurersDbContextFactory : IDesignTimeDbContextFactory<InsurersDbCo
         var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
-            optionsBuilder.UseSqlite($"Data Source={nameof(UsersDbContext)}.db");
+            optionsBuilder.UseSqlite($"Data Source={nameof(UsersContext)}.db");
         }
         else
         {
             optionsBuilder.UseSqlServer(connectionString);
         }
 
-        return new InsurersDbContext(optionsBuilder.Options);
+        return new InsurersContext(optionsBuilder.Options);
     }
 }
