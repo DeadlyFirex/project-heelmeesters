@@ -84,4 +84,36 @@ public class EmployeeController : ControllerBase
         
         return Ok(employee);
     }
+
+        // GET /users/general-practitioners
+    [HttpGet("general-practitioners")]
+    public async Task<IActionResult> GetGeneralPractitioners()
+    {
+        var gps = await _context.Employee
+            .Include(e => e.Roles)
+            .Where(e => e.Roles.Any(r => r.Code == "GPAA"))
+            .Select(e => new 
+            {
+                id = e.Id,
+                name = e.User.FirstName + " " + e.User.LastName
+            })
+            .ToListAsync();
+
+        return Ok(gps);
+    }
+
+        // GET /users/insurers
+    [HttpGet("insurers")]
+    public async Task<IActionResult> GetInsurers()
+    {
+        var insurers = await _context.Insurer
+            .Select(i => new
+            {
+                id = i.Id,
+                name = i.Name
+            })
+            .ToListAsync();
+
+        return Ok(insurers);
+    }
 }
