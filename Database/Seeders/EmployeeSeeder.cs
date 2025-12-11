@@ -29,7 +29,7 @@ public class EmployeeSeeder : IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<EmployeesDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<SchemaDbContext>();
         
         await context.Database.MigrateAsync();
         
@@ -38,7 +38,7 @@ public class EmployeeSeeder : IDataSeeder
         await SeedEmployeesAsync(context);
     }
 
-    private async Task SeedEmployeesRolesAsync(EmployeesDbContext context)
+    private async Task SeedEmployeesRolesAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["EmployeeRole"]);
         if (!File.Exists(path)) return;
@@ -63,7 +63,7 @@ public class EmployeeSeeder : IDataSeeder
         await context.SaveChangesAsync();
     }
 
-    private async Task SeedEmployeesSpecialismsAsync(EmployeesDbContext context)
+    private async Task SeedEmployeesSpecialismsAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["EmployeeSpecialism"]);
         if (!File.Exists(path)) return;
@@ -88,7 +88,7 @@ public class EmployeeSeeder : IDataSeeder
         await context.SaveChangesAsync();
     }
     
-    private async Task SeedEmployeesAsync(EmployeesDbContext context)
+    private async Task SeedEmployeesAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["Employee"]);
         if (!File.Exists(path)) return;
@@ -103,19 +103,15 @@ public class EmployeeSeeder : IDataSeeder
 
         foreach (var dto in items)
         {
-            var exists = await context.Employee.AnyAsync(u => u.Email == dto.Email);
+            var exists = await context.Employee.AnyAsync(u => u.BigNumber == dto.BigNumber);
             if (exists)
                 continue;
 
             var employee = new Employee
             {
                 Id = dto.Id,
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
-                Email = dto.Email,
-                Gender = dto.Gender,
-                PasswordHash = dto.PasswordHash,
-                BigNumber = dto.BigNumber
+                BigNumber = dto.BigNumber,
+                UserId = dto.UserId,
             };
 
             // Attach roles by code

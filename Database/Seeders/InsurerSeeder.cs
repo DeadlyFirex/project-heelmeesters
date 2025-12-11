@@ -27,14 +27,14 @@ public class InsurerSeeder : IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<InsurersDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<SchemaDbContext>();
 
         await context.Database.MigrateAsync();
 
         await SeedInsurersAsync(context);
     }
 
-    private async Task SeedInsurersAsync(InsurersDbContext context)
+    private async Task SeedInsurersAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["Insurer"]);
         if (!File.Exists(path)) return;

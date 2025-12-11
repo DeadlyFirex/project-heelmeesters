@@ -7,7 +7,7 @@ public class EmployeeFetchResponse
     public required string LastName { get; set; }
     public required string Email { get; set; }
     public required string Gender { get; set; }
+    public required string BigNumber { get; set; }
     public List<string> Roles { get; set; } = new();
     public List<string> Specializations { get; set; } = new();
-    public string? BigNumber { get; set; }
 }

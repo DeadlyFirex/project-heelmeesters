@@ -4,11 +4,11 @@ using project_heelmeesters.Server.Database.Contexts;
 
 namespace project_heelmeesters.Server.Database.Factories;
 
-public class EmployeesDbContextFactory : IDesignTimeDbContextFactory<EmployeesDbContext>
+public class EmployeesDbContextFactory : IDesignTimeDbContextFactory<EmployeesContext>
 {
-    public EmployeesDbContext CreateDbContext(string[] args)
+    public EmployeesContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<EmployeesDbContext>();
+        var optionsBuilder = new DbContextOptionsBuilder<EmployeesContext>();
 
         // Use SQL Server for migrations
         var config = new ConfigurationBuilder()
@@ -21,13 +21,13 @@ public class EmployeesDbContextFactory : IDesignTimeDbContextFactory<EmployeesDb
         var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
-            optionsBuilder.UseSqlite("Data Source=ph.db");
+            optionsBuilder.UseSqlite($"Data Source={nameof(UsersContext)}.db");
         }
         else
         {
             optionsBuilder.UseSqlServer(connectionString);
         }
 
-        return new EmployeesDbContext(optionsBuilder.Options);
+        return new EmployeesContext(optionsBuilder.Options);
     }
 }

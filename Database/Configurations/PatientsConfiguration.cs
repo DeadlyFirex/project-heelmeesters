@@ -12,8 +12,6 @@ public class PatientsDbContext : DbContext
     }
 
     public DbSet<Patient> Patient { get; set; } = null!;
-    
-    public DbSet<Referral> Referrals { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

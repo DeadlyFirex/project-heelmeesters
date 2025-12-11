@@ -4,11 +4,11 @@ using project_heelmeesters.Server.Database.Contexts;
 
 namespace project_heelmeesters.Server.Database.Factories;
 
-public class ReferralsDbContextFactory : IDesignTimeDbContextFactory<ReferralsDbContext>
+public class ReferallsDbContextFactory : IDesignTimeDbContextFactory<ReferralsContext>
 {
-    public ReferralsDbContext CreateDbContext(string[] args)
+    public ReferralsContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<ReferralsDbContext>();
+        var optionsBuilder = new DbContextOptionsBuilder<ReferralsContext>();
 
         // Use SQL Server for migrations
         var config = new ConfigurationBuilder()
@@ -21,13 +21,13 @@ public class ReferralsDbContextFactory : IDesignTimeDbContextFactory<ReferralsDb
         var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
-            optionsBuilder.UseSqlite("Data Source=ph.db");
+            optionsBuilder.UseSqlite($"Data Source={nameof(UsersContext)}.db");
         }
         else
         {
             optionsBuilder.UseSqlServer(connectionString);
         }
 
-        return new ReferralsDbContext(optionsBuilder.Options);
+        return new ReferralsContext(optionsBuilder.Options);
     }
 }

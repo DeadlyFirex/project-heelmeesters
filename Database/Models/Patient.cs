@@ -1,27 +1,18 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using project_heelmeesters.Server.Models.Abstract;
 
 namespace project_heelmeesters.Server.Database.Models;
 
-public class Patient : IUser
+public class Patient
 {
-    // [Required, MaxLength(100)]
-    // public required string FirstName { get; set; }
-    //
-    // [Required, MaxLength(100)]
-    // public required string LastName { get; set; }
-    //
-    // [Required, MaxLength(200)]
-    // public required string Email { get; set; }
-    //
-    // [Required, MaxLength(2)]
-    // public required string Gender { get; set; }
-    //
-    // [Required, MaxLength(500)]
-    // public required string PasswordHash { get; set; }
-    //
+    [Key]
+    public int Id { get; set; }
+    
     [Required]
     public required DateTime DateOfBirth { get; set; }
+    
+    [Required]
+    public required int UserId { get; set; }
+    public User? User { get; set; }
 
     [Required]
     public required int InsurerId { get; set; }

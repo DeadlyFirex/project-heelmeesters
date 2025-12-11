@@ -1,38 +1,30 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using project_heelmeesters.Server.Database.Models;
 
-namespace project_heelmeesters.Server.Database.Contexts;
+namespace project_heelmeesters.Server.Database.Configurations;
 
-public class ReferralsDbContext : DbContext
+public class ReferralsConfiguration : IEntityTypeConfiguration<Referral>
 {
-    public ReferralsDbContext(DbContextOptions<ReferralsDbContext> options)
-        : base(options)
+    public void Configure(EntityTypeBuilder<Referral> builder)
     {
-    }
-
-    public DbSet<Referral> Referral { get; set; } = null!;
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-
         // Relationships
         // Referrals -> Patients
-        modelBuilder.Entity<Referral>()
+        builder
             .HasOne(r => r.Patient)
             .WithMany(p => p.Referrals)
             .HasForeignKey(rp => rp.PatientId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Referrals -> Employees
-        modelBuilder.Entity<Referral>()
+        builder
             .HasOne(u => u.GeneralPractitioner)
             .WithMany(r => r.Referrals)
             .HasForeignKey(ur => ur.GeneralPractitionerId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Referrals -> Treatments
-        modelBuilder.Entity<Referral>()
+        builder
             .HasOne(r => r.Treatment)
             .WithMany(t => t.Referrals)
             .HasForeignKey(rt => rt.TreatmentId)

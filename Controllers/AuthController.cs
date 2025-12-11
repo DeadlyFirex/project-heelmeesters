@@ -4,6 +4,7 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Form;
+using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
 using project_heelmeesters.Server.Services;
 
@@ -13,188 +14,230 @@ namespace project_heelmeesters.Server.Controllers;
 [Route("auth")]
 public class AuthController : ControllerBase
 {
-    private readonly PatientsDbContext _patientsDbContext;
-    private readonly EmployeesDbContext _employeesDbContext;
-    private readonly InsurersDbContext _insurersDbContext;
+    private readonly SchemaDbContext _context;
     private readonly PasswordService _passwordService;
     private readonly JwtService _jwtService;
     private readonly IAuditService _auditService;
 
     public AuthController(
-        PatientsDbContext patientsDbContext,
-        EmployeesDbContext employeesDbContext,
-        InsurersDbContext insurersDbContext,
+        SchemaDbContext schemaDbContext,
         PasswordService passwordService,
         JwtService jwtService,
         IAuditService auditService)
     {
-        _patientsDbContext = patientsDbContext;
-        _employeesDbContext = employeesDbContext;
+        _context = schemaDbContext;
         _passwordService = passwordService;
-        _insurersDbContext = insurersDbContext;
         _jwtService = jwtService;
         _auditService = auditService;
     }
-
+    
+    // POST /auth/register
     /// <summary>
     /// Registers a new patient user.
     /// </summary>
-    /// <param name="dto">The patient registration form containing first name, last name, email, password, gender, date of birth, and optional general practitioner ID.</param>
-    /// <returns>HTTP 200 with authentication token if successful; HTTP 409 if email already exists; HTTP 400 if invalid general practitioner; HTTP 500 on internal errors.</returns>
+    /// <param name="dto">
+    /// Object of Class <see cref="PatientRegisterForm"/>
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 201 with authentication token </item> 
+    ///   <item> HTTP 400 on invalid form </item>
+    ///   <item> HTTP 409 on invalid, existing data </item> 
+    ///   <item> HTTP 500 on internal errors </item> 
+    ///   </list>
+    /// </returns>
     [HttpPost]
     [Route("register")]
     public async Task<IActionResult> Register([FromBody] PatientRegisterForm dto)
     {
         var email = dto.Email.Trim().ToLower();
 
-        if (await _patientsDbContext.Patient.AnyAsync(u => u.Email.ToLower() == email))
+        // Check if email already exists in ANY user (not just patient)
+        if (await _context.User.AnyAsync(u => u.Email == email))
         {
-            await _auditService.LogAsync(null, AuditType.FailedRegister, $"{email} was already in use");
+            await _auditService.LogAsync(AuditType.FailedRegister, $"{email} was already in use");
             return Conflict(new { error = "Email already in use." });
         }
 
-        // Check for existing GP
-        var generalPractitioner = await _employeesDbContext.Employee
-            .Include(u => u.Roles)
-            .FirstOrDefaultAsync(u => u.Id == dto.GeneralPractitionerId && u.Roles.Any(r => r.Code == "GPAA"));
+        // Validate GP
+        var generalPractitioner = await _context.Employee
+            .Include(e => e.Roles)
+            .FirstOrDefaultAsync(e =>
+                e.Id == dto.GeneralPractitionerId &&
+                e.Roles.Any(r => r.Code == "GPAA")
+            );
 
         if (generalPractitioner == null)
-        {
             return BadRequest(new { error = "Invalid GP selected." });
-        }
-        
-        // Check for existing Insurer
-        var insurer = await _insurersDbContext.Insurer
-            .FirstOrDefaultAsync(u => u.Id == dto.InsurerId);
+
+        // Validate Insurer
+        var insurer = await _context.Insurer
+            .FirstOrDefaultAsync(i => i.Id == dto.InsurerId);
 
         if (insurer == null)
-        {
             return BadRequest(new { error = "Invalid Insurer selected." });
-        }
-        
 
-        var patient = new Patient
+        // Build User entity
+        var user = new User
         {
             FirstName = dto.FirstName,
             LastName = dto.LastName,
-            Email = dto.Email,
+            Email = email,
             Gender = dto.Gender,
-            DateOfBirth = dto.DateOfBirth,
             PasswordHash = _passwordService.Hash(dto.Password),
-            GeneralPractitionerId = generalPractitioner.Id,
-            InsurerId = insurer.Id,
         };
 
         try
         {
-            // add user to db and add audit trail
-            _patientsDbContext.Patient.Add(patient);
-            await _patientsDbContext.SaveChangesAsync();
-            await _auditService.LogAsync(patient.Id, AuditType.Register, $"{email} registered successfully.");
-        }
-        catch (Exception)
-        {
-            // log failed register in audit trail
-            await _auditService.LogAsync(null, AuditType.FailedRegister, "Internal server error during registration attempt.");
-            return StatusCode(500, new { error = "Internal server error during attempt to save the user." });
-        }
+            // STEP 1 — First save user so UserId is generated
+            _context.User.Add(user);
+            await _context.SaveChangesAsync();
 
-        var token = _jwtService.GenerateToken(patient);
+            // STEP 2 — Now create patient with valid UserId
+            var patient = new Patient
+            {
+                DateOfBirth = dto.DateOfBirth,
+                UserId = user.Id,                         // NOW VALID
+                GeneralPractitionerId = generalPractitioner.Id,
+                InsurerId = insurer.Id
+            };
 
-        return Ok(new UserAuthenticationResponse
+            _context.Patient.Add(patient);
+            await _context.SaveChangesAsync();
+
+            await _auditService.LogAsync(AuditType.Register, $"{email} registered successfully.");
+
+            var token = _jwtService.GenerateToken(user);
+
+            return Created($"/patient/{patient.Id}", new UserAuthenticationResponse
+            {
+                Id = patient.Id,
+                Email = user.Email,
+                Token = token
+            });
+        }
+        catch (Exception ex)
         {
-            Id = patient.Id,
-            Email = patient.Email,
-            Token = token
-        });
+            await _auditService.LogAsync(AuditType.FailedRegister, $"Internal server error: {ex.Message}");
+            return StatusCode(500, new { error = "Internal server error during registration attempt." });
+        }
     }
 
+
+    // POST /auth/employee/register
     /// <summary>
     /// Registers a new employee user.
     /// </summary>
-    /// <param name="dto">The employee registration form containing first name, last name, email, password, gender, and BIG number.</param>
-    /// <returns>HTTP 200 with authentication token if successful; HTTP 409 if email already exists; HTTP 500 on internal errors.</returns>
-    // POST /auth/register
+    /// <param name="dto">
+    /// Object of Class <see cref="EmployeeRegisterForm"/>
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 201 with authentication token </item> 
+    ///   <item> HTTP 400 on invalid form </item>
+    ///   <item> HTTP 409 on invalid, existing data </item> 
+    ///   <item> HTTP 500 on internal errors </item> 
+    ///   </list>
+    /// </returns>
     [HttpPost]
     [Route("employee/register")]
     public async Task<IActionResult> Register([FromBody] EmployeeRegisterForm dto)
     {
         var email = dto.Email.Trim().ToLower();
 
-        //previously StringComparison.CurrentCultureIgnoreCase was used but it caused issues with frontend
-        if (await _employeesDbContext.Employee.AnyAsync(u => u.Email.ToLower() == email))
+        if (await _context.User.AnyAsync(u => u.Email == email))
         {
-            await _auditService.LogAsync(null, AuditType.FailedRegister, $"{email} was already in use");
+            await _auditService.LogAsync(AuditType.FailedRegister, $"{email} was already in use");
             return Conflict(new { error = "Email already in use." });
         }
-        var employee = new Employee
+
+        var user = new User
         {
             FirstName = dto.FirstName,
             LastName = dto.LastName,
-            Email = dto.Email,
+            Email = email,
             Gender = dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
-            Roles = new List<EmployeeRole>() {_employeesDbContext.EmployeeRole.FirstOrDefault(r => r.Code == "GPAA")!},
-            Specializations = new List<EmployeeSpecialism>() {_employeesDbContext.EmployeeSpecialism.FirstOrDefault(r => r.Code == "GENR")!},
-            BigNumber = dto.BigNumber
         };
+
+        var role = await _context.EmployeeRole.FirstOrDefaultAsync(r => r.Code == "GPAA");
+        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Code == "GENR");
+
+        if (role == null || spec == null)
+            return StatusCode(500, new { error = "Role or specialization missing" });
 
         try
         {
-            _employeesDbContext.Employee.Add(employee);
-            await _employeesDbContext.SaveChangesAsync();
-            await _auditService.LogAsync(employee.Id, AuditType.Register, $"{email} registered successfully.");
-        }
-        catch (Exception)
-        {
-            await _auditService.LogAsync(null, AuditType.FailedRegister, "Internal server error during registration attempt.");
-            return StatusCode(500, new
+            // STEP 1 — Save User (required FK!)
+            _context.User.Add(user);
+            await _context.SaveChangesAsync(); // user.Id available
+
+            // STEP 2 — Now we can create the employee
+            var employee = new Employee
             {
-                error = "Internal server error during attempt to save the user."
-            });
+                UserId = user.Id,             // VALID NOW
+                BigNumber = dto.BigNumber,
+                Roles = new List<EmployeeRole> { role },
+                Specializations = new List<EmployeeSpecialism> { spec }
+            };
+
+            _context.Employee.Add(employee);
+            await _context.SaveChangesAsync();
+
+            await _auditService.LogAsync(AuditType.Register, $"{email} registered successfully.");
+        }
+        catch (Exception ex)
+        {
+            await _auditService.LogAsync(AuditType.FailedRegister, ex.Message);
+            return StatusCode(500, new { error = "Internal server error during attempt to save user/employee." });
         }
 
-        var token = _jwtService.GenerateToken(employee);
+        var token = _jwtService.GenerateToken(user);
 
-        return Ok(new UserAuthenticationResponse
+        return Created($"/employee/{user.Employee!.Id}", new UserAuthenticationResponse
         {
-            Id = employee.Id,
-            Email = employee.Email,
+            Id = user.Employee!.Id,
+            Email = user.Email,
             Token = token
         });
     }
 
-    /// <summary>
-    /// Logs in a user with email and password.
-    /// </summary>
-    /// <param name="response">The login form containing email and password.</param>
-    /// <returns>HTTP 200 with authentication token if login succeeds; HTTP 401 if login fails.</returns>
+
+    
     // POST /auth/login
+    /// <summary>
+    /// Login a user (patient or employee).
+    /// </summary>
+    /// <param name="form">
+    /// Object of Class <see cref="UserLoginForm"/>
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 201 with authentication token </item> 
+    ///   <item> HTTP 400 on invalid form </item>
+    ///   </list>
+    /// </returns>
     [HttpPost]
     [Route("login")]
-    public async Task<IActionResult> Login([FromBody] UserLoginForm response)
+    public async Task<IActionResult> Login([FromBody] UserLoginForm form)
     {
-        var email = response.Email.Trim().ToLower();
-
-        var patient = await _patientsDbContext.Patient.FirstOrDefaultAsync
-            (u => u.Email.ToLower() == email);
-        var employee = await _employeesDbContext.Employee.FirstOrDefaultAsync
-            (u => u.Email.ToLower() == email);
-
-        if (patient == null && employee == null || !_passwordService.Verify(response.Password, patient.PasswordHash) 
-                                                || !_passwordService.Verify(response.Password, employee.PasswordHash))
+        var email = form.Email.Trim().ToLower();
+    
+        var user = await _context.User.FirstOrDefaultAsync(u => u.Email == email);
+    
+        if (user == null || !_passwordService.Verify(form.Password, user.PasswordHash))
         {
-            await _auditService.LogAsync(patient?.Id, AuditType.FailedLogin, $"{email} has failed to login.");
-            return Unauthorized( new { error = "Invalid login details." } );
+            await _auditService.LogAsync(AuditType.FailedLogin, $"{email} has failed to login.");
+            return Unauthorized(new { error = "Invalid login details." });
         }
 
-        var token = _jwtService.GenerateToken(patient);
-        await _auditService.LogAsync(patient.Id, AuditType.Login, $"{email} has successfully logged in.");
-
+        var token = _jwtService.GenerateToken(user);
+        await _auditService.LogAsync(AuditType.Login, $"{email} has successfully logged in.");
+    
         return Ok(new UserAuthenticationResponse
         {
-            Id = patient.Id,
-            Email = patient.Email,
+            Id = user.Id,
+            Email = user.Email,
             Token = token
         });
     }

@@ -3,17 +3,17 @@
     "Id": 1,
     "PatientId": 1,
     "AppointmentId": 1,
-    "SpecialistId": 3,
+    "SpecialistId": 5,
     "InsurerId": 1,
     "CreatedAt": "2025-01-01T00:00:00Z",
     "SubmittedAt": null
   },
   {
     "Id": 2,
-    "PatientId": 1,
+    "PatientId": 2,
     "AppointmentId": 2,
-    "SpecialistId": 3,
-    "InsurerId": 1,
+    "SpecialistId": 6,
+    "InsurerId": 2,
     "CreatedAt": "2025-01-10T00:00:00Z",
     "SubmittedAt": "2025-01-11T00:00:00Z"
   }

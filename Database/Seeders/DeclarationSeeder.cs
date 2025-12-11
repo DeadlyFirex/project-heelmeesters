@@ -27,15 +27,15 @@ public class DeclarationsSeeder : IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DeclarationsDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<SchemaDbContext>();
 
         await context.Database.MigrateAsync();
 
-        await SeedDeclarationLinesAsync(context);
         await SeedDeclarationsAsync(context);
+        await SeedDeclarationLinesAsync(context);
     }
 
-    private async Task SeedDeclarationsAsync(DeclarationsDbContext context)
+    private async Task SeedDeclarationsAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["Declaration"]);
         if (!File.Exists(path)) return;
@@ -62,7 +62,7 @@ public class DeclarationsSeeder : IDataSeeder
         await context.SaveChangesAsync();
     }
 
-        private async Task SeedDeclarationLinesAsync(DeclarationsDbContext context)
+        private async Task SeedDeclarationLinesAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["DeclarationLine"]);
         if (!File.Exists(path)) return;

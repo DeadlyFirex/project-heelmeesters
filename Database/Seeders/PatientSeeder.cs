@@ -27,14 +27,14 @@ public class PatientSeeder : IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<PatientsDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<SchemaDbContext>();
         
         await context.Database.MigrateAsync();
 
         await SeedPatientsAsync(context);
     }
     
-    private async Task SeedPatientsAsync(PatientsDbContext context)
+    private async Task SeedPatientsAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["Patient"]);
         if (!File.Exists(path)) return;
@@ -44,19 +44,15 @@ public class PatientSeeder : IDataSeeder
 
         foreach (var dto in items)
         {
-            var exists = await context.Patient.AnyAsync(u => u.Email == dto.Email);
+            var exists = await context.Patient.AnyAsync(u => u.Id == dto.Id);
             if (exists)
                 continue;
 
             context.Patient.Add(new Patient
             {
                 Id = dto.Id,
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
-                Email = dto.Email,
-                Gender = dto.Gender,
                 DateOfBirth = dto.DateOfBirth,
-                PasswordHash = dto.PasswordHash,
+                UserId = dto.UserId,
                 GeneralPractitionerId = dto.GeneralPractitionerId,
                 InsurerId = dto.InsurerId,
             });

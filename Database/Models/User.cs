@@ -1,10 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using project_heelmeesters.Server.Database.Models;
-// ReSharper disable CollectionNeverUpdated.Global
 
-namespace project_heelmeesters.Server.Models.Abstract;
+namespace project_heelmeesters.Server.Database.Models;
 
-public abstract class IUser
+public class User
 {
     [Key]
     public int Id { get; set; }
@@ -23,6 +21,9 @@ public abstract class IUser
     
     [Required, MaxLength(500)]
     public required string PasswordHash { get; set; }
+    
+    public Patient? Patient { get; set; }
+    public Employee? Employee { get; set; }
     
     public ICollection<Audit> Audits { get; set; } = new HashSet<Audit>();
 }

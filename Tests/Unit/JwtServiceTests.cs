@@ -26,15 +26,19 @@ public class JwtServiceTests
     [Fact]
     public void GenerateToken_ShouldReturnNonNullString()
     {
-        // Maak een volledige User aan met alle required members
-        var user = new Employee
+        var user = new User
+        {
+            FirstName = "Alice",
+            LastName = "Smith",
+            Email = "user@example.com",
+            Gender = "F",
+            PasswordHash = "hashedpassword",
+        };
+        
+        var employee = new Employee
         {
             Id = 1,
-            FirstName = "John",
-            LastName = "Doe",
-            Email = "test@test.com",
-            Gender = "M",
-            PasswordHash = "hashedpassword",
+            UserId = user.Id,
             BigNumber =  "1234567890",
             Roles = new List<EmployeeRole>
             {
@@ -56,15 +60,19 @@ public class JwtServiceTests
     [Fact]
     public void GenerateToken_ShouldContainCorrectClaims()
     {
-        // Maak een User aan met alle required members
-        var user = new Employee
+        var user = new User
         {
-            Id = 5,
             FirstName = "Alice",
             LastName = "Smith",
             Email = "user@example.com",
             Gender = "F",
             PasswordHash = "hashedpassword",
+        };
+        
+        var employee = new Employee
+        {
+            Id = 5,
+            UserId = user.Id,
             BigNumber =  "1234567890",
             Roles = new List<EmployeeRole>
             {
@@ -84,8 +92,8 @@ public class JwtServiceTests
         var jwt = handler.ReadJwtToken(token);
 
         // Controleer claims
-        Assert.Equal(user.Id.ToString(), jwt.Claims.First(c => c.Type == JwtRegisteredClaimNames.Sub).Value);
-        Assert.Equal(user.Email, jwt.Claims.First(c => c.Type == "email").Value);
+        Assert.Equal(employee.Id.ToString(), jwt.Claims.First(c => c.Type == JwtRegisteredClaimNames.Sub).Value);
+        Assert.Equal(employee.User!.Email, jwt.Claims.First(c => c.Type == "email").Value);
         Assert.Equal("Admin", jwt.Claims.First(c => c.Type == "roles").Value); // let op: "roles" plural
         Assert.True(jwt.ValidTo > DateTime.UtcNow);
     }

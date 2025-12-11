@@ -1,35 +1,26 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using project_heelmeesters.Server.Database.Models;
 
-namespace project_heelmeesters.Server.Database.Contexts;
+namespace project_heelmeesters.Server.Database.Configurations;
 
-public class AppointmentsDbContext : DbContext
+public class AppointmentsConfiguration : IEntityTypeConfiguration<Appointment>
 {
-    public AppointmentsDbContext(DbContextOptions<AppointmentsDbContext> options)
-        : base(options)
+    public void Configure(EntityTypeBuilder<Appointment> builder)
     {
-    }
-
-    public DbSet<Appointment> Appointment { get; set; }
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-        
         // Relationships
         // Appointments -> Patient
-        modelBuilder.Entity<Appointment>()
+        builder
             .HasOne(a => a.Patient)
             .WithMany(p => p.Appointments)
             .HasForeignKey(ap => ap.PatientId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // Appointment -> Employee
-        modelBuilder.Entity<Appointment>()
+        builder
             .HasOne(a => a.Specialist)
             .WithMany(e => e.Appointments)
             .HasForeignKey(ae => ae.SpecialistId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
-

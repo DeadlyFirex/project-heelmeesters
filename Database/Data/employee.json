@@ -1,38 +1,37 @@
 [
   {
-    "Id": 1,
-    "FirstName": "General",
-    "LastName": "Practitionerton",
-    "Email": "gp@gp.com",
-    "Gender": "ML",
-    "DateOfBirth": "1985-04-12T00:00:00Z",
-    "PasswordHash": "ZprWBqmMkxi+iaO2Hi8yeQ==.5vC5G+i5bmrMtmIXTPuStKpNvyetJ3MVgpmc0iLSgV4=",
-    "Roles": ["GPAA"],
-    "Specializations": ["GENR"],
-    "BigNumber": "01234567890"
-  },
-  {
-    "Id": 2,
-    "FirstName": "Specialist",
-    "LastName": "Specialisterton",
-    "Email": "specialist@specialist.com",
-    "Gender": "FM",
-    "DateOfBirth": "1985-04-12T00:00:00Z",
-    "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc=",
-    "Roles": ["SPEC"],
-    "Specializations": ["CARD", "DERM"],
-    "BigNumber": "09876543210"
-  },
-  {
     "Id": 3,
-    "FirstName": "Admin",
-    "LastName": "Istrator",
-    "Email": "admin@admin.com",
-    "Gender": "ML",
-    "DateOfBirth": "1985-04-12T00:00:00Z",
-    "PasswordHash": "Fod0TPNGc80VIcK5fiaIzg==.HW+3ivOawDnchaC8LAe8Io54hHeOZ2LRKgZVOjpn+ag=",
+    "BigNumber": "79916402301",
+    "UserId": 3,
+    "Roles": ["GPAA"],
+    "Specializations": ["GENR"]
+  },
+  {
+    "Id": 4,
+    "BigNumber": "79041096101",
+    "UserId": 4,
+    "Roles": ["GPAA"],
+    "Specializations": ["GENR"]
+  },
+  {
+    "Id": 5,
+    "BigNumber": "89060638601",
+    "UserId": 5,
+    "Roles": ["SPEC"],
+    "Specializations": ["CARD"]
+  },
+  {
+    "Id": 6,
+    "BigNumber": "59044499601",
+    "UserId": 6,
+    "Roles": ["SPEC"],
+    "Specializations": ["DERM"]
+  },
+  {
+    "Id": 7,
+    "BigNumber": "00000000000",
+    "UserId": 7,
     "Roles": ["ADMN"],
-    "Specializations": [],
-    "BigNumber": "09876543210"
+    "Specializations": []
   }
 ]

@@ -1,7 +1,8 @@
-namespace project_heelmeesters.Server.Models.Abstract;
+namespace project_heelmeesters.Server.Models.DTO;
 
-public abstract class IUserDto
+public class UserDto
 {
+    public required int Id { get; set; }
     public required string FirstName { get; set; }
     public required string LastName { get; set; }
     public required string Email { get; set; }

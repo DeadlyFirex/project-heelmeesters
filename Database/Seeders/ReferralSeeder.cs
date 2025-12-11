@@ -27,14 +27,14 @@ public class ReferralSeeder :IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ReferralsDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<SchemaDbContext>();
 
         await context.Database.MigrateAsync();
 
         await SeedReferralsAsync(context);
     }
 
-    private async Task SeedReferralsAsync(ReferralsDbContext context)
+    private async Task SeedReferralsAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["Referral"]);
         if (!File.Exists(path)) return;
