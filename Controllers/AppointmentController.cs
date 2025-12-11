@@ -12,21 +12,12 @@ namespace project_heelmeesters.Server.Controllers;
 [Route("appointments")]
 public class AppointmentController : ControllerBase
 {
-    private readonly PatientsDbContext _patientsDbContext;
-    private readonly EmployeesDbContext _employeesDbContext;
-    private readonly AppointmentsDbContext _appointmentsDbContext;
-    private readonly ReferralsDbContext _referralsDbContext;
+    private readonly SchemaDbContext _context;
 
     public AppointmentController(
-        PatientsDbContext patientsDbContext,
-        EmployeesDbContext employeesDbContext,
-        AppointmentsDbContext appointmentsDbContext,
-        ReferralsDbContext referralsDbContext)
+        SchemaDbContext schemaDbContext)
     {
-        _patientsDbContext = patientsDbContext;
-        _employeesDbContext = employeesDbContext;
-        _appointmentsDbContext = appointmentsDbContext;
-        _referralsDbContext = referralsDbContext;
+        _context = schemaDbContext;
     }
 
     // GET /appointments/all
@@ -34,7 +25,7 @@ public class AppointmentController : ControllerBase
     [Route("all")]
     public async Task<ActionResult<IEnumerable<AppointmentFetchResponse>>> GetAppointments()
     {
-        var appointments = await _appointmentsDbContext.Appointment
+        var appointments = await _context.Appointment
             .Select(a => new AppointmentFetchResponse
             {
                 Id = a.Id,
@@ -52,7 +43,7 @@ public class AppointmentController : ControllerBase
     [Route("patient/{patientId:int}")]
     public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentByPatientId([FromRoute] int patientId)
     {
-        var appointments = await _appointmentsDbContext.Appointment
+        var appointments = await _context.Appointment
             .Where(a => a.PatientId == patientId)
             .Select(a => new AppointmentFetchResponse
             {
@@ -75,7 +66,7 @@ public class AppointmentController : ControllerBase
     [Route("specialist/{specialistId:int}")]
     public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentBySpecialistId([FromRoute] int specialistId)
     {
-        var appointments = await _appointmentsDbContext.Appointment
+        var appointments = await _context.Appointment
             .Where(a => a.SpecialistId == specialistId)
             .Select(a => new AppointmentFetchResponse
             {
@@ -99,7 +90,7 @@ public class AppointmentController : ControllerBase
     public async Task<ActionResult> CreateAppointment([FromBody] AppointmentCreationForm dto)
     {
         // Check for existing specialist
-        var specialist = await _employeesDbContext.Employee
+        var specialist = await _context.Employee
             .FirstOrDefaultAsync(u => u.Id == dto.SpecialistId);
 
         if (specialist == null)
@@ -108,7 +99,7 @@ public class AppointmentController : ControllerBase
         }
 
         // Check for existing patient
-        var patient = await _patientsDbContext.Patient
+        var patient = await _context.Patient
             .FirstOrDefaultAsync(u => u.Id == dto.PatientId);
 
         if (patient == null)
@@ -128,8 +119,8 @@ public class AppointmentController : ControllerBase
         try
         {
             // Add appointment to db
-            _appointmentsDbContext.Appointment.Add(appointment);
-            await _appointmentsDbContext.SaveChangesAsync();
+            _context.Appointment.Add(appointment);
+            await _context.SaveChangesAsync();
         }
 
         catch (Exception)
