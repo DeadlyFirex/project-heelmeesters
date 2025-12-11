@@ -116,4 +116,28 @@ public class EmployeeController : ControllerBase
 
         return Ok(insurers);
     }
+    
+    // GET /employee/specialisms
+    /// <summary>
+    /// Fetches all available employee specialisms (Id and Name) for dropdowns.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with anonymous list of specialism objects </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("specialisms")]
+    public async Task<IActionResult> GetSpecialisms()
+    {
+        var specialisms = await _context.EmployeeSpecialism
+            .Select(s => new
+            {
+                id = s.Id,
+                name = s.Name
+            })
+            .ToListAsync();
+
+        return Ok(specialisms);
+    }
 }

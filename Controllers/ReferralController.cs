@@ -1,9 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Database.Models; // Waar je 'Referral' entity staat
+using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.DTO;
-using project_heelmeesters.Server.Services;
 using project_heelmeesters.Server.Models.Response;
 
 namespace project_heelmeesters.Server.Controllers;
@@ -12,61 +11,80 @@ namespace project_heelmeesters.Server.Controllers;
 [Route("api/referral")]
 public class ReferralController : ControllerBase
 {
-    private readonly PatientsDbContext _patientsDbContext;
-    private readonly EmployeesDbContext _employeesDbContext;
-    private readonly ReferralsDbContext _referralsDbContext;
-
+    private readonly SchemaDbContext _schemaDbContext;
+    
     public ReferralController(
-        PatientsDbContext patientsDbContext, 
-        EmployeesDbContext employeesDbContext,
-        ReferralsDbContext referralsDbContext)
+        SchemaDbContext schemaDbContext)
     {
-        _patientsDbContext = patientsDbContext;
-        _employeesDbContext = employeesDbContext;
-        _referralsDbContext = referralsDbContext;
+        _schemaDbContext = schemaDbContext;
     }
 
-    // GET /referrals/all
-    [HttpGet]
-    // [Authorize] // Zet dit aan als je wilt dat alleen ingelogde users dit mogen
-    public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetReferrals()
+    // POST /api/referral
+    /// <summary>
+    /// Creates a new referral based on user input, automatically deriving required IDs.
+    /// </summary>
+    [HttpPost]
+    // [Authorize] 
+    public async Task<IActionResult> CreateReferral([FromBody] ReferralCreationRequest request)
     {
-        var referrals = await _referralsDbContext.Referral
-            .Select(r => new ReferralFetchResponse
-                {
-                   Id =  r.Id,
-                   Description = r.Description,
-                   PatientId = r.PatientId,
-                   SpecialismId = r.SpecialismId,
-                   GeneralPractitionerId = r.GeneralPractitionerId,
-                   TreatmentId = r.TreatmentId,
-                   CreatedAt = r.CreatedAt
-                }
-            ).ToListAsync();
-        return Ok(referrals);
-    }
+        const int temporaryGeneralPractitionerId = 1;
+        
+        try
+        {
+            var patientExists = await _schemaDbContext.Patient.AnyAsync(p => p.Id == request.PatientId.Value);
+            if (!patientExists)
+                return BadRequest(new { error = "Ongeldige patiënt ID geselecteerd." });
+            
+            var generalPractitionerId = await _schemaDbContext.Employee
+                .Where(e => e.Id == temporaryGeneralPractitionerId)
+                .Select(e => e.Id) 
+                .FirstOrDefaultAsync();
 
-    // GET /api/referral (Optioneel: om lijstjes te tonen)
-    // [HttpGet]
-    // public async Task<ActionResult<IEnumerable<object>>> GetAll()
-    // {
-    //     // Omdat data verspreid is over 2 databases, is een 'Include' (Join) lastig.
-    //     // We halen de referrals op en moeten handmatig de namen erbij zoeken, 
-    //     // OF we sturen alleen de IDs terug en laten de frontend de namen matchen.
-    //     
-    //     var referrals = await _patientsDbContext.Referrals
-    //         .Select(r => new 
-    //         {
-    //             r.Id,
-    //             r.Description,
-    //             r.PatientId,
-    //             r.SpecialismId,
-    //             r.GeneralPractitionerId,
-    //             r.TreatmentId,
-    //             r.CreatedAt
-    //         })
-    //         .ToListAsync();
-    //
-    //     return Ok(referrals);
-    // }
+            if (generalPractitionerId == 0) 
+                return StatusCode(500, new { error = "Huisarts-ID voor verzender (ID 1) niet gevonden in database." });
+            
+            
+
+                // 2. AFLEIDING: Bestaat de Treatment voor dit Specialisme?
+                var treatment = await _schemaDbContext.Treatment
+                    .FirstOrDefaultAsync(t => t.SpecialismId == request.SpecialismId.Value);
+            
+                if (treatment == null)
+                    return BadRequest(new { error = "Geen geldige behandeling gevonden voor dit specialisme. Zorg dat Treatment data bestaat." });
+            
+            // 3. BOUW ENTITY & OPSLAAN
+            var newReferral = new Referral
+            {
+                // Frontend data
+                PatientId = request.PatientId.Value, // Gebruik .Value op nullable int
+                SpecialismId = request.SpecialismId.Value,
+                Description = request.Reason,
+                
+                // Backend afgeleide data
+                GeneralPractitionerId = generalPractitionerId,
+                TreatmentId = treatment.Id, 
+                CreatedAt = DateTime.UtcNow
+            };
+            
+            _schemaDbContext.Referral.Add(newReferral);
+            await _schemaDbContext.SaveChangesAsync();
+
+            return CreatedAtAction(nameof(GetReferralById), new { id = newReferral.Id }, new { message = "Verwijzing succesvol opgeslagen." });
+        }
+        catch (Exception ex)
+        {
+            // Vang alle crashes tijdens de opslag/validatie
+            return StatusCode(501, new { error = $"CRASH DETECTED: {ex.Message}. Controleer de interne logs voor de stack trace." });
+        }
+    }
+    
+    // Nodig voor de CreatedAtAction response
+    [HttpGet("{id}")]
+    // [Authorize] 
+    public async Task<IActionResult> GetReferralById(int id)
+    {
+        var referral = await _schemaDbContext.Referral.Where(r => r.Id == id).FirstOrDefaultAsync();
+        if (referral == null) { return NotFound(); }
+        return Ok(referral);
+    }
 }

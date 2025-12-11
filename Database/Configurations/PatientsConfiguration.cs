@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Models;
-using project_heelmeesters.Server.Models.Abstract;
 
 namespace project_heelmeesters.Server.Database.Contexts;
 

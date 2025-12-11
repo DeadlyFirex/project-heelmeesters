@@ -80,4 +80,29 @@ public class PatientController : ControllerBase
 
         return Ok(patient);
     }
+    // GET /patient/list
+    /// <summary>
+    /// Fetches a lightweight list of all patients (Id and Name) for dropdowns.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with anonymous list of patient objects </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("list")]
+    // [Authorize]
+    public async Task<IActionResult> GetPatientList()
+    {
+        var patients = await _context.Patient
+            .Select(u => new 
+            {
+                id = u.Id,
+                firstName = u.User.FirstName,
+                lastName = u.User.LastName
+            })
+            .ToListAsync();
+
+        return Ok(patients);
+    }
 }

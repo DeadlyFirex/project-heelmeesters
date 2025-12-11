@@ -31,7 +31,7 @@ public class ReferralsConfiguration : IEntityTypeConfiguration<Referral>
             .OnDelete(DeleteBehavior.Cascade);
         
         // 2. Relatie met Specialism 
-        modelBuilder.Entity<Referral>()
+        builder
             .HasOne(r => r.Specialism)
             .WithMany() 
             .HasForeignKey(rs => rs.SpecialismId)
