@@ -81,12 +81,17 @@ public class PatientController : ControllerBase
         return Ok(patient);
     }
 
+    // GET /patient/{id}/referral/available
     [HttpGet]
-    [Route("{id}/referral/all")]
+    [Route("{id}/referral/available")]
     public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetPatientReferrals([FromRoute] int id)
     {
-        var referrals = await _context.Referral
+        var cutoffDate = DateTime.UtcNow.AddMonths(-2);
+
+        var referralsUnused = await _context.Referral
             .Where(r => r.PatientId == id)
+            .Where(r => r.CreatedAt >= cutoffDate)
+            .Where(r => r.Appointment == null)
             .Select(r => new ReferralFetchResponse
             {
                 Id = r.Id,
@@ -96,6 +101,6 @@ public class PatientController : ControllerBase
                 GeneralPractitionerId = r.GeneralPractitionerId,
                 TreatmentId = r.TreatmentId
             }).ToListAsync();
-        return Ok(referrals);
+        return Ok(referralsUnused);
     }
 }
