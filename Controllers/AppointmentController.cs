@@ -43,6 +43,34 @@ public class AppointmentController : ControllerBase
         return Ok(appointments);
     }
 
+    // GET /appointment/{appointmentId} 
+    [HttpGet]
+    [Route("{appointmentId:int}")]
+    public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentById([FromRoute] int appointmentId)
+    {
+        var appointment = await _context.Appointment
+            .Where(a => a.Id == appointmentId)
+            .Select(a => new AppointmentFetchResponse
+            {
+                Id = a.Id,
+                start = a.StartTime,
+                end = a.EndTime,
+                Remark = a.Remark,
+                PatientId = a.PatientId,
+                PatientName = a.Patient!.User!.FirstName + " " + a.Patient!.User!.LastName,
+                SpecialistId = a.SpecialistId,
+                SpecialistName = a.Specialist!.User!.FirstName + " " + a.Specialist!.User!.LastName,
+                ReferralId = a.ReferralId,
+                ReferralDescription = a.Referral!.Description,
+                TreatmentDescription = a.Referral!.Treatment!.Description,
+            }).FirstOrDefaultAsync();
+        if (appointment == null)
+        {
+            return NotFound();
+        }
+        return Ok(appointment);
+    }
+
     // GET /appointment/patient/{patientId}
     [HttpGet]
     [Route("patient/{patientId:int}")]

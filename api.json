@@ -370,7 +370,7 @@
         }
       }
     },
-    "/appointment/patient/{id}": {
+    "/appointment/{id}": {
       "get": {
         "tags": [
           "Appointment"
@@ -409,7 +409,7 @@
           }
         }
       },
-      "/appointment/specialist/{id}": {
+      "/appointment/patient/{id}": {
         "get": {
           "tags": [
             "Appointment"
@@ -447,372 +447,411 @@
               }
             }
           }
-        }
-      }
-    },
-    "/appointment/create": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AppointmentCreationForm"
+        },
+        "/appointment/specialist/{id}": {
+          "get": {
+            "tags": [
+              "Appointment"
+            ],
+            "parameters": [
+              {
+                "name": "id",
+                "in": "path",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
               }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AppointmentCreationForm"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AppointmentCreationForm"
+            ],
+            "responses": {
+              "200": {
+                "description": "OK",
+                "content": {
+                  "text/plain": {
+                    "schema": {
+                      "$ref": "#/components/schemas/AppointmentFetchResponse"
+                    }
+                  },
+                  "application/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/AppointmentFetchResponse"
+                    }
+                  },
+                  "text/json": {
+                    "schema": {
+                      "$ref": "#/components/schemas/AppointmentFetchResponse"
+                    }
+                  }
+                }
               }
             }
           }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
+        }
+      },
+      "/appointment/create": {
+        "post": {
+          "tags": [
+            "Auth"
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentCreationForm"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentCreationForm"
+                }
+              },
+              "application/*+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentCreationForm"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "OK"
+            }
           }
         }
       }
-    }
-  },
-  "components": {
-    "schemas": {
-      "EmployeeFetchResponse": {
-        "required": [
-          "bigNumber",
-          "email",
-          "firstName",
-          "gender",
-          "id",
-          "lastName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
+    },
+    "components": {
+      "schemas": {
+        "EmployeeFetchResponse": {
+          "required": [
+            "bigNumber",
+            "email",
+            "firstName",
+            "gender",
+            "id",
+            "lastName"
+          ],
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "firstName": {
+              "type": "string",
+              "nullable": true
+            },
+            "lastName": {
+              "type": "string",
+              "nullable": true
+            },
+            "email": {
+              "type": "string",
+              "nullable": true
+            },
+            "gender": {
+              "type": "string",
+              "nullable": true
+            },
+            "bigNumber": {
+              "type": "string",
+              "nullable": true
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            },
+            "specializations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "nullable": true
+            }
           },
-          "firstName": {
-            "type": "string",
-            "nullable": true
-          },
-          "lastName": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "gender": {
-            "type": "string",
-            "nullable": true
-          },
-          "bigNumber": {
-            "type": "string",
-            "nullable": true
-          },
-          "roles": {
-            "type": "array",
-            "items": {
+          "additionalProperties": false
+        },
+        "EmployeeRegisterForm": {
+          "required": [
+            "bigNumber",
+            "email",
+            "firstName",
+            "gender",
+            "lastName",
+            "password"
+          ],
+          "type": "object",
+          "properties": {
+            "firstName": {
+              "minLength": 1,
               "type": "string"
             },
-            "nullable": true
-          },
-          "specializations": {
-            "type": "array",
-            "items": {
+            "lastName": {
+              "minLength": 1,
               "type": "string"
             },
-            "nullable": true
-          }
+            "email": {
+              "minLength": 1,
+              "type": "string",
+              "format": "email"
+            },
+            "gender": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "password": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "bigNumber": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         },
-        "additionalProperties": false
-      },
-      "EmployeeRegisterForm": {
-        "required": [
-          "bigNumber",
-          "email",
-          "firstName",
-          "gender",
-          "lastName",
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "firstName": {
-            "minLength": 1,
-            "type": "string"
+        "PatientFetchResponse": {
+          "required": [
+            "dateOfBirth",
+            "email",
+            "firstName",
+            "gender",
+            "id",
+            "lastName"
+          ],
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "firstName": {
+              "type": "string",
+              "nullable": true
+            },
+            "lastName": {
+              "type": "string",
+              "nullable": true
+            },
+            "email": {
+              "type": "string",
+              "nullable": true
+            },
+            "gender": {
+              "type": "string",
+              "nullable": true
+            },
+            "dateOfBirth": {
+              "type": "string",
+              "format": "date-time"
+            }
           },
-          "lastName": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "email": {
-            "minLength": 1,
-            "type": "string",
-            "format": "email"
-          },
-          "gender": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "password": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "bigNumber": {
-            "minLength": 1,
-            "type": "string"
-          }
+          "additionalProperties": false
         },
-        "additionalProperties": false
-      },
-      "PatientFetchResponse": {
-        "required": [
-          "dateOfBirth",
-          "email",
-          "firstName",
-          "gender",
-          "id",
-          "lastName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
+        "PatientRegisterForm": {
+          "required": [
+            "dateOfBirth",
+            "email",
+            "firstName",
+            "gender",
+            "generalPractitionerId",
+            "insurerId",
+            "lastName",
+            "password"
+          ],
+          "type": "object",
+          "properties": {
+            "firstName": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "lastName": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "email": {
+              "minLength": 1,
+              "type": "string",
+              "format": "email"
+            },
+            "gender": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "dateOfBirth": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "password": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "generalPractitionerId": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "insurerId": {
+              "type": "integer",
+              "format": "int32"
+            }
           },
-          "firstName": {
-            "type": "string",
-            "nullable": true
-          },
-          "lastName": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "gender": {
-            "type": "string",
-            "nullable": true
-          },
-          "dateOfBirth": {
-            "type": "string",
-            "format": "date-time"
-          }
+          "additionalProperties": false
         },
-        "additionalProperties": false
-      },
-      "PatientRegisterForm": {
-        "required": [
-          "dateOfBirth",
-          "email",
-          "firstName",
-          "gender",
-          "generalPractitionerId",
-          "insurerId",
-          "lastName",
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "firstName": {
-            "minLength": 1,
-            "type": "string"
+        "UserFetchResponse": {
+          "required": [
+            "email",
+            "firstName",
+            "gender",
+            "id",
+            "lastName"
+          ],
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "firstName": {
+              "type": "string",
+              "nullable": true
+            },
+            "lastName": {
+              "type": "string",
+              "nullable": true
+            },
+            "email": {
+              "type": "string",
+              "nullable": true
+            },
+            "gender": {
+              "type": "string",
+              "nullable": true
+            }
           },
-          "lastName": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "email": {
-            "minLength": 1,
-            "type": "string",
-            "format": "email"
-          },
-          "gender": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "dateOfBirth": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "password": {
-            "minLength": 1,
-            "type": "string"
-          },
-          "generalPractitionerId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "insurerId": {
-            "type": "integer",
-            "format": "int32"
-          }
+          "additionalProperties": false
         },
-        "additionalProperties": false
-      },
-      "UserFetchResponse": {
-        "required": [
-          "email",
-          "firstName",
-          "gender",
-          "id",
-          "lastName"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
+        "UserLoginForm": {
+          "required": [
+            "email",
+            "password"
+          ],
+          "type": "object",
+          "properties": {
+            "email": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "password": {
+              "minLength": 1,
+              "type": "string"
+            }
           },
-          "firstName": {
-            "type": "string",
-            "nullable": true
-          },
-          "lastName": {
-            "type": "string",
-            "nullable": true
-          },
-          "email": {
-            "type": "string",
-            "nullable": true
-          },
-          "gender": {
-            "type": "string",
-            "nullable": true
-          }
+          "additionalProperties": false
         },
-        "additionalProperties": false
-      },
-      "UserLoginForm": {
-        "required": [
-          "email",
-          "password"
-        ],
-        "type": "object",
-        "properties": {
-          "email": {
-            "minLength": 1,
-            "type": "string"
+        "AppointmentFetchResponse": {
+          "required": [
+            "id",
+            "start",
+            "end",
+            "PatientId",
+            "PatientName",
+            "SpecialistId",
+            "SpecialistName",
+            "ReferralId",
+            "ReferralDescription",
+            "TreatmentDescription"
+          ],
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "start": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "PatientId": {
+              "type": "int",
+              "format": "int32"
+            },
+            "PatientName": {
+              "type": "string",
+              "nullable": true
+            },
+            "SpecialistId": {
+              "type": "int",
+              "format": "int32"
+            },
+            "SpecialistName": {
+              "type": "string",
+              "nullable": true
+            },
+            "ReferralId": {
+              "type": "string",
+              "nullable": true
+            },
+            "ReferralDescription": {
+              "type": "string",
+              "nullable": true
+            },
+            "TreatmentDescription": {
+              "type": "string",
+              "nullable": true
+            }
           },
-          "password": {
-            "minLength": 1,
-            "type": "string"
-          }
+          "additionalProperties": false
         },
-        "additionalProperties": false
-      },
-      "AppointmentFetchResponse": {
-        "required": [
-          "id",
-          "start",
-          "end",
-          "PatientId",
-          "PatientName",
-          "SpecialistId",
-          "SpecialistName",
-          "ReferralId",
-          "ReferralDescription",
-          "TreatmentDescription"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
+        "AppointmentCreationForm": {
+          "required": [
+            "StartTime",
+            "PatientId",
+            "SpecialistId",
+            "ReferralId"
+          ],
+          "type": "object",
+          "properties": {
+            "StartTime": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "PatientId": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "ReferralId": {
+              "type": "integer",
+              "format": "int32"
+            }
           },
-          "start": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "PatientId": {
-            "type": "int",
-            "format": "int32"
-          },
-          "PatientName": {
-            "type": "string",
-            "nullable": true
-          },
-          "SpecialistId": {
-            "type": "int",
-            "format": "int32"
-          },
-          "SpecialistName": {
-            "type": "string",
-            "nullable": true
-          },
-          "ReferralId": {
-            "type": "string",
-            "nullable": true
-          },
-          "ReferralDescription": {
-            "type": "string",
-            "nullable": true
-          },
-          "TreatmentDescription": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "AppointmentCreationForm": {
-        "required": [
-          "StartTime",
-          "PatientId",
-          "SpecialistId",
-          "ReferralId"
-        ],
-        "type": "object",
-        "properties": {
-          "StartTime": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "PatientId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "ReferralId": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
+          "additionalProperties": false
+        }
       }
-    }
-  },
-  "tags": [
-    {
-      "name": "Auth"
     },
-    {
-      "name": "Employee"
-    },
-    {
-      "name": "Patient"
-    },
-    {
-      "name": "User"
-    },
-    {
-      "name": "Appointment"
-    }
+    "tags": [
+      {
+        "name": "Auth"
+      },
+      {
+        "name": "Employee"
+      },
+      {
+        "name": "Patient"
+      },
+      {
+        "name": "User"
+      },
+      {
+        "name": "Appointment"
+      }
 
-  ]
-}
+    ]
+  }
