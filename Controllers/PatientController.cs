@@ -80,4 +80,22 @@ public class PatientController : ControllerBase
 
         return Ok(patient);
     }
+
+    [HttpGet]
+    [Route("{id}/referral/all")]
+    public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetPatientReferrals([FromRoute] int id)
+    {
+        var referrals = await _context.Referral
+            .Where(r => r.PatientId == id)
+            .Select(r => new ReferralFetchResponse
+            {
+                Id = r.Id,
+                Description = r.Description,
+                CreatedAt = r.CreatedAt,
+                PatientId = r.PatientId,
+                GeneralPractitionerId = r.GeneralPractitionerId,
+                TreatmentId = r.TreatmentId
+            }).ToListAsync();
+        return Ok(referrals);
+    }
 }
