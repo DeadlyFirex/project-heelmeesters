@@ -1,6 +1,7 @@
 ﻿using project_heelmeesters.Server.Services;
+using Xunit;
 
-namespace project_heelmeesters.Tests.Services;
+namespace project_heelmeesters.Tests.Unit;
 
 public class PasswordServiceTests
 {

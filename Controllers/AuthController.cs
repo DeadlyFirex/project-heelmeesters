@@ -55,16 +55,16 @@ public class AuthController : ControllerBase
         // Check if email already exists in ANY user (not just patient)
         if (await _context.User.AnyAsync(u => u.Email == email))
         {
-            await _auditService.LogAsync(AuditType.FailedRegister, $"{email} was already in use");
+            await _auditService.LogAsync(AuditTypeEnum.FailedRegister, $"{email} was already in use");
             return Conflict(new { error = "Email already in use." });
         }
 
         // Validate GP
-        var generalPractitioner = await _context.Employee
+        var generalPractitioner = await _context.User
             .Include(e => e.Roles)
             .FirstOrDefaultAsync(e =>
                 e.Id == dto.GeneralPractitionerId &&
-                e.Roles.Any(r => r.Code == "GPAA")
+                e.Roles.Any(r => r.Id == (int) UserRoleEnum.Gp)
             );
 
         if (generalPractitioner == null)
@@ -83,21 +83,19 @@ public class AuthController : ControllerBase
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            Gender = dto.Gender,
+            UserGenderEnum = (UserGenderEnum) dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
         };
 
         try
         {
-            // STEP 1 — First save user so UserId is generated
             _context.User.Add(user);
             await _context.SaveChangesAsync();
 
-            // STEP 2 — Now create patient with valid UserId
             var patient = new Patient
             {
                 DateOfBirth = dto.DateOfBirth,
-                UserId = user.Id,                         // NOW VALID
+                UserId = user.Id,
                 GeneralPractitionerId = generalPractitioner.Id,
                 InsurerId = insurer.Id
             };
@@ -105,7 +103,7 @@ public class AuthController : ControllerBase
             _context.Patient.Add(patient);
             await _context.SaveChangesAsync();
 
-            await _auditService.LogAsync(AuditType.Register, $"{email} registered successfully.");
+            await _auditService.LogAsync(AuditTypeEnum.Register, $"{email} registered successfully.");
 
             var token = _jwtService.GenerateToken(user);
 
@@ -118,7 +116,7 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
-            await _auditService.LogAsync(AuditType.FailedRegister, $"Internal server error: {ex.Message}");
+            await _auditService.LogAsync(AuditTypeEnum.FailedRegister, $"Internal server error: {ex.Message}");
             return StatusCode(500, new { error = "Internal server error during registration attempt." });
         }
     }
@@ -147,48 +145,46 @@ public class AuthController : ControllerBase
 
         if (await _context.User.AnyAsync(u => u.Email == email))
         {
-            await _auditService.LogAsync(AuditType.FailedRegister, $"{email} was already in use");
+            await _auditService.LogAsync(AuditTypeEnum.FailedRegister, $"{email} was already in use");
             return Conflict(new { error = "Email already in use." });
         }
 
+        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int) UserRoleEnum.Gp);
+        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Id == (int) EmployeeSpecialismEnum.GeneralCare);
+
+        if (role == null || spec == null)
+            return StatusCode(500, new { error = "Role or specialization missing" });
+        
         var user = new User
         {
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            Gender = dto.Gender,
+            UserGenderEnum = (UserGenderEnum) dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
+            Roles = new HashSet<UserRole> { role }
         };
-
-        var role = await _context.EmployeeRole.FirstOrDefaultAsync(r => r.Code == "GPAA");
-        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Code == "GENR");
-
-        if (role == null || spec == null)
-            return StatusCode(500, new { error = "Role or specialization missing" });
 
         try
         {
-            // STEP 1 — Save User (required FK!)
             _context.User.Add(user);
-            await _context.SaveChangesAsync(); // user.Id available
-
-            // STEP 2 — Now we can create the employee
+            await _context.SaveChangesAsync();
+            
             var employee = new Employee
             {
-                UserId = user.Id,             // VALID NOW
+                UserId = user.Id,
                 BigNumber = dto.BigNumber,
-                Roles = new List<EmployeeRole> { role },
-                Specializations = new List<EmployeeSpecialism> { spec }
+                Specializations = new HashSet<EmployeeSpecialism> { spec }
             };
 
             _context.Employee.Add(employee);
             await _context.SaveChangesAsync();
 
-            await _auditService.LogAsync(AuditType.Register, $"{email} registered successfully.");
+            await _auditService.LogAsync(AuditTypeEnum.Register, $"{email} registered successfully.");
         }
         catch (Exception ex)
         {
-            await _auditService.LogAsync(AuditType.FailedRegister, ex.Message);
+            await _auditService.LogAsync(AuditTypeEnum.FailedRegister, ex.Message);
             return StatusCode(500, new { error = "Internal server error during attempt to save user/employee." });
         }
 
@@ -201,8 +197,6 @@ public class AuthController : ControllerBase
             Token = token
         });
     }
-
-
     
     // POST /auth/login
     /// <summary>
@@ -222,17 +216,16 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Login([FromBody] UserLoginForm form)
     {
         var email = form.Email.Trim().ToLower();
-    
         var user = await _context.User.FirstOrDefaultAsync(u => u.Email == email);
     
         if (user == null || !_passwordService.Verify(form.Password, user.PasswordHash))
         {
-            await _auditService.LogAsync(AuditType.FailedLogin, $"{email} has failed to login.");
+            await _auditService.LogAsync(AuditTypeEnum.FailedLogin, $"{email} has failed to login.");
             return Unauthorized(new { error = "Invalid login details." });
         }
 
         var token = _jwtService.GenerateToken(user);
-        await _auditService.LogAsync(AuditType.Login, $"{email} has successfully logged in.");
+        await _auditService.LogAsync(AuditTypeEnum.Login, $"{email} has successfully logged in.");
     
         return Ok(new UserAuthenticationResponse
         {

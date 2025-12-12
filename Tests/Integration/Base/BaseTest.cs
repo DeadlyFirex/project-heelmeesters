@@ -1,9 +1,10 @@
-﻿using OpenQA.Selenium;
+﻿using System;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using WebDriverManager;
 using WebDriverManager.DriverConfigs.Impl;
 
-namespace project_heelmeesters.Tests.UI.Base;
+namespace project_heelmeesters.Tests.Integration.Base;
 
 public class BaseTest : IDisposable
 {

@@ -7,6 +7,6 @@ public class AuditDto
     public int Id { get; set; }
     public int? UserId { get; set; }
     public required DateTime CreatedAt { get; set; }
-    public required AuditType Type { get; set; }
+    public required AuditTypeEnum TypeEnum { get; set; }
     public required string Details { get; set; }
 }

@@ -6,8 +6,8 @@ Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "project_heelmeesters.Client
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "project_heelmeesters.Tests", "Tests\project_heelmeesters.Tests.csproj", "{709F8132-20D7-4414-A058-E9172CDAC69D}"
 EndProject
-Project("{8D791B9F-3BD4-4688-99AD-7B1CF4AFBB27}") = "project_heelmeesters.Downstream", "Downstream\project_heelmeesters.Downstream.csproj", "{59991E43-E44F-4643-B486-1FBC040FCAAA}"
-EndProject
+# Project("{8D791B9F-3BD4-4688-99AD-7B1CF4AFBB27}") = "project_heelmeesters.Downstream", "Downstream\project_heelmeesters.Downstream.csproj", "{59991E43-E44F-4643-B486-1FBC040FCAAA}"
+# EndProject
 Project("{CEB07A0B-9C8B-45BB-8CCF-A0C5522275D6}") = "project_heelmeesters.Server", "project_heelmeesters.Server.csproj", "{72D44366-E3BE-41D3-9DBA-11FBF0A96852}"
 EndProject
 Global
@@ -28,10 +28,10 @@ Global
 		{709F8132-20D7-4414-A058-E9172CDAC69D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{709F8132-20D7-4414-A058-E9172CDAC69D}.Release|Any CPU.Build.0 = Release|Any CPU
 		
-		{59991E43-E44F-4643-B486-1FBC040FCAAA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{59991E43-E44F-4643-B486-1FBC040FCAAA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{59991E43-E44F-4643-B486-1FBC040FCAAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{59991E43-E44F-4643-B486-1FBC040FCAAA}.Release|Any CPU.Build.0 = Release|Any CPU
+		# {59991E43-E44F-4643-B486-1FBC040FCAAA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		# {59991E43-E44F-4643-B486-1FBC040FCAAA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		# {59991E43-E44F-4643-B486-1FBC040FCAAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		# {59991E43-E44F-4643-B486-1FBC040FCAAA}.Release|Any CPU.Build.0 = Release|Any CPU
 		
 		{72D44366-E3BE-41D3-9DBA-11FBF0A96852}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{72D44366-E3BE-41D3-9DBA-11FBF0A96852}.Debug|Any CPU.Build.0 = Debug|Any CPU

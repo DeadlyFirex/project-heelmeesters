@@ -15,7 +15,6 @@ public class EmployeeSeeder : IDataSeeder
     private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
     {
         { "Employee", "employee.json" },
-        { "EmployeeRole", "employeeRole.json" },
         { "EmployeeSpecialism", "employeeSpecialism.json" }
     };
 
@@ -34,33 +33,7 @@ public class EmployeeSeeder : IDataSeeder
         await context.Database.MigrateAsync();
         
         await SeedEmployeesSpecialismsAsync(context);
-        await SeedEmployeesRolesAsync(context);
         await SeedEmployeesAsync(context);
-    }
-
-    private async Task SeedEmployeesRolesAsync(SchemaDbContext context)
-    {
-        var path = Path.Combine(_basePath, _basePaths["EmployeeRole"]);
-        if (!File.Exists(path)) return;
-
-        var json = await File.ReadAllTextAsync(path);
-        var items = JsonSerializer.Deserialize<List<EmployeeRole>>(json) ?? new List<EmployeeRole>();
-
-        foreach (var item in items)
-        {
-            var exists = await context.EmployeeRole.AnyAsync(r => r.Name == item.Name);
-            if (exists)
-                continue;
-            
-            context.EmployeeRole.Add(new EmployeeRole
-            {
-                Id = item.Id,
-                Name = item.Name,
-                Description = item.Description,
-                Code = item.Code,
-            });
-        }
-        await context.SaveChangesAsync();
     }
 
     private async Task SeedEmployeesSpecialismsAsync(SchemaDbContext context)
@@ -114,24 +87,11 @@ public class EmployeeSeeder : IDataSeeder
                 UserId = dto.UserId,
             };
 
-            // Attach roles by code
-            if (dto.Roles.Count > 0)
-            {
-                var roleEntities = await context.EmployeeRole
-                    .Where(r => dto.Roles.Contains(r.Code))
-                    .ToListAsync();
-
-                foreach (var role in roleEntities)
-                {
-                    employee.Roles.Add(role);
-                }
-            }
-
             // Attach specialisms by code
             if (dto.Specializations.Count > 0)
             {
                 var specEntities = await context.EmployeeSpecialism
-                    .Where(s => dto.Specializations.Contains(s.Code))
+                    .Where(s => dto.Specializations.Contains(s.Id))
                     .ToListAsync();
 
                 foreach (var spec in specEntities)

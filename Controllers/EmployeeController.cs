@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Response;
 
 namespace project_heelmeesters.Server.Controllers;
@@ -39,9 +40,10 @@ public class EmployeeController : ControllerBase
                 FirstName = u.User!.FirstName,
                 LastName =  u.User!.LastName,
                 Email = u.User!.Email,
-                Gender =  u.User!.Gender,
+                Gender = (int) u.User!.UserGenderEnum,
                 BigNumber =  u.BigNumber,
-                Roles = u.Roles.Select(r => r.Code).ToList(),
+                UserId = u.UserId,
+                Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
             }).ToListAsync());
     }
@@ -71,9 +73,10 @@ public class EmployeeController : ControllerBase
                 FirstName = u.User!.FirstName,
                 LastName =  u.User!.LastName,
                 Email = u.User!.Email,
-                Gender =  u.User!.Gender,
-                BigNumber = u.BigNumber,
-                Roles = u.Roles.Select(r => r.Code).ToList(),
+                Gender = (int) u.User!.UserGenderEnum,
+                BigNumber =  u.BigNumber,
+                UserId = u.UserId,
+                Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
             }).FirstOrDefaultAsync();
 
@@ -84,36 +87,36 @@ public class EmployeeController : ControllerBase
         
         return Ok(employee);
     }
-
-        // GET /users/general-practitioners
-    [HttpGet("general-practitioners")]
-    public async Task<IActionResult> GetGeneralPractitioners()
+    
+    // GET /employee/own
+    /// <summary>
+    /// Fetches the current user's employee record.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="EmployeeFetchResponse"/>] </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("own")]
+    [Authorize]
+    public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeeOwn()
     {
-        var gps = await _context.Employee
-            .Include(e => e.Roles)
-            .Where(e => e.Roles.Any(r => r.Code == "GPAA"))
-            .Select(e => new 
-            {
-                id = e.Id,
-                name = e.User.FirstName + " " + e.User.LastName
-            })
-            .ToListAsync();
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user?.Employee == null) return Unauthorized();
+        var employee = user.Employee;
 
-        return Ok(gps);
-    }
-
-        // GET /users/insurers
-    [HttpGet("insurers")]
-    public async Task<IActionResult> GetInsurers()
-    {
-        var insurers = await _context.Insurer
-            .Select(i => new
-            {
-                id = i.Id,
-                name = i.Name
-            })
-            .ToListAsync();
-
-        return Ok(insurers);
+        return Ok(new EmployeeFetchResponse
+        {
+            Id = user.Id,
+            FirstName = user.FirstName,
+            LastName =  user.LastName,
+            Email = user.Email,
+            Gender = (int) user.UserGenderEnum,
+            BigNumber =  employee.BigNumber,
+            UserId = employee.UserId,
+            Roles = user.Roles.Select(r => r.Code).ToList(),
+            Specializations = employee.Specializations.Select(s => s.Code).ToList(),
+        });
     }
 }

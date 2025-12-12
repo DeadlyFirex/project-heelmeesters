@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Response;
 
 namespace project_heelmeesters.Server.Controllers;
@@ -37,10 +38,13 @@ public class PatientController : ControllerBase
             {
                 Id = u.Id,
                 FirstName = u.User!.FirstName,
-                LastName =  u.User!.LastName,
+                LastName = u.User!.LastName,
                 Email = u.User!.Email,
-                Gender = u.User!.Gender,
+                Gender = (int)u.User!.UserGenderEnum,
                 DateOfBirth = u.DateOfBirth,
+                UserId = u.UserId,
+                InsurerId = u.InsurerId,
+                GeneralPractitionerId = u.GeneralPractitionerId,
             }).ToListAsync());
     }
     
@@ -69,8 +73,11 @@ public class PatientController : ControllerBase
                 FirstName = u.User!.FirstName,
                 LastName = u.User!.LastName,
                 Email = u.User!.Email,
-                Gender = u.User!.Gender,
+                Gender = (int) u.User!.UserGenderEnum,
                 DateOfBirth = u.DateOfBirth,
+                UserId = u.UserId,
+                InsurerId = u.InsurerId,
+                GeneralPractitionerId = u.GeneralPractitionerId,
             }).FirstOrDefaultAsync();
 
         if (patient == null)
@@ -79,5 +86,37 @@ public class PatientController : ControllerBase
         }
 
         return Ok(patient);
+    }
+    
+    // GET /patient/own
+    /// <summary>
+    /// Fetches the current user's patient record.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="PatientFetchResponse"/>] </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("own")]
+    [Authorize]
+    public async Task<ActionResult<PatientFetchResponse>> GetPatientOwn()
+    {
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user?.Patient == null) return Unauthorized();
+        var patient = user.Patient;
+
+        return Ok(new PatientFetchResponse
+        {
+            Id = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email,
+            Gender = (int) user.UserGenderEnum,
+            DateOfBirth = patient.DateOfBirth,
+            UserId = patient.UserId,
+            InsurerId = patient.InsurerId,
+            GeneralPractitionerId = patient.GeneralPractitionerId,
+        });
     }
 }

@@ -8,5 +8,11 @@ public class UsersConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
+        // User <-> UserRole
+        builder
+            .HasMany(u => u.Roles)
+            .WithMany(e => e.Users)
+            // Join table name
+            .UsingEntity(j => j.ToTable("UserUserRole"));
     }
 }
