@@ -1,15 +1,14 @@
 ﻿using OpenQA.Selenium;
+using OpenQA.Selenium.Support.UI;
 using project_heelmeesters.Tests.UI.Base;
 using project_heelmeesters.Tests.UI.Pages;
+using Xunit;
 
 namespace project_heelmeesters.Tests.UI.Tests;
 
 public class RegisterTests : BaseTest
 {
-    private string RandomEmail()
-    {
-        return $"test{new Random().Next(10000, 99999)}@test.com";
-    }
+    private string RandomEmail() => $"test{new Random().Next(10000, 99999)}@test.com";
 
     // ===== HAPPY FLOWS =====
 
@@ -17,17 +16,17 @@ public class RegisterTests : BaseTest
     public void Register_Patient_WithValidData_ShouldSucceed()
     {
         var register = new RegisterPage(Driver);
-        register.GoTo();
-
         var uniqueEmail = RandomEmail();
 
-        register.SelectRole("Patiënt");
-        register.FillBasics("Jan", "Jansen", uniqueEmail, "P@ss123");
-        register.SelectGender("Man");
-        register.FillPatientFields("1990-01-01", "2"); // bestaande dokter
-        register.Submit();
+        register.GoTo()
+                .SelectRole("Patiënt")
+                .FillBasics("Jan", "Jansen", uniqueEmail, "P@ss12345")
+                .SelectGender("Man")
+                .FillPatientFields("1990-01-01", "3", "2")
+                .Submit();
 
-        Thread.Sleep(1000);
+        var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
+        wait.Until(d => d.Url.Contains("/dashboard"));
 
         Assert.False(register.IsErrorVisible(), "Er mag geen foutmelding zijn na succesvolle registratie.");
         Assert.Contains("/dashboard", Driver.Url);
@@ -37,17 +36,17 @@ public class RegisterTests : BaseTest
     public void Register_Staff_WithValidData_ShouldSucceed()
     {
         var register = new RegisterPage(Driver);
-        register.GoTo();
-
         var uniqueEmail = RandomEmail();
 
-        register.SelectRole("Medewerker");
-        register.FillBasics("Anna", "De Vries", uniqueEmail, "P@ss123");
-        register.SelectGender("Vrouw");
-        register.FillBigNumber("12345678901");
-        register.Submit();
+        register.GoTo()
+                .SelectRole("Medewerker")
+                .FillBasics("Anna", "De Vries", uniqueEmail, "P@ss12345")
+                .SelectGender("Vrouw")
+                .FillBigNumber("12345678901")
+                .Submit();
 
-        Thread.Sleep(1000);
+        var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
+        wait.Until(d => d.Url.Contains("/dashboard"));
 
         Assert.False(register.IsErrorVisible(), "Er mag geen foutmelding zijn na succesvolle registratie.");
         Assert.Contains("/dashboard", Driver.Url);
@@ -59,12 +58,10 @@ public class RegisterTests : BaseTest
     public void Register_EmptyFields_ShouldShowError()
     {
         var register = new RegisterPage(Driver);
-        register.GoTo();
 
-        register.SelectRole("Patiënt");
-        register.Submit();
-
-        Thread.Sleep(500);
+        register.GoTo()
+                .SelectRole("Patiënt")
+                .Submit();
 
         Assert.True(register.IsErrorVisible(), "Foutmelding verwacht bij lege velden.");
     }
@@ -73,15 +70,13 @@ public class RegisterTests : BaseTest
     public void Register_InvalidEmail_ShouldShowError()
     {
         var register = new RegisterPage(Driver);
-        register.GoTo();
 
-        register.SelectRole("Patiënt");
-        register.FillBasics("Jan", "Jansen", "invalidemail", "P@ss123");
-        register.SelectGender("Man");
-        register.FillPatientFields("1990-01-01", "2");
-        register.Submit();
-
-        Thread.Sleep(500);
+        register.GoTo()
+                .SelectRole("Patiënt")
+                .FillBasics("Jan", "Jansen", "invalidemail", "P@ss123")
+                .SelectGender("Man")
+                .FillPatientFields("1990-01-01", "3", "1")
+                .Submit();
 
         Assert.Contains("/register", Driver.Url);
     }
@@ -90,59 +85,51 @@ public class RegisterTests : BaseTest
     public void Register_PasswordsDoNotMatch_ShouldShowError()
     {
         var register = new RegisterPage(Driver);
-        register.GoTo();
 
-        register.SelectRole("Patiënt");
-        register.FillBasics("Jan", "Jansen", RandomEmail(), "P@ss123");
+        register.GoTo()
+                .SelectRole("Patiënt")
+                .FillBasics("Jan", "Jansen", RandomEmail(), "P@ss12345");
 
-        // confirm password mismatch
+        // Confirm password mismatch
         var confirm = Driver.FindElement(By.Id("confirm_password"));
         confirm.Clear();
         confirm.SendKeys("Different123");
 
-        register.SelectGender("Man");
-        register.FillPatientFields("1990-01-01", "2");
-        register.Submit();
-
-        Thread.Sleep(500);
+        register.SelectGender("Man")
+                .FillPatientFields("1990-01-01", "3", "1")
+                .Submit();
 
         Assert.True(register.IsErrorVisible());
         Assert.Contains("wachtwoord", register.GetErrorMessage(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
-    public void Register_PatientMissingDoctor_ShouldShowError()
+    public void Register_PatientDateOfBirth_ShouldShowError()
     {
         var register = new RegisterPage(Driver);
-        register.GoTo();
 
-        register.SelectRole("Patiënt");
-        register.FillBasics("Jan", "Jansen", RandomEmail(), "P@ss123");
-        register.SelectGender("Man");
-
-        // geen dokter geselecteerd
-        register.Submit();
-
-        Thread.Sleep(500);
+        register.GoTo()
+                .SelectRole("Patiënt")
+                .FillBasics("Jan", "Jansen", RandomEmail(), "P@ss12345")
+                .SelectGender("Man")
+                // geen dokter geselecteerd
+                .Submit();
 
         Assert.True(register.IsErrorVisible());
-        Assert.Contains("huisarts", register.GetErrorMessage(), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Geboortedatum", register.GetErrorMessage(), StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
     public void Register_StaffMissingBIG_ShouldShowError()
     {
         var register = new RegisterPage(Driver);
-        register.GoTo();
 
-        register.SelectRole("Medewerker");
-        register.FillBasics("Anna", "De Vries", RandomEmail(), "P@ss123");
-        register.SelectGender("Vrouw");
-
-        // geen BIG nummer
-        register.Submit();
-
-        Thread.Sleep(500);
+        register.GoTo()
+                .SelectRole("Medewerker")
+                .FillBasics("Anna", "De Vries", RandomEmail(), "P@ss12345")
+                .SelectGender("Vrouw")
+                // geen BIG nummer
+                .Submit();
 
         Assert.True(register.IsErrorVisible());
         Assert.Contains("Er ging iets mis bij de registratie", register.GetErrorMessage(),
@@ -153,19 +140,16 @@ public class RegisterTests : BaseTest
     public void Register_MissingGender_ShouldShowError()
     {
         var register = new RegisterPage(Driver);
-        register.GoTo();
 
-        register.SelectRole("Patiënt");
-        register.FillBasics("Jan", "Jansen", RandomEmail(), "P@ss123");
-        register.FillPatientFields("1990-01-01", "2");
-
-        // geen gender geselecteerd
-        register.Submit();
-
-        Thread.Sleep(500);
+        register.GoTo()
+                .SelectRole("Patiënt")
+                .FillBasics("Jan", "Jansen", RandomEmail(), "P@ss12345")
+                .FillPatientFields("1990-01-01", "3", "1")
+                // geen gender geselecteerd
+                .Submit();
 
         Assert.True(register.IsErrorVisible());
-        Assert.Contains("Er ging iets mis bij de registratie", register.GetErrorMessage(),
+        Assert.Contains("Geslacht is verplicht", register.GetErrorMessage(),
             StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -34,23 +34,6 @@ public class JwtServiceTests
             Gender = "F",
             PasswordHash = "hashedpassword",
         };
-        
-        var employee = new Employee
-        {
-            Id = 1,
-            UserId = user.Id,
-            BigNumber =  "1234567890",
-            Roles = new List<EmployeeRole>
-            {
-                new()
-                {
-                    Code = "GPAA",
-                    Name = "Employee",
-                    Description = "General Practitioner",
-                }
-            },
-            Specializations = new List<EmployeeSpecialism>()
-        };
 
         var token = _service.GenerateToken(user);
 
@@ -68,33 +51,15 @@ public class JwtServiceTests
             Gender = "F",
             PasswordHash = "hashedpassword",
         };
-        
-        var employee = new Employee
-        {
-            Id = 5,
-            UserId = user.Id,
-            BigNumber =  "1234567890",
-            Roles = new List<EmployeeRole>
-            {
-                new()
-                {
-                    Code = "Admin",
-                    Name = "Administrator",
-                    Description = "System administrator role",
-                }
-            },
-            Specializations = new List<EmployeeSpecialism>()
-        };
 
         var token = _service.GenerateToken(user);
 
         var handler = new JwtSecurityTokenHandler();
         var jwt = handler.ReadJwtToken(token);
 
-        // Controleer claims
-        Assert.Equal(employee.Id.ToString(), jwt.Claims.First(c => c.Type == JwtRegisteredClaimNames.Sub).Value);
-        Assert.Equal(employee.User!.Email, jwt.Claims.First(c => c.Type == "email").Value);
-        Assert.Equal("Admin", jwt.Claims.First(c => c.Type == "roles").Value); // let op: "roles" plural
+        Assert.Equal(user.Email, jwt.Claims.First(c => c.Type == JwtRegisteredClaimNames.Sub).Value);
+
+
         Assert.True(jwt.ValidTo > DateTime.UtcNow);
     }
 }

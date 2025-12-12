@@ -92,14 +92,6 @@ export function useRegister() {
       return
     }
 
-    if (!form.dateOfBirth) {
-      errorMessage.value = 'Geboortedatum is verplicht.'
-      return
-    } else if (new Date(form.dateOfBirth).getTime() > Date.now()) {
-      errorMessage.value = 'Geboortedatum kan niet in de toekomst liggen.'
-      return
-    }
-
     if (!form.password) {
       errorMessage.value = 'Wachtwoord is verplicht.'
       return
@@ -136,6 +128,13 @@ export function useRegister() {
       }
       if (!selectedInsurer.value) {
         errorMessage.value = 'Kies een verzekeraar.'
+        return
+      }
+      if (!form.dateOfBirth) {
+        errorMessage.value = 'Geboortedatum is verplicht.'
+        return
+      } else if (new Date(form.dateOfBirth).getTime() > Date.now()) {
+        errorMessage.value = 'Geboortedatum kan niet in de toekomst liggen.'
         return
       }
     }
