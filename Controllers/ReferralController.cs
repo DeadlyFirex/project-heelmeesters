@@ -88,7 +88,8 @@ public class ReferralController : ControllerBase
                 CreatedAt = r.CreatedAt,
                 PatientId = r.PatientId,
                 GeneralPractitionerId = r.GeneralPractitionerId,
-                TreatmentId = r.TreatmentId
+                TreatmentId = r.TreatmentId,
+                SpecialismId = r.Treatment!.SpecialismId
             }).ToListAsync());
     }
 
@@ -110,7 +111,8 @@ public class ReferralController : ControllerBase
                CreatedAt = r.CreatedAt,
                PatientId = r.PatientId,
                GeneralPractitionerId = r.GeneralPractitionerId,
-               TreatmentId = r.TreatmentId
+               TreatmentId = r.TreatmentId,
+               SpecialismId = r.Treatment!.SpecialismId
            }).FirstOrDefaultAsync();
 
         if (referral == null)

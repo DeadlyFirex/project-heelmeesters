@@ -99,7 +99,8 @@ public class PatientController : ControllerBase
                 CreatedAt = r.CreatedAt,
                 PatientId = r.PatientId,
                 GeneralPractitionerId = r.GeneralPractitionerId,
-                TreatmentId = r.TreatmentId
+                TreatmentId = r.TreatmentId,
+                SpecialismId = r.Treatment!.SpecialismId
             }).ToListAsync();
         return Ok(referralsUnused);
     }
