@@ -21,8 +21,16 @@ public class ReferralController : ControllerBase
 
     // POST /referral/create
     /// <summary>
-    /// Creates a new referral based on user input, automatically deriving required IDs.
+    /// Creates a new referral and saves it to the database.
     /// </summary>
+    ///  <param name="dto">
+    /// Object of Class <see cref="CreateReferralForm"/>
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 </item>
+    ///   </list>
+    /// </returns>
     [HttpPost]
     [Route("create")]
     // [Authorize] 
@@ -76,6 +84,14 @@ public class ReferralController : ControllerBase
     /// <summary>
     /// Fetches all referrals.
     /// </summary>
+    ///  <param name="dto">
+    /// Object of Class <see cref="ReferralFetchResponse"/>
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="ReferralFetchResponse"/>]</item>
+    ///   </list>
+    /// </returns>
     [HttpGet]
     [Route("all")]
     public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetReferrals()

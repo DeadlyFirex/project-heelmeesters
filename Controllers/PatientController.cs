@@ -82,6 +82,17 @@ public class PatientController : ControllerBase
     }
 
     // GET /patient/{id}/referral/available
+    /// <summary>
+    /// Fetches the available referrals for a patient.
+    /// </summary>
+    /// <param name="id">
+    /// Id of Patient to Fetch, from route
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="PatientFetchResponse"/>] </item>
+    ///   </list>
+    /// </returns>
     [HttpGet]
     [Route("{id}/referral/available")]
     public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetPatientReferrals([FromRoute] int id)
