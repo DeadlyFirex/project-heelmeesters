@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import Button from '@/components/Button.vue';
+import Button from '@/components/Buttons/Button.vue';
 import Select from '@/components/Inputs/Select.vue';
 import { ref } from 'vue';
 

@@ -35,7 +35,7 @@
 
 <script setup lang="ts">
 import InputField from '../components/Inputs/Input.vue'
-import Button from '../components/Button.vue'
+import Button from '../components/Buttons/Button.vue'
 import { useLogin } from '../components/composeables/UseLogin'
 
 const { form, login, errorMessage } = useLogin()

@@ -6,6 +6,7 @@ const props = defineProps<{
   title: string
   start: Date | undefined
   end: Date | undefined
+  description: string | undefined
 }>()
 
 const emit = defineEmits<{
@@ -24,6 +25,7 @@ function formatTime(date: Date | undefined) {
     <div class="flex flex-col">
       <p class="text-sm text-gray-800">{{ formatTime(props.start) }} - {{ formatTime(props.end) }}</p>
       <p class="font-semibold text-base mt-0.5">{{ props.title }}</p>
+      <p class="font-semibold text-base mt-0.5">{{ props.description }}</p>
     </div>
   </Toast>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ButtonLogOut from './ButtonLogOut.vue';
+import ButtonLogOut from './Buttons/ButtonLogOut.vue';
 const props = defineProps<{
   title: String
 }>()
