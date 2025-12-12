@@ -1,5 +1,4 @@
-﻿using Humanizer;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
@@ -141,26 +140,21 @@ public class AppointmentController : ControllerBase
             return BadRequest(new { error = "Invalid specialist selected." });
         }
 
-        // Check for existing patient
-        var patient = await _context.Patient
-            .FirstOrDefaultAsync(u => u.Id == dto.PatientId);
+        // Check for existing referral TODO: verify if referral is already used in another appointment
+        var referral = await _context.Referral
+            .FirstOrDefaultAsync(u => u.Id == dto.ReferralId);
+
+        if (referral == null)
+        {
+            return BadRequest(new { error = "Invalid referral selected." });
+        }
+
+        // Check for existing patient from referral
+        var patient = referral.Patient;
 
         if (patient == null)
         {
             return BadRequest(new { error = "Invalid patient selected." });
-        }
-
-        // Check for existing, unused referral
-        var referral = await _context.Referral
-            .FirstOrDefaultAsync(u => u.Id == dto.ReferralId);
-
-        var appointmentsWithReferral = await _context.Appointment
-            .Where(a => a.ReferralId == dto.ReferralId)
-            .ToListAsync();
-
-        if (referral == null || appointmentsWithReferral != null)
-        {
-            return BadRequest(new { error = "Invalid referral selected." });
         }
 
         // Determine appointment end time based on treatment duration
