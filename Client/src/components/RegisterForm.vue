@@ -89,7 +89,7 @@
 
 <script setup lang="ts">
 import { useRegister } from '../components/composeables/UseRegister'
-import InputField from '../components/Input.vue'
+import InputField from '../components/Inputs/Input.vue'
 import Button from '../components/Button.vue'
 
 const { form, role, loading, register, roles, errorMessage, doctors, selectedDoctor } = useRegister()

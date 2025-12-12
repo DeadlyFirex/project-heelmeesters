@@ -1,0 +1,29 @@
+<script lang="ts" setup>
+import Toast from './Toast.vue';
+
+// Props inclusief optionele x/y posities
+const props = defineProps<{
+  title: string
+  start: Date | undefined
+  end: Date | undefined
+}>()
+
+const emit = defineEmits<{
+  (e: 'close'): void
+}>()
+
+// Formatteer tijd naar HH:mm
+function formatTime(date: Date | undefined) {
+  if (!date) return ''
+  return date.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', hour12: false })
+}
+</script>
+
+<template>
+  <Toast autoclose @close="emit('close')">
+    <div class="flex flex-col">
+      <p class="text-sm text-gray-800">{{ formatTime(props.start) }} - {{ formatTime(props.end) }}</p>
+      <p class="font-semibold text-base mt-0.5">{{ props.title }}</p>
+    </div>
+  </Toast>
+</template>

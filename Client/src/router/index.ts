@@ -3,6 +3,8 @@ import LoginPage from '../views/Login.vue'
 import RegisterPage from '../views/Register.vue'
 import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
+import Agenda from '@/views/Agenda.vue'
+import AppointmentCreate from '@/views/AppointmentCreate.vue'
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
@@ -19,11 +21,22 @@ const routes: Array<RouteRecordRaw> = [
     name: 'register',
     component: RegisterPage
   },
-    {
+  {
     path: '/dashboard',
     name: 'dashboard',
     component: dashboard
   },
+  {
+    path: '/appointments/create',
+    name: 'create appointment',
+    component: AppointmentCreate
+  },
+  {
+    path: '/agenda',
+    name: 'agenda',
+    component: Agenda
+  },
+  
   // Later kun je dit toevoegen:
   // {
   //   path: '/dashboard',

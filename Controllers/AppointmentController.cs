@@ -24,8 +24,13 @@ public class AppointmentController : ControllerBase
     [Route("all")]
     public async Task<ActionResult<IEnumerable<AppointmentFetchResponse>>> GetAppointments()
     {
-        var appointments = await _context.Appointment
-            .Select(a => new AppointmentFetchResponse
+        var appointments = await (
+            from a in _context.Appointment
+            join p in _context.Patient on a.PatientId equals p.Id
+            join pu in _context.User on p.UserId equals pu.Id
+            join e in _context.Employee on a.SpecialistId equals e.Id
+            join eu in _context.User on e.UserId equals eu.Id
+            select new AppointmentFetchResponse
             {
                 Id = a.Id,
                 start = a.StartTime,
@@ -39,6 +44,12 @@ public class AppointmentController : ControllerBase
                 ReferralDescription = a.Referral!.Description,
                 TreatmentDescription = a.Referral!.Treatment!.Description,
             }).ToListAsync();
+
+        if (appointments == null)
+        {
+            return NotFound();
+        }
+
         return Ok(appointments);
     }
 
@@ -73,11 +84,16 @@ public class AppointmentController : ControllerBase
     // GET /appointment/patient/{patientId}
     [HttpGet]
     [Route("patient/{patientId:int}")]
-    public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentByPatientId([FromRoute] int patientId)
+    public async Task<ActionResult<IEnumerable<AppointmentFetchResponse>>> GetAppointmentByPatientId([FromRoute] int patientId)
     {
-        var appointments = await _context.Appointment
-            .Where(a => a.PatientId == patientId)
-            .Select(a => new AppointmentFetchResponse
+        var appointments = await (
+            from a in _context.Appointment
+            join p in _context.Patient on a.PatientId equals p.Id
+            join pu in _context.User on p.UserId equals pu.Id
+            join e in _context.Employee on a.SpecialistId equals e.Id
+            join eu in _context.User on e.UserId equals eu.Id
+            where a.PatientId == patientId
+            select new AppointmentFetchResponse
             {
                 Id = a.Id,
                 start = a.StartTime,
@@ -91,17 +107,19 @@ public class AppointmentController : ControllerBase
                 ReferralDescription = a.Referral!.Description,
                 TreatmentDescription = a.Referral!.Treatment!.Description,
             }).ToListAsync();
+
         if (appointments == null)
         {
             return NotFound();
         }
+
         return Ok(appointments);
     }
 
     // GET /appointment/specialist/{specialistId}
     [HttpGet]
     [Route("specialist/{specialistId:int}")]
-    public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentBySpecialistId([FromRoute] int specialistId)
+    public async Task<ActionResult<IEnumerable<AppointmentFetchResponse>>> GetAppointmentBySpecialistId([FromRoute] int specialistId)
     {
         var appointments = await _context.Appointment
             .Where(a => a.SpecialistId == specialistId)
@@ -123,6 +141,7 @@ public class AppointmentController : ControllerBase
         {
             return NotFound();
         }
+
         return Ok(appointments);
     }
 
