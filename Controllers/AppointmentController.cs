@@ -169,7 +169,9 @@ public class AppointmentController : ControllerBase
         }
 
         // Check for existing patient from referral
-        var patient = referral.Patient;
+        var patientId = referral.PatientId;
+        var patient = await _context.Patient
+            .FirstOrDefaultAsync(u => u.Id == patientId);
 
         if (patient == null)
         {
