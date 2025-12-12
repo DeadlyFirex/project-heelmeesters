@@ -1,5 +1,4 @@
-﻿using Humanizer;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
@@ -20,7 +19,7 @@ public class ReferralController : ControllerBase
         _context = schemaDbContext;
     }
 
-    // POST /api/referral
+    // POST /referral/create
     /// <summary>
     /// Creates a new referral based on user input, automatically deriving required IDs.
     /// </summary>
