@@ -13,10 +13,6 @@ public class Referral
     public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     
     [Required]
-    public required int SpecialismId { get; set; }
-    public EmployeeSpecialism? Specialism { get; set; }
-    
-    [Required]
     public required int TreatmentId { get; set; }
     public Treatment? Treatment { get; set; }
     

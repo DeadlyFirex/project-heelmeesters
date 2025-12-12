@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="flex flex-col text-left">
     <label :for="id" class="text-sm font-medium text-black mb-1">
       {{ label }}

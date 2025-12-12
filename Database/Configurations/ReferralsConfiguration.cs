@@ -29,12 +29,5 @@ public class ReferralsConfiguration : IEntityTypeConfiguration<Referral>
             .WithMany(t => t.Referrals)
             .HasForeignKey(rt => rt.TreatmentId)
             .OnDelete(DeleteBehavior.Cascade);
-        
-        // 2. Relatie met Specialism 
-        builder
-            .HasOne(r => r.Specialism)
-            .WithMany() 
-            .HasForeignKey(rs => rs.SpecialismId)
-            .OnDelete(DeleteBehavior.NoAction);
     }
 }

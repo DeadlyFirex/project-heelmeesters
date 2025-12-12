@@ -1,4 +1,4 @@
-﻿import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import axios from 'axios'
 
 interface PatientData {
@@ -64,8 +64,8 @@ export function useReferral() {
     }
 
     try {
-      // API call naar het C# endpoint (API-route is "api/referral")
-      await axios.post(`${API_BASE_URL}/api/referral`, data)
+      // API call naar het C# endpoint (API-route is "referral/create")
+      await axios.post(`${API_BASE_URL}/referral/create`, data)
 
       submitMessage.value = 'Verwijzing succesvol opgeslagen!'
 
