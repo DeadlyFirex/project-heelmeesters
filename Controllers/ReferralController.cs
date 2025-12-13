@@ -12,7 +12,7 @@ namespace project_heelmeesters.Server.Controllers;
 public class ReferralController : ControllerBase
 {
     private readonly SchemaDbContext _context;
-    
+
     public ReferralController(
         SchemaDbContext schemaDbContext)
     {
@@ -21,13 +21,21 @@ public class ReferralController : ControllerBase
 
     // POST /referral/create
     /// <summary>
-    /// Creates a new referral based on user input, automatically deriving required IDs.
+    /// Creates a new referral and saves it to the database.
     /// </summary>
+    ///  <param name="dto">
+    /// Object of Class <see cref="CreateReferralForm"/>
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 </item>
+    ///   </list>
+    /// </returns>
     [HttpPost]
     [Route("create")]
     // [Authorize] 
     public async Task<IActionResult> CreateReferral([FromBody] CreateReferralForm dto)
-    {     
+    {
         // Find existing patient
         var patient = await _context.Patient.FirstOrDefaultAsync(e =>
             e.Id == dto.PatientId);
@@ -38,29 +46,37 @@ public class ReferralController : ControllerBase
         // Find general practitioner from patient
         var generalPractitionerId = patient.GeneralPractitionerId;
 
-        if (generalPractitionerId == 0) 
+        if (generalPractitionerId == 0)
             return StatusCode(500, new { error = "Invalid general practitioner selected." });
 
         // Find existing treatment
         var treatment = await _context.Treatment
             .FirstOrDefaultAsync(t => t.Id == dto.TreatmentId);
-            
+
         if (treatment == null)
             return BadRequest(new { error = "Invalid treatment selected." });
-         
-        var newReferral = new Referral
+
+        var referral = new Referral
         {
             PatientId = patient.Id,
             Description = dto.Description,
             GeneralPractitionerId = generalPractitionerId,
-            TreatmentId = treatment.Id, 
+            TreatmentId = treatment.Id,
             CreatedAt = DateTime.UtcNow
         };
-            
-        _context.Referral.Add(newReferral);
-        await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetReferralById), new { id = newReferral.Id }, new { message = "Verwijzing succesvol opgeslagen." });
+        try
+        {
+            // Add referral to db
+            _context.Referral.Add(referral);
+            await _context.SaveChangesAsync();
+        }
+
+        catch (Exception)
+        {
+            return StatusCode(500, new { error = "Internal server error during attempt to save the referral." });
+        }
+        return Ok();
     }
 
 
@@ -68,6 +84,14 @@ public class ReferralController : ControllerBase
     /// <summary>
     /// Fetches all referrals.
     /// </summary>
+    ///  <param name="dto">
+    /// Object of Class <see cref="ReferralFetchResponse"/>
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="ReferralFetchResponse"/>]</item>
+    ///   </list>
+    /// </returns>
     [HttpGet]
     [Route("all")]
     public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetReferrals()
@@ -80,7 +104,8 @@ public class ReferralController : ControllerBase
                 CreatedAt = r.CreatedAt,
                 PatientId = r.PatientId,
                 GeneralPractitionerId = r.GeneralPractitionerId,
-                TreatmentId = r.TreatmentId
+                TreatmentId = r.TreatmentId,
+                SpecialismId = r.Treatment!.SpecialismId
             }).ToListAsync());
     }
 
@@ -91,7 +116,7 @@ public class ReferralController : ControllerBase
     [HttpGet]
     [Route("{id:int}")]
     // [Authorize] 
-    public async Task<IActionResult> GetReferralById([FromRoute]int id)
+    public async Task<IActionResult> GetReferralById([FromRoute] int id)
     {
         var referral = await _context.Referral
            .Where(r => r.Id == id)
@@ -102,7 +127,8 @@ public class ReferralController : ControllerBase
                CreatedAt = r.CreatedAt,
                PatientId = r.PatientId,
                GeneralPractitionerId = r.GeneralPractitionerId,
-               TreatmentId = r.TreatmentId
+               TreatmentId = r.TreatmentId,
+               SpecialismId = r.Treatment!.SpecialismId
            }).FirstOrDefaultAsync();
 
         if (referral == null)
