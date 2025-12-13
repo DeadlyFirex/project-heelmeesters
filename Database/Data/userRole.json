@@ -1,26 +1,32 @@
 [
   {
     "Id": 1,
-    "Name": "GP",
-    "Description": "A general practitioner capable of sending patients further to specialists.",
-    "Code": "GPAA"
+    "Name": "Patient",
+    "Description": "A patient capable of making declarations and viewing their data.",
+    "Code": "PAT"
   },
   {
     "Id": 2,
+    "Name": "GP",
+    "Description": "A general practitioner capable of sending patients further to specialists.",
+    "Code": "GP"
+  },
+  {
+    "Id": 3,
     "Name": "Specialist",
     "Description": "A specialist capable of specific care within a discipline.",
     "Code": "SPEC"
   },
   {
-    "Id": 3,
+    "Id": 4,
     "Name": "Administration",
     "Description": "An administrative employee managing declarations.",
-    "Code": "ADTN"
+    "Code": "ADT"
   },
   {
-    "Id": 4,
+    "Id": 5,
     "Name": "Admin",
     "Description": "An admin capable of assigning roles and managing the application.",
-    "Code": "ADMN"
+    "Code": "ADM"
   }
 ]

@@ -1,8 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+// ReSharper disable CollectionNeverUpdated.Global
 
 namespace project_heelmeesters.Server.Database.Models;
 
-public class EmployeeRole
+public class UserRole
 {
     [Key]
     public int Id { get; set; }
@@ -16,5 +17,5 @@ public class EmployeeRole
     [Required, MaxLength(4)]
     public required string Code { get; set; }
     
-    public ICollection<Employee> Employees { get; set; } = new HashSet<Employee>();
+    public ICollection<User> Users { get; set; } = new HashSet<User>();
 }

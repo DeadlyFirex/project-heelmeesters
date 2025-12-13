@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using project_heelmeesters.Server.Models.Enums;
 
 namespace project_heelmeesters.Server.Database.Models;
 
@@ -17,10 +18,12 @@ public class User
     public required string Email { get; set; }
     
     [Required, MaxLength(2)]
-    public required string Gender { get; set; }
+    public required UserGenderEnum UserGenderEnum { get; set; }
     
     [Required, MaxLength(500)]
     public required string PasswordHash { get; set; }
+    
+    public ICollection<UserRole> Roles { get; set; } = new HashSet<UserRole>();
     
     public Patient? Patient { get; set; }
     public Employee? Employee { get; set; }

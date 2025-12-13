@@ -76,12 +76,51 @@ export function useRegister() {
   async function register() {
     errorMessage.value = null
 
-    // Basic validations
-    if (form.password !== form.confirm_password) {
-      errorMessage.value = 'Wachtwoorden komen niet overeen'
+      // Required field validations
+    if (!/^[A-Za-z\s'-]+$/.test(form.firstName)) {
+      errorMessage.value = 'Voornaam mag alleen letters, spaties, apostrof of streepje bevatten.'
+    }
+    if (!/^[A-Za-z\s'-]+$/.test(form.lastName)) {
+      errorMessage.value = 'Achternaam mag alleen letters, spaties, apostrof of streepje bevatten.'
+    }
+
+    if (!form.email.trim()) {
+      errorMessage.value = 'E-mail is verplicht.'
+      return
+    } else if (!/^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(form.email)) {
+      errorMessage.value = 'Ongeldig e-mailadres.'
       return
     }
 
+    if (!form.password) {
+      errorMessage.value = 'Wachtwoord is verplicht.'
+      return
+    } else if (form.password.length < 8) {
+      errorMessage.value = 'Wachtwoord moet minimaal 8 tekens bevatten.'
+      return
+    } else if (!/[A-Z]/.test(form.password)) {
+      errorMessage.value = 'Wachtwoord moet minimaal één hoofdletter bevatten.'
+      return
+    } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(form.password)) {
+      errorMessage.value = 'Wachtwoord moet minimaal één speciaal teken bevatten.'
+      return
+    } else if (form.password !== form.confirm_password) {
+      errorMessage.value = 'Wachtwoorden komen niet overeen.'
+      return
+    }
+
+    if (!form.gender) {
+      errorMessage.value = 'Geslacht is verplicht.'
+      return
+    }
+
+    // Optional: BigNumber validation (bijvoorbeeld alleen cijfers)
+    if (form.bigNumber && !/^\d+$/.test(form.bigNumber)) {
+      errorMessage.value = 'BigNumber mag alleen cijfers bevatten.'
+      return
+    }
+
+    // Role-specific validations
     if (role.value === 'Patiënt') {
       if (!selectedDoctor.value) {
         errorMessage.value = 'Kies een huisarts.'
@@ -89,6 +128,13 @@ export function useRegister() {
       }
       if (!selectedInsurer.value) {
         errorMessage.value = 'Kies een verzekeraar.'
+        return
+      }
+      if (!form.dateOfBirth) {
+        errorMessage.value = 'Geboortedatum is verplicht.'
+        return
+      } else if (new Date(form.dateOfBirth).getTime() > Date.now()) {
+        errorMessage.value = 'Geboortedatum kan niet in de toekomst liggen.'
         return
       }
     }

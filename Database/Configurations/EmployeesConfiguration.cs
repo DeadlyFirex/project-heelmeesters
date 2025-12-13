@@ -15,13 +15,6 @@ public class EmployeesConfiguration : IEntityTypeConfiguration<Employee>
             .WithOne(e => e.Employee)
             .HasForeignKey<Employee>(pe => pe.UserId)
             .OnDelete(DeleteBehavior.Cascade);
-        
-        // Employee <-> EmployeeRole
-        builder
-            .HasMany(e => e.Roles)
-            .WithMany(er => er.Employees)
-            // Join table name
-            .UsingEntity(j => j.ToTable("EmployeeEmployeeRole"));
 
         // Employee <-> EmployeeSpecialism
         builder
