@@ -7,125 +7,112 @@ namespace project_heelmeesters.Tests.Integration.Tests;
 
 public class LoginTests : BaseTest
 {
-    // =====================================
-    // Unhappy Flows
-    // =====================================
+    // Testdata
+    private const string InvalidEmail = "verkeerd@test.nl";
+    private const string InvalidFormatEmail = "foutemail.com";
+    private const string InvalidPassword = "foutwachtwoord";
 
-    private readonly string InvalidEmail = "verkeerd@test.nl";
-    private readonly string InvalidFormatEmail = "foutemail.com";
-    private readonly string InvalidPassword = "foutwachtwoord";
+    private LoginPage _login;
 
-    [Fact]
-    public void Login_WithValidCredentials_ShouldRedirect()
+    public LoginTests()
     {
-        //login gaat met data uit de seeder
-        var login = new LoginPage(Driver);
-        login.GoTo();
+        _login = new LoginPage(Driver);
+    }
 
-        login.EnterEmail("patient@patient.com");
-        login.EnterPassword("patient");
-        login.Submit();
-        //sleep otherwise the assert runs before the redirect
-        Thread.Sleep(1000);
+    // =====================================
+    // Positive Flow
+    // =====================================
+    [Fact]
+    public void Login_WithValidCredentials_ShouldRedirectToDashboard()
+    {
+        _login.GoTo()
+              .EnterEmail("patient1@patient.com")
+              .EnterPassword("patient")
+              .Submit();
 
+        // De PageObject zorgt zelf dat het element clickable is
+        // Check dat we op dashboard zijn
         Assert.Contains("/dashboard", Driver.Url);
     }
 
+    // =====================================
+    // Negative Flows
+    // =====================================
     [Fact]
-    public void Login_EmptyFields_ShouldShowError()
+    public void Login_EmptyFields_ShouldShowRequiredError()
     {
-        var login = new LoginPage(Driver);
-        login.GoTo();
-        login.Submit();
+        _login.GoTo()
+              .Submit();
 
-        Thread.Sleep(1000);
-
-        Assert.True(login.IsErrorVisible());
-        Assert.Equal("Vul e-mail en wachtwoord in", login.GetErrorMessage());
+        Assert.True(_login.IsErrorVisible());
+        Assert.Equal("Vul e-mail en wachtwoord in", _login.GetErrorMessage());
     }
 
     [Fact]
-    public void Login_OnlyEmail_ShouldShowError()
+    public void Login_OnlyEmail_ShouldShowRequiredError()
     {
-        var login = new LoginPage(Driver);
-        login.GoTo();
-        login.EnterEmail(InvalidEmail);
-        login.Submit();
+        _login.GoTo()
+              .EnterEmail(InvalidEmail)
+              .Submit();
 
-        Thread.Sleep(1000);
-
-        Assert.True(login.IsErrorVisible());
-        Assert.Equal("Vul e-mail en wachtwoord in", login.GetErrorMessage());
+        Assert.True(_login.IsErrorVisible());
+        Assert.Equal("Vul e-mail en wachtwoord in", _login.GetErrorMessage());
     }
 
     [Fact]
-    public void Login_OnlyPassword_ShouldShowError()
+    public void Login_OnlyPassword_ShouldShowRequiredError()
     {
-        var login = new LoginPage(Driver);
-        login.GoTo();
-        login.EnterPassword(InvalidPassword);
-        login.Submit();
+        _login.GoTo()
+              .EnterPassword(InvalidPassword)
+              .Submit();
 
-        Thread.Sleep(1000);
-
-        Assert.True(login.IsErrorVisible());
-        Assert.Equal("Vul e-mail en wachtwoord in", login.GetErrorMessage());
+        Assert.True(_login.IsErrorVisible());
+        Assert.Equal("Vul e-mail en wachtwoord in", _login.GetErrorMessage());
     }
 
     [Fact]
-    public void Login_InvalidCredentials_ShouldShowError()
+    public void Login_InvalidCredentials_ShouldShowInvalidCredentialsError()
     {
-        var login = new LoginPage(Driver);
-        login.GoTo();
-        login.EnterEmail(InvalidEmail);
-        login.EnterPassword(InvalidPassword);
-        login.Submit();
+        _login.GoTo()
+              .EnterEmail(InvalidEmail)
+              .EnterPassword(InvalidPassword)
+              .Submit();
 
-        Thread.Sleep(1000);
-
-        Assert.True(login.IsErrorVisible());
-        Assert.Equal("Invalid login details.", login.GetErrorMessage());
+        Assert.True(_login.IsErrorVisible());
+        Assert.Equal("Invalid login details.", _login.GetErrorMessage());
     }
 
     [Fact]
-    public void Login_InvalidEmailFormat_ShouldShowError()
+    public void Login_InvalidEmailFormat_ShouldNotLeaveLoginPage()
     {
-        var login = new LoginPage(Driver);
-        login.GoTo();
-        login.EnterEmail(InvalidFormatEmail);
-        login.EnterPassword(InvalidPassword);
-        login.Submit();
+        _login.GoTo()
+              .EnterEmail(InvalidFormatEmail)
+              .EnterPassword(InvalidPassword)
+              .Submit();
 
-        Thread.Sleep(1000);
-
+        // Blijft op login pagina
         Assert.Contains("/login", Driver.Url);
     }
 
     [Fact]
-    public void Login_BlankEmailWithInvalidPassword_ShouldShowError()
+    public void Login_BlankEmailWithInvalidPassword_ShouldShowRequiredError()
     {
-        var login = new LoginPage(Driver);
-        login.GoTo();
-        login.EnterPassword(InvalidPassword);
-        login.Submit();
+        _login.GoTo()
+              .EnterPassword(InvalidPassword)
+              .Submit();
 
-        Thread.Sleep(1000);
-
-        Assert.True(login.IsErrorVisible());
-        Assert.Equal("Vul e-mail en wachtwoord in", login.GetErrorMessage());
+        Assert.True(_login.IsErrorVisible());
+        Assert.Equal("Vul e-mail en wachtwoord in", _login.GetErrorMessage());
     }
 
     [Fact]
-    public void Login_BlankPasswordWithInvalidEmail_ShouldShowError()
+    public void Login_BlankPasswordWithInvalidEmail_ShouldShowRequiredError()
     {
-        var login = new LoginPage(Driver);
-        login.GoTo();
-        login.EnterEmail(InvalidEmail);
-        login.Submit();
+        _login.GoTo()
+              .EnterEmail(InvalidEmail)
+              .Submit();
 
-        Thread.Sleep(1000);
-
-        Assert.True(login.IsErrorVisible());
-        Assert.Equal("Vul e-mail en wachtwoord in", login.GetErrorMessage());
+        Assert.True(_login.IsErrorVisible());
+        Assert.Equal("Vul e-mail en wachtwoord in", _login.GetErrorMessage());
     }
 }
