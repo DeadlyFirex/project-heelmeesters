@@ -1,7 +1,7 @@
-﻿<template>
+<template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
 
-    <HeaderBar title="Add Referral" />
+    <HeaderBar title="Nieuwe verwijzing" />
 
     <main class="flex-grow flex justify-center items-center p-4">
 
@@ -33,23 +33,31 @@
                 </option>
               </select>
             </div>
+
+            <div>
+              <label class="block text-sm mb-1 font-medium">Kies behandeling</label>
+              <select v-model="selectedTreatment" :disabled="loadingTreatments || !treatments.length" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900">
+                <option :value="null" disabled>Selecteer een behandeling</option>
+                <option v-if="loadingTreatments">Behandelingen laden...</option>
+                <option v-for="t in treatments" :key="t.id" :value="t.id">
+                  {{ t.name }}
+                </option>
+              </select>
+            </div>
+
             <div>
               <label for="referralReason" class="block text-sm mb-1 font-medium">Reden van verwijzing</label>
-              <textarea
-                id="referralReason"
-                v-model="referralReason"
-                rows="4"
-                placeholder="Omschrijf de klachten en de reden voor deze verwijzing..."
-                :disabled="loading"
-                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900 resize-none"
-              ></textarea>
+              <textarea id="referralReason"
+                        v-model="referralReason"
+                        rows="4"
+                        placeholder="Omschrijf de klachten en de reden voor deze verwijzing..."
+                        :disabled="loading"
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900 resize-none"></textarea>
             </div>
             <div>
-              <button
-                type="submit"
-                :disabled="!isFormValid || isSubmitting"
-                class="w-full py-3 px-4 mt-4 bg-red-800 text-white font-semibold rounded-lg hover:bg-red-900 transition duration-150 ease-in-out disabled:opacity-50"
-              >
+              <button type="submit"
+                      :disabled="!isFormValid || isSubmitting"
+                      class="w-full py-3 px-4 mt-4 bg-red-800 text-white font-semibold rounded-lg hover:bg-red-900 transition duration-150 ease-in-out disabled:opacity-50">
                 {{ isSubmitting ? 'Bezig met verzenden...' : 'Verzenden' }}
               </button>
 
@@ -72,6 +80,20 @@
 import HeaderBar from "@/components/HeaderBar.vue";
 import { useReferral } from '../../components/composeables/useReferral.ts';
 
-const { patients, selectedPatient, loading, errorMessage, selectedSpecialism, specialisms, referralReason,isSubmitting, submitReferral, submitMessage, isFormValid} = useReferral();
-
+  const {
+    patients,
+    selectedPatient,
+    loading,
+    errorMessage,
+    selectedSpecialism,
+    specialisms,
+    referralReason,
+    isSubmitting,
+    submitReferral,
+    submitMessage,
+    isFormValid,
+    treatments,
+    selectedTreatment,
+    loadingTreatments
+  } = useReferral();
 </script>
