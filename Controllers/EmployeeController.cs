@@ -61,7 +61,7 @@ public class EmployeeController : ControllerBase
     ///   </list>
     /// </returns>
     [HttpGet]
-    [Route("{id}")]
+    [Route("{id:int}")]
     [Authorize]
     public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeeById([FromRoute] int id)
     {

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
@@ -9,13 +10,14 @@ public static class ControllerExtensions
 {
     public static async Task<User?> GetCurrentUserAsync(this ControllerBase controller, SchemaDbContext context)
     {
-        var idClaim = controller.User.FindFirst("id")?.Value;
+        var idClaim = controller.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(idClaim))
             return null;
-
-        // Compare by string to remain agnostic to the underlying Id type
+        
         return await context.User
             .Include(u => u.Roles)
+            .Include(u => u.Patient)
+            .Include(u => u.Employee)
             .FirstOrDefaultAsync(u => u.Id.ToString() == idClaim);
     }
 }

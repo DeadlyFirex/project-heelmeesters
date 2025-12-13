@@ -61,7 +61,7 @@ public class PatientController : ControllerBase
     ///   </list>
     /// </returns>
     [HttpGet]
-    [Route("{id}")]
+    [Route("{id:int}")]
     [Authorize]
     public async Task<ActionResult<PatientFetchResponse>> GetPatientById([FromRoute] int id)
     {

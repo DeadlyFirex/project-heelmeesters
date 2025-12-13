@@ -27,7 +27,7 @@ namespace project_heelmeesters.Server.Services
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: [
-                    new Claim("id", user.Id.ToString()),
+                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                     new Claim(JwtRegisteredClaimNames.Sub, user.Email),
                     new Claim("roles", string.Join(",", user.Roles.Select(r => r.Id)))
                 ],

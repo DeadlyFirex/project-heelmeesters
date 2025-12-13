@@ -60,7 +60,7 @@ public class UserController : ControllerBase
     ///   </list>
     /// </returns>
     [HttpGet]
-    [Route("{id}")]
+    [Route("{id:int}")]
     [Authorize]
     public async Task<ActionResult<UserFetchResponse>> GetUserById([FromRoute] int id)
     {
