@@ -1,129 +1,137 @@
 ﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using System.Linq;
 
 namespace project_heelmeesters.Tests.UI.Pages;
 
 public class RegisterPage
 {
     private readonly IWebDriver _driver;
+    private readonly WebDriverWait _wait;
 
     public RegisterPage(IWebDriver driver)
     {
         _driver = driver;
+        _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
     public string Url => "http://localhost:55050/register";
 
-    // Basisvelden
+    // ---- Locators ----
     private By FirstName => By.Id("firstName");
     private By LastName => By.Id("lastName");
     private By Email => By.Id("email");
     private By Password => By.Id("password");
     private By ConfirmPassword => By.Id("confirm_password");
 
-    // Gender select
-    // Gender select
     private By Gender => By.XPath("//label[contains(text(),'Geslacht')]/following-sibling::select");
-
-    // Patiënt-specifiek
     private By DateOfBirth => By.Id("dob");
     private By DoctorSelect => By.XPath("//label[contains(text(),'Kies huisarts')]/following-sibling::select");
-
-    // Medewerker-specifiek
+    private By InsurerSelect => By.XPath("//label[contains(text(),'Kies verzekeraar')]/following-sibling::select");
     private By BigNumber => By.Id("big");
 
-    // Submit button
     private By SubmitButton => By.CssSelector("button[type='submit']");
-
-    // Error message
     private By ErrorMessage => By.CssSelector("div.bg-red-100");
 
-    // Role selector
-    private By RoleButton(string role)
-    {
-        return By.XPath($"//button[text()='{role}']");
-    }
+    private By RoleButton(string role) => By.XPath($"//button[text()='{role}']");
 
-    // Navigatie
-    public void GoTo()
+    // ---- Navigation ----
+    public RegisterPage GoTo()
     {
         _driver.Navigate().GoToUrl(Url);
+        WaitUntilVisible(FirstName);
+        return this;
     }
 
-    // Basis invullen
-    public void FillBasics(string first, string last, string email, string pw)
+    // ---- Basic Fields ----
+    public RegisterPage FillBasics(string first, string last, string email, string pw)
     {
-        _driver.FindElement(FirstName).Clear();
-        _driver.FindElement(FirstName).SendKeys(first);
-
-        _driver.FindElement(LastName).Clear();
-        _driver.FindElement(LastName).SendKeys(last);
-
-        _driver.FindElement(Email).Clear();
-        _driver.FindElement(Email).SendKeys(email);
-
-        _driver.FindElement(Password).Clear();
-        _driver.FindElement(Password).SendKeys(pw);
-
-        _driver.FindElement(ConfirmPassword).Clear();
-        _driver.FindElement(ConfirmPassword).SendKeys(pw);
+        EnterText(FirstName, first);
+        EnterText(LastName, last);
+        EnterText(Email, email);
+        EnterText(Password, pw);
+        EnterText(ConfirmPassword, pw);
+        return this;
     }
 
-    // Role selecteren
-    public void SelectRole(string role)
+    public RegisterPage SelectRole(string role)
     {
-        _driver.FindElement(RoleButton(role)).Click();
+        WaitUntilClickable(RoleButton(role)).Click();
+        return this;
     }
 
-    // Gender selecteren
-    public void SelectGender(string gender)
+    public RegisterPage SelectGender(string gender)
     {
-        var select = new SelectElement(_driver.FindElement(Gender));
+        var element = WaitUntilVisible(Gender);
+        var select = new SelectElement(element);
         select.SelectByText(gender);
+        return this;
     }
 
-    // Patiënt-specifiek invullen
-    public void FillPatientFields(string dob, string doctorId)
+    // ---- Patient-specific ----
+    public RegisterPage FillPatientFields(string dob, string doctorId, string insurerId)
     {
-        _driver.FindElement(DateOfBirth).SendKeys(dob);
-        var select = new SelectElement(_driver.FindElement(DoctorSelect));
-        select.SelectByValue(doctorId);
+        EnterText(DateOfBirth, dob);
+
+        var doctorSelect = new SelectElement(WaitUntilVisible(DoctorSelect));
+        doctorSelect.SelectByValue(doctorId);
+
+        var insurerSelect = new SelectElement(WaitUntilVisible(InsurerSelect));
+        insurerSelect.SelectByValue(insurerId);
+
+        return this;
     }
 
-    // Medewerker-specifiek invullen
-    public void FillBigNumber(string big)
+    // ---- Employee-specific ----
+    public RegisterPage FillBigNumber(string big)
     {
-        _driver.FindElement(BigNumber).SendKeys(big);
+        EnterText(BigNumber, big);
+        return this;
     }
 
-    // Submit
-    public void Submit()
+    // ---- Submit ----
+    public RegisterPage Submit()
     {
-        _driver.FindElement(SubmitButton).Click();
+        WaitUntilClickable(SubmitButton).Click();
+        return this;
     }
 
-    // Error message uitlezen
+    // ---- Error handling ----
     public string GetErrorMessage()
     {
-        try
-        {
-            return _driver.FindElement(ErrorMessage).Text.Trim();
-        }
-        catch (NoSuchElementException)
-        {
-            return string.Empty;
-        }
+        var el = _driver.FindElements(ErrorMessage).FirstOrDefault();
+        return el?.Text.Trim() ?? string.Empty;
     }
 
     public bool IsErrorVisible()
     {
-        try
+        var el = _driver.FindElements(ErrorMessage).FirstOrDefault();
+        return el != null && el.Displayed;
+    }
+
+    // ---- Private helpers ----
+    private void EnterText(By locator, string text)
+    {
+        var el = WaitUntilVisible(locator);
+        el.Clear();
+        el.SendKeys(text);
+    }
+
+    private IWebElement WaitUntilVisible(By locator)
+    {
+        return _wait.Until(driver =>
         {
-            return _driver.FindElement(ErrorMessage).Displayed;
-        }
-        catch (NoSuchElementException)
+            var el = driver.FindElements(locator).FirstOrDefault();
+            return (el != null && el.Displayed) ? el : null;
+        });
+    }
+
+    private IWebElement WaitUntilClickable(By locator)
+    {
+        return _wait.Until(driver =>
         {
-            return false;
-        }
+            var el = driver.FindElements(locator).FirstOrDefault();
+            return (el != null && el.Displayed && el.Enabled) ? el : null;
+        });
     }
 }
