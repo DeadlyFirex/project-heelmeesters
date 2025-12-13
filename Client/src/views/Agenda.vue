@@ -65,28 +65,28 @@ onMounted(async () => {
   <Header title="Patiënt" class="h-24" />
 
   <main class="w-screen flex flex-col items-center p-6">
-  <div class="w-full max-w-5xl relative">
-    <FullCalendar :options="calendarOptions" />
+    <div class="w-full max-w-5xl relative">
+      <FullCalendar :options="calendarOptions" />
 
-    <EventToast
-      v-if="selectedEvent"
-      class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-      :title="selectedEvent.title"
-      :start="selectedEvent.start"
-      :end="selectedEvent.end"
-      :description="selectedEvent.description"
-      @close="selectedEvent = null"
-    />
-  </div>
+      <EventToast
+        v-if="selectedEvent"
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+        :title="selectedEvent.title"
+        :start="selectedEvent.start"
+        :end="selectedEvent.end"
+        :description="selectedEvent.description"
+        @close="selectedEvent = null"
+      />
+    </div>
 
-  <!-- Melding onder de kalender -->
-  <div
-    v-if="!hasEvents"
-    class="mt-4 text-center text-gray-500 font-semibold text-lg w-full max-w-5xl"
-  >
-    Geen afspraken beschikbaar
-  </div>
-</main>
+    <!-- Melding onder de kalender -->
+    <div
+      v-if="!hasEvents"
+      class="mt-4 text-center text-gray-500 font-semibold text-lg w-full max-w-5xl"
+    >
+      Geen afspraken beschikbaar
+    </div>
+  </main>
 </template>
 
 <style>

@@ -102,7 +102,7 @@ public class PatientController : ControllerBase
         var referralsUnused = await _context.Referral
             .Where(r => r.PatientId == id)
             .Where(r => r.CreatedAt >= cutoffDate)
-            .Where(r => r.Appointment == null)
+            //.Where(r => r.Appointment == null)
             .Select(r => new ReferralFetchResponse
             {
                 Id = r.Id,

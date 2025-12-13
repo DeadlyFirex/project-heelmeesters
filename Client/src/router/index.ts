@@ -5,6 +5,7 @@ import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
 import Agenda from '@/views/Agenda.vue'
 import AppointmentCreate from '@/views/AppointmentCreate.vue'
+import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
@@ -30,6 +31,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/appointments/create',
     name: 'create appointment',
     component: AppointmentCreate
+  },
+  {
+    path: '/appointments/confirm',
+    name: 'confirm appointment',
+    component: AppointmentsConfirm
   },
   {
     path: '/agenda',

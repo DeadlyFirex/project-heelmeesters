@@ -87,7 +87,7 @@ public class EmployeeController : ControllerBase
 
     [HttpGet]
     [Route("specialist/{specialismId}")]
-    public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeesBySpecialism([FromRoute] int specialismId)
+    public async Task<ActionResult<IEnumerable<EmployeeFetchResponse>>> GetEmployeesBySpecialism([FromRoute] int specialismId)
     {
         var specialists = await _context.Employee
             .Where(e => e.Specializations.Any(s => s.Id == specialismId))
@@ -101,7 +101,7 @@ public class EmployeeController : ControllerBase
                 BigNumber = u.BigNumber,
                 Roles = u.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
-            }).FirstOrDefaultAsync();
+            }).ToListAsync();
 
         if (specialists == null)
         {
