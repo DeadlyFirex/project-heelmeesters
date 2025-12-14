@@ -86,6 +86,7 @@ public class EmployeeSpecialismController : ControllerBase
     /// </returns>
     [HttpGet]
     [Route("all")]
+    [Authorize]
     public async Task<ActionResult<EmployeeSpecialismFetchResponse>> GetSpecialisms()
     {
         return Ok(await _context.EmployeeSpecialism
