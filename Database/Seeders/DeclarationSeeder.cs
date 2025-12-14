@@ -56,7 +56,9 @@ public class DeclarationsSeeder : IDataSeeder
                 AppointmentId = dto.AppointmentId,
                 SpecialistId = dto.SpecialistId,
                 InsurerId = dto.InsurerId,
-                CreatedAt = DateTime.UtcNow
+                Status = dto.Status,
+                CreatedAt = DateTime.UtcNow,
+                SubmittedAt = null
             });
         }
         await context.SaveChangesAsync();

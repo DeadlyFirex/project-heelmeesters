@@ -3,6 +3,8 @@ import LoginPage from '../views/Login.vue'
 import RegisterPage from '../views/Register.vue'
 import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
+import DeclarationsList from '../views/Auth/DeclarationsList.vue'
+
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
@@ -24,6 +26,12 @@ const routes: Array<RouteRecordRaw> = [
     name: 'dashboard',
     component: dashboard
   },
+  {
+    path: '/declaraties',
+    name: 'declarations',
+    component: DeclarationsList
+  }
+
   // Later kun je dit toevoegen:
   // {
   //   path: '/dashboard',

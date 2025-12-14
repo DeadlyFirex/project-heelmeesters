@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using project_heelmeesters.Server.Models.Enums;
+
 
 namespace project_heelmeesters.Server.Database.Models;
 
@@ -22,6 +24,9 @@ public class Declaration
     [Required]
     public required int InsurerId { get; set; }
     public Insurer? Insurer { get; set; }
+
+    [Required]
+    public required string Status { get; set; } = DeclarationStatus.NotSubmitted;
 
     [Required]
     public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
