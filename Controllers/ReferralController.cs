@@ -83,7 +83,8 @@ public class ReferralController : ControllerBase
             PatientId = referral.PatientId,
             GeneralPractitionerId = referral.GeneralPractitionerId,
             TreatmentId = referral.TreatmentId,
-            SpecialismId = treatment.SpecialismId
+            SpecialismId = treatment.SpecialismId,
+            AppointmentId = referral.Appointment != null ? referral.Appointment.Id : null
         });
     }
     
@@ -106,6 +107,7 @@ public class ReferralController : ControllerBase
     public async Task<ActionResult<ReferralFetchResponse>> GetReferralById([FromRoute] int id)
     {
         var referral = await _context.Referral
+            .Include(a => a.Appointment)
             .Where(r => r.Id == id)
             .Select(r => new ReferralFetchResponse
             {
@@ -115,7 +117,8 @@ public class ReferralController : ControllerBase
                 PatientId = r.PatientId,
                 GeneralPractitionerId = r.GeneralPractitionerId,
                 TreatmentId = r.TreatmentId,
-                SpecialismId = r.Treatment!.SpecialismId
+                SpecialismId = r.Treatment!.SpecialismId,
+                AppointmentId = r.Appointment != null ? r.Appointment.Id : null
             }).FirstOrDefaultAsync();
 
         if (referral == null)
@@ -147,7 +150,8 @@ public class ReferralController : ControllerBase
                 PatientId = r.PatientId,
                 GeneralPractitionerId = r.GeneralPractitionerId,
                 TreatmentId = r.TreatmentId,
-                SpecialismId = r.Treatment!.SpecialismId
+                SpecialismId = r.Treatment!.SpecialismId,
+                AppointmentId = r.Appointment != null ? r.Appointment.Id : null
             }).ToListAsync());
     }
     
@@ -178,7 +182,8 @@ public class ReferralController : ControllerBase
                     PatientId = r.PatientId,
                     GeneralPractitionerId = r.GeneralPractitionerId,
                     TreatmentId = r.TreatmentId,
-                    SpecialismId = r.Treatment!.SpecialismId
+                    SpecialismId = r.Treatment!.SpecialismId,
+                    AppointmentId = r.Appointment != null ? r.Appointment.Id : null
                 }).ToListAsync();
             return Ok(referralsUnused);
         }
@@ -195,7 +200,8 @@ public class ReferralController : ControllerBase
                     PatientId = r.PatientId,
                     GeneralPractitionerId = r.GeneralPractitionerId,
                     TreatmentId = r.TreatmentId,
-                    SpecialismId = r.Treatment!.SpecialismId
+                    SpecialismId = r.Treatment!.SpecialismId,
+                    AppointmentId = r.Appointment != null ? r.Appointment.Id : null
                 }).ToListAsync();
             return Ok(referralsGp);
         }
@@ -232,7 +238,8 @@ public class ReferralController : ControllerBase
                     PatientId = r.PatientId,
                     GeneralPractitionerId = r.GeneralPractitionerId,
                     TreatmentId = r.TreatmentId,
-                    SpecialismId = r.Treatment!.SpecialismId
+                    SpecialismId = r.Treatment!.SpecialismId,
+                    AppointmentId = r.Appointment != null ? r.Appointment.Id : null
                 }).ToListAsync();
             return Ok(referralsUnused);
         }
@@ -250,7 +257,8 @@ public class ReferralController : ControllerBase
                     PatientId = r.PatientId,
                     GeneralPractitionerId = r.GeneralPractitionerId,
                     TreatmentId = r.TreatmentId,
-                    SpecialismId = r.Treatment!.SpecialismId
+                    SpecialismId = r.Treatment!.SpecialismId,
+                    AppointmentId = r.Appointment != null ? r.Appointment.Id : null
                 }).ToListAsync();
             return Ok(referralsGp);
         }
