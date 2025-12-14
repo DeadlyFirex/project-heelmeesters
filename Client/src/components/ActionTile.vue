@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <button
     @click="handleClick"
     class="
@@ -19,6 +19,26 @@
 </template>
 
 <script setup lang="ts">
+// Definieer de eigenschappen (Props) die dit component nodig heeft
+const props = defineProps<{
+  title: string;
+  description: string;
+  routeName: string; // De naam van de route waarnaar genavigeerd moet worden
+}>();
+
+// Definieer de 'events' die dit component kan versturen naar de parent
+const emit = defineEmits(['clickAction']);
+
+// Functie die de actie naar de parent stuurt
+const handleClick = () => {
+  // Verzend de routeName terug naar de parent (SpecialistDashboard)
+  emit('clickAction', props.routeName);
+};
+</script>
+
+<style scoped>
+/* Deze sectie is leeg gelaten omdat de stijlen nu in Tailwind staan. */
+</style>
 const props = defineProps<{
   title: string;
   description: string;

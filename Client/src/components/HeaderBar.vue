@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <header class="bg-gradient-to-r from-red-800 to-red-900 text-white shadow-2xl p-6 border-b-4 border-red-800">
     <div class="flex items-center justify-between">
       <h1 class="text-2xl font-bold-500 tracking-wider bg-gradient-to-r from-white to-red-100 bg-clip-text text-transparent">
@@ -12,7 +12,6 @@
     </div>
   </header>
 </template>
-
 <script setup lang="ts">
 const props = defineProps<{
   title: string;

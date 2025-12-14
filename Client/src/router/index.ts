@@ -3,6 +3,10 @@ import LoginPage from '../views/Login.vue'
 import RegisterPage from '../views/Register.vue'
 import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
+import specialistDashboard from '../views/Specialist/SpecialistDashboard.vue'
+import agendaView from "../views/Specialist/agendaView.vue";
+import treatmentsView from "@/views/Specialist/treatmentsView.vue";
+import DossiersView from "@/views/Specialist/dossiersView.vue";
 import Agenda from '@/views/Agenda.vue'
 import AppointmentCreate from '@/views/AppointmentCreate.vue'
 import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
@@ -31,6 +35,28 @@ const routes: Array<RouteRecordRaw> = [
     component: dashboard
   },
   {
+    path: '/Specialist/Dashboard',
+    name: 'SpecialistDashboard',
+    component: specialistDashboard,
+    meta: {requiredRole: 'Specialist' }
+  },
+  {
+    path: '/specialist/agenda',
+    name: 'Agenda',
+    component: agendaView,
+    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+  },
+  {
+    path: '/specialist/dossiers',
+    name: 'Dossiers',
+    component: DossiersView,
+    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+  },
+  {
+    path: '/specialist/behandelingen',
+    name: 'Behandelingen',
+    component: treatmentsView,
+    meta: { requiresAuth: true, requiredRole: 'Specialist' }
     path: '/appointments/create',
     name: 'create appointment',
     component: AppointmentCreate
