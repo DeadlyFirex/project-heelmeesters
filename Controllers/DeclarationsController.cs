@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Models.Enums;
-using project_heelmeesters.Server.Models.Interface;
-using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -13,12 +11,10 @@ namespace project_heelmeesters.Server.Controllers;
 public class DeclarationsController : ControllerBase
 {
     private readonly SchemaDbContext _context;
-    private readonly IAuditService _auditService;
 
-    public DeclarationsController(SchemaDbContext context, IAuditService auditService)
+    public DeclarationsController(SchemaDbContext context)
     {
         _context = context;
-        _auditService = auditService;
     }
 
     [HttpGet]
@@ -66,11 +62,6 @@ public class DeclarationsController : ControllerBase
         declaration.SubmittedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
-
-        await _auditService.LogAsync(
-            AuditType.DeclarationSubmit,
-            $"Declaration {declaration.Id} has been submitted to insurer {declaration.InsurerId}."
-        );
 
         var dto = new DeclarationDto
         {
