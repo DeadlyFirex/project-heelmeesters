@@ -120,8 +120,7 @@ public class AuthController : ControllerBase
             return StatusCode(500, new { error = "Internal server error during registration attempt." });
         }
     }
-
-
+    
     // POST /auth/employee/register
     /// <summary>
     /// Registers a new employee user.
@@ -216,7 +215,7 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<UserAuthenticationResponse>> Login([FromBody] UserLoginForm form)
     {
         var email = form.Email.Trim().ToLower();
-        var user = await _context.User.FirstOrDefaultAsync(u => u.Email == email);
+        var user = await _context.User.Include(user => user.Roles).FirstOrDefaultAsync(u => u.Email == email);
     
         if (user == null || !_passwordService.Verify(form.Password, user.PasswordHash))
         {
@@ -231,6 +230,7 @@ public class AuthController : ControllerBase
         {
             Id = user.Id,
             Email = user.Email,
+            Roles = user.Roles.Select(r => r.Code).ToList(),
             Token = token
         });
     }
