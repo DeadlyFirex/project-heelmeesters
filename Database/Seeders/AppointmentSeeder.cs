@@ -57,7 +57,8 @@ public class AppointmentSeeder : IDataSeeder
                 SpecialistId = dto.SpecialistId,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
-                Remark = dto.Remark
+                Remark = dto.Remark,
+                Result = dto.Result
             });
         }
         await context.SaveChangesAsync();
