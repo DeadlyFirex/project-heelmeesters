@@ -119,4 +119,64 @@ public class EmployeeController : ControllerBase
             Specializations = employee.Specializations.Select(s => s.Code).ToList(),
         });
     }
+
+    // GET /employee/own/patients
+    /// <summary>
+    /// Fetches the current user's patients.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="PatientFetchResponse"/>] </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("own/patients")]
+    [Authorize]
+    public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeeOwnPatients()
+    {
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user?.Employee == null) return Unauthorized();
+        var employee = user.Employee;
+
+        var patients = await _context.Patient
+            .Where(p => p.GeneralPractitionerId == employee.Id)
+            .Select(p => new PatientFetchResponse
+            {
+                Id = p.Id,
+                FirstName = p.User!.FirstName,
+                LastName = p.User!.LastName,
+                Email = p.User!.Email,
+                Gender = (int)p.User!.UserGenderEnum,
+                DateOfBirth = p.DateOfBirth,
+                UserId = p.UserId,
+                InsurerId = p.InsurerId,
+                GeneralPractitionerId = p.GeneralPractitionerId,
+            }).ToListAsync();
+
+        return Ok(patients);
+    }
+
+    // GET /employee/specialisms
+    /// <summary>
+    /// Fetches all available employee specialisms (Id and Name) for dropdowns.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with anonymous list of specialism objects </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("specialisms")]
+    public async Task<IActionResult> GetSpecialisms()
+    {
+        var specialisms = await _context.EmployeeSpecialism
+            .Select(s => new
+            {
+                id = s.Id,
+                name = s.Name
+            })
+            .ToListAsync();
+
+        return Ok(specialisms);
+    }
 }

@@ -3,6 +3,9 @@ import LoginPage from '../views/Login.vue'
 import RegisterPage from '../views/Register.vue'
 import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
+import GpDashboard from '../views/generalpractitioner/GPDashboard.vue'
+import Referralpage from "../views/generalpractitioner/referralpage.vue";
+
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
@@ -24,6 +27,16 @@ const routes: Array<RouteRecordRaw> = [
     name: 'dashboard',
     component: dashboard
   },
+  {
+    path: '/generalpractitioner/dashboard',
+    name: 'GPDashboard',
+    component: GpDashboard
+  },
+  {
+    path: '/generalpractitioner/referral',
+    name: 'referralPage',
+    component: Referralpage
+  }
   // Later kun je dit toevoegen:
   // {
   //   path: '/dashboard',
