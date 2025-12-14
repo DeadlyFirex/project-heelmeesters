@@ -18,35 +18,6 @@ public class PatientController : ControllerBase
     {
         _context = context;
     }
-
-    // GET /patient/all
-    /// <summary>
-    /// Fetches all patients.
-    /// </summary>
-    /// <returns>
-    ///   <list type="bullet">
-    ///   <item> HTTP 200 with List[<see cref="PatientFetchResponse"/>] </item>
-    ///   </list>
-    /// </returns>
-    [HttpGet]
-    [Route("all")]
-    [Authorize]
-    public async Task<ActionResult<IEnumerable<PatientFetchResponse>>> GetPatients()
-    {
-        return Ok(await _context.Patient
-            .Select(u => new PatientFetchResponse
-            {
-                Id = u.Id,
-                FirstName = u.User!.FirstName,
-                LastName = u.User!.LastName,
-                Email = u.User!.Email,
-                Gender = (int)u.User!.UserGenderEnum,
-                DateOfBirth = u.DateOfBirth,
-                UserId = u.UserId,
-                InsurerId = u.InsurerId,
-                GeneralPractitionerId = u.GeneralPractitionerId,
-            }).ToListAsync());
-    }
     
     // GET /patient/{id}
     /// <summary>
@@ -73,7 +44,7 @@ public class PatientController : ControllerBase
                 FirstName = u.User!.FirstName,
                 LastName = u.User!.LastName,
                 Email = u.User!.Email,
-                Gender = (int) u.User!.UserGenderEnum,
+                Gender = (int) u.User!.Gender,
                 DateOfBirth = u.DateOfBirth,
                 UserId = u.UserId,
                 InsurerId = u.InsurerId,
@@ -87,35 +58,34 @@ public class PatientController : ControllerBase
 
         return Ok(patient);
     }
-
-    // GET /patient/{id}/referral/available
+    
+    // GET /patient/all
     /// <summary>
-    /// Fetches the available referrals for a patient.
+    /// Fetches all patients.
     /// </summary>
-    /// <param name="id">
-    /// Id of Patient to Fetch, from route
-    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="PatientFetchResponse"/>] </item>
+    ///   </list>
+    /// </returns>
     [HttpGet]
-    [Route("{id}/referral/available")]
-    public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetPatientReferrals([FromRoute] int id)
+    [Route("all")]
+    [Authorize]
+    public async Task<ActionResult<IEnumerable<PatientFetchResponse>>> GetPatients()
     {
-        var cutoffDate = DateTime.UtcNow.AddMonths(-2);
-
-        var referralsUnused = await _context.Referral
-            .Where(r => r.PatientId == id)
-            .Where(r => r.CreatedAt >= cutoffDate)
-            //.Where(r => r.Appointment == null)
-            .Select(r => new ReferralFetchResponse
+        return Ok(await _context.Patient
+            .Select(u => new PatientFetchResponse
             {
-                Id = r.Id,
-                Description = r.Description,
-                CreatedAt = r.CreatedAt,
-                PatientId = r.PatientId,
-                GeneralPractitionerId = r.GeneralPractitionerId,
-                TreatmentId = r.TreatmentId,
-                SpecialismId = r.Treatment!.SpecialismId
-            }).ToListAsync();
-        return Ok(referralsUnused);
+                Id = u.Id,
+                FirstName = u.User!.FirstName,
+                LastName = u.User!.LastName,
+                Email = u.User!.Email,
+                Gender = (int)u.User!.Gender,
+                DateOfBirth = u.DateOfBirth,
+                UserId = u.UserId,
+                InsurerId = u.InsurerId,
+                GeneralPractitionerId = u.GeneralPractitionerId,
+            }).ToListAsync());
     }
     
     // GET /patient/own
@@ -127,6 +97,7 @@ public class PatientController : ControllerBase
     ///   <item> HTTP 200 with List[<see cref="PatientFetchResponse"/>] </item>
     ///   </list>
     /// </returns>
+    [HttpGet]
     [Route("own")]
     [Authorize]
     public async Task<ActionResult<PatientFetchResponse>> GetPatientOwn()
@@ -141,7 +112,7 @@ public class PatientController : ControllerBase
             FirstName = user.FirstName,
             LastName = user.LastName,
             Email = user.Email,
-            Gender = (int) user.UserGenderEnum,
+            Gender = (int) user.Gender,
             DateOfBirth = patient.DateOfBirth,
             UserId = patient.UserId,
             InsurerId = patient.InsurerId,

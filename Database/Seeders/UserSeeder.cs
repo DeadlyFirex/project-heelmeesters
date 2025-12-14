@@ -82,7 +82,7 @@ public class UserSeeder : IDataSeeder
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
                 Email = dto.Email,
-                UserGenderEnum = (UserGenderEnum) dto.Gender,
+                Gender = (UserGenderEnum) dto.Gender,
                 PasswordHash = dto.PasswordHash,
             };
             

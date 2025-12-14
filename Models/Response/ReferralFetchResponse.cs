@@ -7,8 +7,8 @@ public class ReferralFetchResponse
     public required int Id { get; set; }
     public required string Description { get; set; }
     public required DateTime CreatedAt { get; set; }
-    public int? PatientId { get; set; }
-    public int? GeneralPractitionerId { get; set; }
-    public int? TreatmentId { get; set; }
-    public int? SpecialismId { get; set; }
+    public required int PatientId { get; set; }
+    public required int GeneralPractitionerId { get; set; }
+    public required int TreatmentId { get; set; }
+    public required int SpecialismId { get; set; }
 }

@@ -2,7 +2,7 @@
 
 namespace project_heelmeesters.Server.Models.Form;
 
-public class CreateReferralForm
+public class ReferralCreateForm
 {
     [Required(ErrorMessage = "Selecteer een patiënt.")]
     public required int PatientId { get; set; }

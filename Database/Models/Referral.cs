@@ -13,16 +13,16 @@ public class Referral
     public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     
     [Required]
-    public required int TreatmentId { get; set; }
-    public Treatment? Treatment { get; set; }
+    public required int PatientId { get; set; }
+    public Patient? Patient { get; set; }
     
     [Required]
     public required int GeneralPractitionerId { get; set; }
     public Employee? GeneralPractitioner { get; set; }
+    
+    [Required]
+    public required int TreatmentId { get; set; }
+    public Treatment? Treatment { get; set; }
 
     public Appointment? Appointment { get; set; }
-
-    [Required]
-    public required int PatientId { get; set; }
-    public Patient? Patient { get; set; }
 }

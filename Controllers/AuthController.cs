@@ -48,7 +48,7 @@ public class AuthController : ControllerBase
     /// </returns>
     [HttpPost]
     [Route("register")]
-    public async Task<IActionResult> Register([FromBody] PatientRegisterForm dto)
+    public async Task<ActionResult<UserAuthenticationResponse>> Register([FromBody] PatientRegisterForm dto)
     {
         var email = dto.Email.Trim().ToLower();
 
@@ -83,7 +83,7 @@ public class AuthController : ControllerBase
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            UserGenderEnum = (UserGenderEnum) dto.Gender,
+            Gender = (UserGenderEnum) dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
         };
 
@@ -139,7 +139,7 @@ public class AuthController : ControllerBase
     /// </returns>
     [HttpPost]
     [Route("employee/register")]
-    public async Task<IActionResult> Register([FromBody] EmployeeRegisterForm dto)
+    public async Task<ActionResult<UserAuthenticationResponse>> Register([FromBody] EmployeeRegisterForm dto)
     {
         var email = dto.Email.Trim().ToLower();
 
@@ -160,7 +160,7 @@ public class AuthController : ControllerBase
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            UserGenderEnum = (UserGenderEnum) dto.Gender,
+            Gender = (UserGenderEnum) dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
             Roles = new HashSet<UserRole> { role }
         };
@@ -213,7 +213,7 @@ public class AuthController : ControllerBase
     /// </returns>
     [HttpPost]
     [Route("login")]
-    public async Task<IActionResult> Login([FromBody] UserLoginForm form)
+    public async Task<ActionResult<UserAuthenticationResponse>> Login([FromBody] UserLoginForm form)
     {
         var email = form.Email.Trim().ToLower();
         var user = await _context.User.FirstOrDefaultAsync(u => u.Email == email);

@@ -18,7 +18,7 @@ public class User
     public required string Email { get; set; }
     
     [Required, MaxLength(2)]
-    public required UserGenderEnum UserGenderEnum { get; set; }
+    public required UserGenderEnum Gender { get; set; }
     
     [Required, MaxLength(500)]
     public required string PasswordHash { get; set; }

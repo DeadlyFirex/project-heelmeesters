@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
 namespace project_heelmeesters.Server.Models.Form;
-public class AppointmentCreationForm
+public class AppointmentCreateForm
 {
     [Required(ErrorMessage = "A start time is required.")]
     public required DateTime StartTime { get; set; }

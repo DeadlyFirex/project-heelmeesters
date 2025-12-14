@@ -18,34 +18,6 @@ public class UserController : ControllerBase
     {
         _context = schemaDbContext;
     }
-
-    // GET /user/all
-    /// <summary>
-    /// Fetches all users.
-    /// </summary>
-    /// <returns>
-    ///   <list type="bullet">
-    ///   <item> HTTP 200 with List[<see cref="UserFetchResponse"/>] </item>
-    ///   </list>
-    /// </returns>
-    [HttpGet]
-    [Route("all")]
-    [Authorize]
-    public async Task<ActionResult<IEnumerable<UserFetchResponse>>> GetUsers()
-    {
-        return Ok(await _context.User
-            .Select(u => new UserFetchResponse
-            {
-                Id = u.Id,
-                FirstName = u.FirstName,
-                LastName =  u.LastName,
-                Email = u.Email,
-                Gender = (int) u.UserGenderEnum,
-                Roles = u.Roles
-                    .Select(ur => ur.Id)
-                    .ToList()
-            }).ToListAsync());
-    }
     
     // GET /user/{id}
     /// <summary>
@@ -55,9 +27,10 @@ public class UserController : ControllerBase
     /// Id of User to Fetch, from route
     /// </param>
     /// <returns>
-    ///   <list type="bullet">
-    ///   <item> HTTP 200 with List[<see cref="UserFetchResponse"/>] </item>
-    ///   </list>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="UserFetchResponse"/> </item>
+    /// <item> HTTP 404 if User with Id not found </item>
+    /// </list>
     /// </returns>
     [HttpGet]
     [Route("{id:int}")]
@@ -72,18 +45,43 @@ public class UserController : ControllerBase
                 FirstName = u.FirstName,
                 LastName = u.LastName,
                 Email = u.Email,
-                Gender = (int) u.UserGenderEnum,
+                Gender = (int) u.Gender,
                 Roles = u.Roles
                     .Select(ur => ur.Id)
                     .ToList()
             }).FirstOrDefaultAsync();
-
+        
         if (user == null)
         {
             return NotFound(new { Message = $"User with ID {id} not found." });
         }
-
         return Ok(user);
+    }
+
+    // GET /user/all
+    /// <summary>
+    /// Fetches all users.
+    /// </summary>
+    /// <returns>
+    /// HTTP 200 with List[<see cref="UserFetchResponse"/>]
+    /// </returns>
+    [HttpGet]
+    [Route("all")]
+    [Authorize]
+    public async Task<ActionResult<IEnumerable<UserFetchResponse>>> GetUsers()
+    {
+        return Ok(await _context.User
+            .Select(u => new UserFetchResponse
+            {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName =  u.LastName,
+                Email = u.Email,
+                Gender = (int) u.Gender,
+                Roles = u.Roles
+                    .Select(ur => ur.Id)
+                    .ToList()
+            }).ToListAsync());
     }
     
     // GET /user/own
@@ -91,9 +89,7 @@ public class UserController : ControllerBase
     /// Fetches the current user record.
     /// </summary>
     /// <returns>
-    ///   <list type="bullet">
-    ///   <item> HTTP 200 with List[<see cref="UserFetchResponse"/>] </item>
-    ///   </list>
+    /// HTTP 200 with <see cref="UserFetchResponse"/>
     /// </returns>
     [HttpGet]
     [Route("own")]
@@ -109,7 +105,7 @@ public class UserController : ControllerBase
             FirstName = user.FirstName,
             LastName = user.LastName,
             Email = user.Email,
-            Gender = (int) user.UserGenderEnum,
+            Gender = (int) user.Gender,
             Roles = user.Roles
                 .Select(ur => ur.Id)
                 .ToList()
