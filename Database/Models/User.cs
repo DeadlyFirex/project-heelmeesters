@@ -1,45 +1,32 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using project_heelmeesters.Server.Models.Enums;
 
-namespace project_heelmeesters.Server.Database.Models
+namespace project_heelmeesters.Server.Database.Models;
+
+public class User
 {
-    public class User
-    {
-        [Key]
-        public int Id { get; set; }
-        
-        [Required, MaxLength(100)]
-        public required string FirstName { get; set; }
-        
-        [Required, MaxLength(100)]
-        public required string LastName { get; set; }
-        
-        [Required, MaxLength(200)]
-        public required string Email { get; set; }
-        
-        [Required, MaxLength(2)]
-        public required string Gender { get; set; }
-        
-        [Required]
-        public required DateTime DateOfBirth { get; set; }
-        
-        [Required, MaxLength(500)]
-        public required string PasswordHash { get; set; }
-
-        [Required]
-        public int InsurerId { get; set; }
-
-        // Many-to-one relationship between Users and Insurer
-        public Insurer Insurer { get; set; } = null!;
-        
-        // Many-to-many relationship between Users and UserRole
-        public ICollection<UserRole> Roles { get; set; } = new HashSet<UserRole>();
-        
-        // Many-to-many relationship between Users and UserSpecialism
-        public ICollection<UserSpecialism> Specializations { get; set; } = new HashSet<UserSpecialism>();
-
-        [MaxLength(11)]
-        // Employee specific field
-        // BIG number for employees, always contains 11 digits
-        public string? BigNumber { get; set; }
-    }
+    [Key]
+    public int Id { get; set; }
+    
+    [Required, MaxLength(100)]
+    public required string FirstName { get; set; }
+    
+    [Required, MaxLength(100)]
+    public required string LastName { get; set; }
+    
+    [Required, MaxLength(200)]
+    public required string Email { get; set; }
+    
+    [Required, MaxLength(2)]
+    public required UserGenderEnum UserGenderEnum { get; set; }
+    
+    [Required, MaxLength(500)]
+    public required string PasswordHash { get; set; }
+    
+    public ICollection<UserRole> Roles { get; set; } = new HashSet<UserRole>();
+    
+    public Patient? Patient { get; set; }
+    public Employee? Employee { get; set; }
+    
+    public ICollection<Audit> Audits { get; set; } = new HashSet<Audit>();
 }

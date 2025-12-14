@@ -6,10 +6,13 @@ The `.json` files in this directory are used to seed the database with initial d
 Each file corresponds to a specific table or collection in the database.
 
 ### File Descriptions
-- `insurer.json`: Contain initial insurer data including names, phone numbers, e-mailadresses and insured users
+- `insurer.json`: Contains initial insurer data including names, phone numbers, e-mailadresses and insured users
 - `users.json`: Contains initial user data including usernames, passwords, and roles.
 - `userRoles.json`: Defines the different roles available for users in the system.
 - `userSpecialism.json`: Lists the specialisms associated with users.\
+- `declaration.json`: Contains example declarations with their lines used for seeding the declarations tables.
+- `declarationLines.json`: Contains example declaration lines used for seeding the declaration lines tables.
+
 
 ### Passwords
 For security reasons, all passwords in the `users.json` file are hashed, so they cannot be read in plain text. \

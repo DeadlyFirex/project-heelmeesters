@@ -1,15 +1,15 @@
 <template>
-  <button 
-    @click="handleClick" 
+  <button
+    @click="handleClick"
     class="
-      border border-red-300 rounded-lg p-8 bg-white 
-      w-full text-left cursor-pointer 
+      border border-red-300 rounded-lg p-8 bg-white
+      w-full text-left cursor-pointer
 
-      transition-all duration-300 ease-in-out 
+      transition-all duration-300 ease-in-out
 
-      hover:bg-red-100 
-      hover:border-red-600 
-      hover:shadow-lg 
+      hover:bg-red-100
+      hover:border-red-600
+      hover:shadow-lg
       hover:-translate-y-0.5
     "
   >
@@ -39,3 +39,14 @@ const handleClick = () => {
 <style scoped>
 /* Deze sectie is leeg gelaten omdat de stijlen nu in Tailwind staan. */
 </style>
+const props = defineProps<{
+  title: string;
+  description: string;
+  routeName: string;
+}>();
+
+const emit = defineEmits(['clickAction']);
+const handleClick = () => {
+  emit('clickAction', props.routeName);
+};
+</script>

@@ -7,13 +7,19 @@ import specialistDashboard from '../views/Specialist/SpecialistDashboard.vue'
 import agendaView from "../views/Specialist/agendaView.vue";
 import treatmentsView from "@/views/Specialist/treatmentsView.vue";
 import DossiersView from "@/views/Specialist/dossiersView.vue";
+import Agenda from '@/views/Agenda.vue'
+import AppointmentCreate from '@/views/AppointmentCreate.vue'
+import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
+import GpDashboard from '../views/generalpractitioner/GPDashboard.vue'
+import Referralpage from "../views/generalpractitioner/referralpage.vue";
+
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     name: 'landingPage',
     component: LandingPage
   },
-    {
+  {
     path: '/login',
     name: 'login',
     component: LoginPage
@@ -23,7 +29,7 @@ const routes: Array<RouteRecordRaw> = [
     name: 'register',
     component: RegisterPage
   },
-    {
+  {
     path: '/dashboard',
     name: 'dashboard',
     component: dashboard
@@ -51,6 +57,29 @@ const routes: Array<RouteRecordRaw> = [
     name: 'Behandelingen',
     component: treatmentsView,
     meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    path: '/appointments/create',
+    name: 'create appointment',
+    component: AppointmentCreate
+  },
+  {
+    path: '/appointments/confirm',
+    name: 'confirm appointment',
+    component: AppointmentsConfirm
+  },
+  {
+    path: '/agenda',
+    name: 'agenda',
+    component: Agenda
+  },
+  
+    path: '/generalpractitioner/dashboard',
+    name: 'GPDashboard',
+    component: GpDashboard
+  },
+  {
+    path: '/generalpractitioner/referral',
+    name: 'referralPage',
+    component: Referralpage
   }
   // Later kun je dit toevoegen:
   // {

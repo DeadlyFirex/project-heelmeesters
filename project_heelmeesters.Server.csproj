@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
@@ -9,6 +9,8 @@
 		<SpaRoot>Client/</SpaRoot>
 		<SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
 		<SpaProxyServerUrl>http://localhost:55050</SpaProxyServerUrl>
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+		<GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -32,6 +34,25 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- Exclude Client and Tests folders from being included in the server project build -->
+		<Compile Remove="Client\**" />
+		<EmbeddedResource Remove="Client\**" />
+		<Content Remove="Client\**" />
+		<None Remove="Client\**" />
+		<_ContentIncludedByDefault Remove="Client\**" />
+
+		<Compile Remove="Tests\**" />
+		<EmbeddedResource Remove="Tests\**" />
+		<Content Remove="Tests\**" />
+		<None Remove="Tests\**" />
+		<_ContentIncludedByDefault Remove="Tests\**" />
+		<Compile Remove="Downstream\**" />
+		<EmbeddedResource Remove="Downstream\**" />
+		<Content Remove="Downstream\**" />
+		<None Remove="Downstream\**" />
+		<_ContentIncludedByDefault Remove="Downstream\obj\project.assets.json" />
+		<_ContentIncludedByDefault Remove="Downstream\obj\project.packagespec.json" />
+		<_ContentIncludedByDefault Remove="Downstream\obj\project_heelmeesters.Downstream.csproj.nuget.dgspec.json" />
 		<!--    <ProjectReference Include="Client\project_heelmeesters.Client.esproj">-->
 		<!--      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>-->
 		<!--    </ProjectReference>-->

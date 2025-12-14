@@ -2,17 +2,21 @@
   {
     "Id": 1,
     "PatientId": 1,
-    "DoctorId": 2,
+    "SpecialistId": 5,
+    "ReferralId":  1,
     "StartTime": "2025-11-10T09:00:00",
     "EndTime": "2025-11-10T09:30:00",
-    "Remark": "Intakegesprek revalidatie"
+    "Remark": "Intakegesprek revalidatie",
+    "Result": null
   },
   {
     "Id": 2,
-    "PatientId": 1,
-    "DoctorId": 3,
+    "PatientId": 2,
+    "SpecialistId": 6,
+    "ReferralId":  2,
     "StartTime": "2025-11-12T14:00:00",
     "EndTime": "2025-11-12T14:45:00",
-    "Remark": "Controle na operatie"
+    "Remark": "Controle na operatie",
+    "Result": "De controle is goed verlopen. Het herstel verloopt volgens verwachting."
   }
 ]
