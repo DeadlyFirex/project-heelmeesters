@@ -3,35 +3,30 @@
     "Id": 3,
     "BigNumber": "79916402301",
     "UserId": 3,
-    "Roles": ["GPAA"],
-    "Specializations": ["GENR"]
+    "Specializations": [1]
   },
   {
     "Id": 4,
     "BigNumber": "79041096101",
     "UserId": 4,
-    "Roles": ["GPAA"],
-    "Specializations": ["GENR"]
+    "Specializations": [1]
   },
   {
     "Id": 5,
     "BigNumber": "89060638601",
     "UserId": 5,
-    "Roles": ["SPEC"],
-    "Specializations": ["CARD"]
+    "Specializations": [2]
   },
   {
     "Id": 6,
     "BigNumber": "59044499601",
     "UserId": 6,
-    "Roles": ["SPEC"],
-    "Specializations": ["DERM"]
+    "Specializations": [3]
   },
   {
     "Id": 7,
     "BigNumber": "00000000000",
     "UserId": 7,
-    "Roles": ["ADMN"],
     "Specializations": []
   }
 ]

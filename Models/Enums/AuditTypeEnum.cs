@@ -1,6 +1,6 @@
 namespace project_heelmeesters.Server.Models.Enums;
 
-public enum AuditType
+public enum AuditTypeEnum
 {
     UserCreate = 0,
     UserRead = 1,

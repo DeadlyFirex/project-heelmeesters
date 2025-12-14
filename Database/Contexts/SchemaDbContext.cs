@@ -13,9 +13,9 @@ public class SchemaDbContext : DbContext
     public DbSet<Insurer> Insurer { get; set; }
     public DbSet<Audit> Audit { get; set; }
     
+    public DbSet<UserRole> UserRole { get; set; }
     public DbSet<User> User { get; set; }
     public DbSet<EmployeeSpecialism> EmployeeSpecialism { get; set; }
-    public DbSet<EmployeeRole> EmployeeRole { get; set; }
     public DbSet<Employee> Employee { get; set; }
     public DbSet<Patient> Patient { get; set; }
     

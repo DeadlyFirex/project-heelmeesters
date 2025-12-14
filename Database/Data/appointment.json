@@ -6,7 +6,8 @@
     "ReferralId":  1,
     "StartTime": "2025-11-10T09:00:00",
     "EndTime": "2025-11-10T09:30:00",
-    "Remark": "Intakegesprek revalidatie"
+    "Remark": "Intakegesprek revalidatie",
+    "Result": null
   },
   {
     "Id": 2,
@@ -15,6 +16,7 @@
     "ReferralId":  2,
     "StartTime": "2025-11-12T14:00:00",
     "EndTime": "2025-11-12T14:45:00",
-    "Remark": "Controle na operatie"
+    "Remark": "Controle na operatie",
+    "Result": "De controle is goed verlopen. Het herstel verloopt volgens verwachting."
   }
 ]

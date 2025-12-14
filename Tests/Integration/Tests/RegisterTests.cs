@@ -1,10 +1,9 @@
 ﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
-using project_heelmeesters.Tests.UI.Base;
+using project_heelmeesters.Tests.Integration.Base;
 using project_heelmeesters.Tests.UI.Pages;
-using Xunit;
 
-namespace project_heelmeesters.Tests.UI.Tests;
+namespace project_heelmeesters.Tests.Integration.Tests;
 
 public class RegisterTests : BaseTest
 {

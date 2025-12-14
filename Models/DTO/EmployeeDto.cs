@@ -6,8 +6,8 @@ public class EmployeeDto
     public required string BigNumber { get; set; }
     public required int UserId { get; set; }
     // ReSharper disable once CollectionNeverUpdated.Global
-    public List<string> Roles { get; set; } = new();
+    public List<int> Roles { get; set; } = new();
     // ReSharper disable once CollectionNeverUpdated.Global
-    public List<string> Specializations { get; set; } = new();
+    public List<int> Specializations { get; set; } = new();
 
 }

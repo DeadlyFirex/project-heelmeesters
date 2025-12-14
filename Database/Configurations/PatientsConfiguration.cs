@@ -1,31 +1,32 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using project_heelmeesters.Server.Database.Models;
 
-namespace project_heelmeesters.Server.Database.Configurations;
+namespace project_heelmeesters.Server.Database.Contexts;
 
-public class PatientsConfiguration : IEntityTypeConfiguration<Patient>
+public class PatientsDbContext : DbContext
 {
-    public void Configure(EntityTypeBuilder<Patient> builder)
+    public PatientsDbContext(DbContextOptions<PatientsDbContext> options)
+        : base(options)
     {
+    }
+
+    public DbSet<Patient> Patient { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+            
         // Relationships
-        // Patient -> User
-        builder
-            .HasOne(p => p.User)
-            .WithOne(e => e.Patient)
-            .HasForeignKey<Patient>(pe => pe.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
-        
         // Patient -> Employee
-        builder
+        modelBuilder.Entity<Patient>()
             .HasOne(p => p.GeneralPractitioner)
             .WithMany(e => e.Patients)
             .HasForeignKey(pe => pe.GeneralPractitionerId)
             .OnDelete(DeleteBehavior.SetNull);
             
         // Relationships
-        // Patient -> Insurer
-        builder
+        // User -> Insurer
+        modelBuilder.Entity<Patient>()
             .HasOne(p => p.Insurer)
             .WithMany(i => i.Patients)
             .HasForeignKey(pi => pi.InsurerId)

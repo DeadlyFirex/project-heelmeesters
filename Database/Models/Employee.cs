@@ -14,7 +14,6 @@ public class Employee
     public required int UserId { get; set; }
     public User? User { get; set; }
     
-    public ICollection<EmployeeRole> Roles { get; set; } = new HashSet<EmployeeRole>();
     public ICollection<EmployeeSpecialism> Specializations { get; set; } = new HashSet<EmployeeSpecialism>();
     
     public ICollection<Patient> Patients { get; set; } = new HashSet<Patient>(); 

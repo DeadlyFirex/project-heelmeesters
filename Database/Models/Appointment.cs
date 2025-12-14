@@ -27,6 +27,9 @@ public class Appointment
 
     [MaxLength(1000)]
     public string? Remark { get; set; }
-    
+
+    [MaxLength(1000)]
+    public string? Result { get; set; } = string.Empty;
+
     public ICollection<Declaration> Declarations { get; set; } = new HashSet<Declaration>();
 }

@@ -11,7 +11,6 @@ public class EmployeesContext : DbContext
     }
 
     public DbSet<Employee> Employee { get; set; } = null!;
-    public DbSet<EmployeeRole> EmployeeRole { get; set; } = null!;
     public DbSet<EmployeeSpecialism> EmployeeSpecialism { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

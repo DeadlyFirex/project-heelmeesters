@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Response;
 
 namespace project_heelmeesters.Server.Controllers;
@@ -39,7 +40,10 @@ public class UserController : ControllerBase
                 FirstName = u.FirstName,
                 LastName =  u.LastName,
                 Email = u.Email,
-                Gender = u.Gender,
+                Gender = (int) u.UserGenderEnum,
+                Roles = u.Roles
+                    .Select(ur => ur.Id)
+                    .ToList()
             }).ToListAsync());
     }
     
@@ -56,7 +60,7 @@ public class UserController : ControllerBase
     ///   </list>
     /// </returns>
     [HttpGet]
-    [Route("{id}")]
+    [Route("{id:int}")]
     [Authorize]
     public async Task<ActionResult<UserFetchResponse>> GetUserById([FromRoute] int id)
     {
@@ -68,7 +72,10 @@ public class UserController : ControllerBase
                 FirstName = u.FirstName,
                 LastName = u.LastName,
                 Email = u.Email,
-                Gender = u.Gender,
+                Gender = (int) u.UserGenderEnum,
+                Roles = u.Roles
+                    .Select(ur => ur.Id)
+                    .ToList()
             }).FirstOrDefaultAsync();
 
         if (user == null)
@@ -77,5 +84,35 @@ public class UserController : ControllerBase
         }
 
         return Ok(user);
+    }
+    
+    // GET /user/own
+    /// <summary>
+    /// Fetches the current user record.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List[<see cref="UserFetchResponse"/>] </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("own")]
+    [Authorize]
+    public async Task<ActionResult<UserFetchResponse>> GetUserOwn()
+    {
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user == null) return Unauthorized();
+
+        return Ok(new UserFetchResponse
+        {
+            Id = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email,
+            Gender = (int) user.UserGenderEnum,
+            Roles = user.Roles
+                .Select(ur => ur.Id)
+                .ToList()
+        });
     }
 }

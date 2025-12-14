@@ -1,7 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Services;
+using Xunit;
 
 namespace project_heelmeesters.Tests.Unit;
 
@@ -22,11 +25,11 @@ public class AuditServiceTests
         using var context = GetInMemoryContext();
         var auditService = new AuditService(context);
 
-        await auditService.LogAsync(AuditType.Login, "user@example.com logged in");
+        await auditService.LogAsync(AuditTypeEnum.Login, "user@example.com logged in");
 
         var entry = await context.Audit.FirstOrDefaultAsync();
         Assert.NotNull(entry);
-        Assert.Equal(AuditType.Login, entry.Type);
+        Assert.Equal(AuditTypeEnum.Login, entry.TypeEnum);
         Assert.Equal("user@example.com logged in", entry.Details);
         // TODO: Rigid time check might be error prone
         Assert.True(entry.CreatedAt <= DateTime.UtcNow);
@@ -38,7 +41,7 @@ public class AuditServiceTests
         await using var context = GetInMemoryContext();
         var auditService = new AuditService(context);
 
-        await auditService.LogAsync(AuditType.UserUpdate, "Entity was updated");
+        await auditService.LogAsync(AuditTypeEnum.UserUpdate, "Entity was updated");
 
         var entry = await context.Audit.FirstOrDefaultAsync();
         Assert.NotNull(entry);

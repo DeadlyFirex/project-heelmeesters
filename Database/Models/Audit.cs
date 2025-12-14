@@ -12,7 +12,7 @@ public class Audit
     public required DateTime CreatedAt { get; set; }
     
     [Required]
-    public required AuditType Type { get; set; }
+    public required AuditTypeEnum TypeEnum { get; set; }
 
     [Required, MaxLength(5000)]
     public required string Details { get; set; }
