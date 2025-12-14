@@ -55,6 +55,7 @@ public class AppointmentSeeder : IDataSeeder
                 Id = dto.Id, 
                 PatientId = dto.PatientId,
                 SpecialistId = dto.SpecialistId,
+                ReferralId = dto.ReferralId,
                 StartTime = dto.StartTime,
                 EndTime = dto.EndTime,
                 Remark = dto.Remark,

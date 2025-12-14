@@ -3,6 +3,9 @@ import LoginPage from '../views/Login.vue'
 import RegisterPage from '../views/Register.vue'
 import LandingPage from '../views/Landingpage.vue'
 import dashboard from '../views/Auth/AuthDashboard.vue'
+import Agenda from '@/views/Agenda.vue'
+import AppointmentCreate from '@/views/AppointmentCreate.vue'
+import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
 import GpDashboard from '../views/generalpractitioner/GPDashboard.vue'
 import Referralpage from "../views/generalpractitioner/referralpage.vue";
 
@@ -12,7 +15,7 @@ const routes: Array<RouteRecordRaw> = [
     name: 'landingPage',
     component: LandingPage
   },
-    {
+  {
     path: '/login',
     name: 'login',
     component: LoginPage
@@ -22,12 +25,27 @@ const routes: Array<RouteRecordRaw> = [
     name: 'register',
     component: RegisterPage
   },
-    {
+  {
     path: '/dashboard',
     name: 'dashboard',
     component: dashboard
   },
   {
+    path: '/appointments/create',
+    name: 'create appointment',
+    component: AppointmentCreate
+  },
+  {
+    path: '/appointments/confirm',
+    name: 'confirm appointment',
+    component: AppointmentsConfirm
+  },
+  {
+    path: '/agenda',
+    name: 'agenda',
+    component: Agenda
+  },
+  
     path: '/generalpractitioner/dashboard',
     name: 'GPDashboard',
     component: GpDashboard

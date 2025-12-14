@@ -41,7 +41,6 @@ public class TreatmentController : ControllerBase
     }
 
     // GET /treatment/specialism/{specialismId}
-    // GET /user/{id}
     /// <summary>
     /// Fetches a list of Treatments by specialismId.
     /// </summary>
@@ -85,6 +84,7 @@ public class TreatmentController : ControllerBase
     [Route("{id:int}")]
     public async Task<ActionResult<TreatmentFetchResponse>> GetTreatmentById([FromRoute] int id)
     {
+        var treatment =  await _context.Treatment
         var treatment = await _context.Treatment
             .Where(t => t.Id == id)
             .Select(r => new TreatmentFetchResponse

@@ -87,6 +87,36 @@ public class PatientController : ControllerBase
 
         return Ok(patient);
     }
+
+    // GET /patient/{id}/referral/available
+    /// <summary>
+    /// Fetches the available referrals for a patient.
+    /// </summary>
+    /// <param name="id">
+    /// Id of Patient to Fetch, from route
+    /// </param>
+    [HttpGet]
+    [Route("{id}/referral/available")]
+    public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetPatientReferrals([FromRoute] int id)
+    {
+        var cutoffDate = DateTime.UtcNow.AddMonths(-2);
+
+        var referralsUnused = await _context.Referral
+            .Where(r => r.PatientId == id)
+            .Where(r => r.CreatedAt >= cutoffDate)
+            //.Where(r => r.Appointment == null)
+            .Select(r => new ReferralFetchResponse
+            {
+                Id = r.Id,
+                Description = r.Description,
+                CreatedAt = r.CreatedAt,
+                PatientId = r.PatientId,
+                GeneralPractitionerId = r.GeneralPractitionerId,
+                TreatmentId = r.TreatmentId,
+                SpecialismId = r.Treatment!.SpecialismId
+            }).ToListAsync();
+        return Ok(referralsUnused);
+    }
     
     // GET /patient/own
     /// <summary>
@@ -97,7 +127,6 @@ public class PatientController : ControllerBase
     ///   <item> HTTP 200 with List[<see cref="PatientFetchResponse"/>] </item>
     ///   </list>
     /// </returns>
-    [HttpGet]
     [Route("own")]
     [Authorize]
     public async Task<ActionResult<PatientFetchResponse>> GetPatientOwn()

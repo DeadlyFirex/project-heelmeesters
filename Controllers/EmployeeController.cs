@@ -88,6 +88,35 @@ public class EmployeeController : ControllerBase
         return Ok(employee);
     }
     
+    [HttpGet]
+    [Route("specialist/{specialismId}")]
+    public async Task<ActionResult<IEnumerable<EmployeeFetchResponse>>> GetEmployeesBySpecialism([FromRoute] int specialismId)
+    {
+        var specialists = await _context.Employee
+            .Where(e => e.Specializations.Any(s => s.Id == specialismId))
+            .Select(u => new EmployeeFetchResponse
+            {
+                Id = u.Id,
+                FirstName = u.User!.FirstName,
+                LastName = u.User!.LastName,
+                Email = u.User!.Email,
+                Gender = u.User!.Gender,
+                BigNumber = u.BigNumber,
+                Roles = u.Roles.Select(r => r.Code).ToList(),
+                Specializations = u.Specializations.Select(s => s.Code).ToList(),
+            }).ToListAsync();
+
+        if (specialists == null)
+        {
+            return NotFound(new { Message = $"No employees found with specialism ID {specialismId}." });
+        }
+
+        return Ok(specialists);
+    }
+    
+    // GET /users/general-practitioners
+    [HttpGet("general-practitioners")]
+    public async Task<IActionResult> GetGeneralPractitioners()
     // GET /employee/own
     /// <summary>
     /// Fetches the current user's employee record.

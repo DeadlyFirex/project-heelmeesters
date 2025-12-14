@@ -19,7 +19,9 @@ public class Referral
     [Required]
     public required int GeneralPractitionerId { get; set; }
     public Employee? GeneralPractitioner { get; set; }
-    
+
+    public Appointment? Appointment { get; set; }
+
     [Required]
     public required int PatientId { get; set; }
     public Patient? Patient { get; set; }

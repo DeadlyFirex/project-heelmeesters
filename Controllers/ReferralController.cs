@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
@@ -12,6 +12,7 @@ namespace project_heelmeesters.Server.Controllers;
 public class ReferralController : ControllerBase
 {
     private readonly SchemaDbContext _context;
+    
 
     public ReferralController(
         SchemaDbContext schemaDbContext)
@@ -33,7 +34,7 @@ public class ReferralController : ControllerBase
     /// </returns>
     [HttpPost]
     [Route("create")]
-    // [Authorize] 
+    [Authorize] 
     public async Task<IActionResult> CreateReferral([FromBody] CreateReferralForm dto)
     {
         // Find existing patient
@@ -46,12 +47,17 @@ public class ReferralController : ControllerBase
         // Find general practitioner from patient
         var generalPractitionerId = patient.GeneralPractitionerId;
 
+        if (generalPractitionerId == 0) 
         if (generalPractitionerId == 0)
             return StatusCode(500, new { error = "Invalid general practitioner selected." });
 
         // Find existing treatment
         var treatment = await _context.Treatment
             .FirstOrDefaultAsync(t => t.Id == dto.TreatmentId);
+            
+        if (treatment == null)
+            return BadRequest(new { error = "Invalid treatment selected." });
+         
 
         if (treatment == null)
             return BadRequest(new { error = "Invalid treatment selected." });
@@ -61,6 +67,7 @@ public class ReferralController : ControllerBase
             PatientId = patient.Id,
             Description = dto.Description,
             GeneralPractitionerId = generalPractitionerId,
+            TreatmentId = treatment.Id, 
             TreatmentId = treatment.Id,
             CreatedAt = DateTime.UtcNow
         };
@@ -115,7 +122,7 @@ public class ReferralController : ControllerBase
     /// </summary>
     [HttpGet]
     [Route("{id:int}")]
-    // [Authorize] 
+    [Authorize] 
     public async Task<IActionResult> GetReferralById([FromRoute] int id)
     {
         var referral = await _context.Referral
