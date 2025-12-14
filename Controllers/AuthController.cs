@@ -111,6 +111,7 @@ public class AuthController : ControllerBase
             {
                 Id = patient.Id,
                 Email = user.Email,
+                Roles = user.Roles.Select(r => r.Code).ToList(),
                 Token = token
             });
         }
@@ -193,6 +194,7 @@ public class AuthController : ControllerBase
         {
             Id = user.Employee!.Id,
             Email = user.Email,
+            Roles = user.Roles.Select(r => r.Code).ToList(),
             Token = token
         });
     }
