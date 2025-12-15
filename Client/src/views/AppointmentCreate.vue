@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import Button from '@/components/Buttons/Button.vue';
 import DaySlot from '@/components/DaySlot.vue';
-import HeaderBar from '@/components/HeaderBar.vue';
+import Header from '@/components/Header.vue';
 import Select from '@/components/Inputs/Select.vue';
-import TimeSlot from '@/components/TimeSlot.vue';
+import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
 import router from '@/router';
 import { onMounted, ref, computed, watch } from 'vue';
 import axios from 'axios'
@@ -233,14 +233,31 @@ async function submitAppointment() {
   }
 }
 
-
 onMounted(async () => {
     getReferrals()
 });
 </script>
 
 <template>
-    <HeaderBar title="Patiënt" />
+    <Header title="Patiënt">
+      <ButtonNavigation
+        type="button"
+        @click="$router.push('/patient/dashboard')">
+          Dashboard
+      </ButtonNavigation>
+
+      <ButtonNavigation
+        type="button"
+        @click="$router.push('/patient/agenda')">
+        Mijn agenda
+      </ButtonNavigation>
+
+      <ButtonNavigation
+        type="button"
+        @click="$router.push('/appointments/create')">
+          Afspraak maken
+      </ButtonNavigation>
+    </Header>
 
     <main class="flex w-screen">
         <div v-if="creationStep == 1" class="flex flex-col items-center justify-center w-full p-6 gap-4">

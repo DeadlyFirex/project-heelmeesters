@@ -1,8 +1,8 @@
 ﻿<template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <HeaderBar
+    <Header
      title="Specialist"
-    />
+    ></Header>
 
     <main class="flex-grow flex justify-center items-center p-4">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl mx-auto">
@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import HeaderBar from '@/components/HeaderBar.vue';
+import Header from '@/components/Header.vue';
 import Button from '@/components/Buttons/Button.vue'
 
 const router = useRouter();
