@@ -24,6 +24,7 @@ function handleClick() {
         class="bg-red-100 text-black p-1 rounded mb-1 text-sm shadow-sm flex items-center justify-center cursor-pointer hover:bg-red-200 transition-colors select-none"
         :style="{ height: `${slotHeight}px` }"
         @click="handleClick"
+        tabindex="1"
     >
         {{ startTime.getHours().toString().padStart(2,'0') }}:{{ startTime.getMinutes().toString().padStart(2,'0') }} -
         {{ endTime.getHours().toString().padStart(2,'0') }}:{{ endTime.getMinutes().toString().padStart(2,'0') }}

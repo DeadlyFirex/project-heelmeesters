@@ -16,6 +16,8 @@ interface Ievent {
   description?: string | undefined
 }
 
+const API_BASE_URL = 'http://localhost:8080'
+
 const selectedEvent = ref<Ievent | null>(null)
 
 const token = JSON.parse(localStorage.getItem('user') ?? '').token
@@ -49,9 +51,9 @@ const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).
 
 onMounted(async () => {
   const user = localStorage.getItem('user')!;
-  const res = await axios.get(`http://localhost:8080/appointment/filter-by/patient/${JSON.parse(user).id}`, {headers});
-  const eventsJSON = await res.data
-  console.log(eventsJSON)
+  const appointments = await axios.get(`${API_BASE_URL}/appointment/filter-by/patient/${JSON.parse(user).id}`, {headers});
+  const eventsJSON = await appointments.data
+
   const events: EventInput[] = eventsJSON.map((appointment: any) => ({
     title: `Afspraak met specialist #${appointment.specialistId}`,
     start: appointment.startTime,
@@ -70,22 +72,22 @@ calendarOptions.value.events = events
 <template>
   <Header title="Patiënt" class="h-24">
     <ButtonNavigation
-        type="button"
-        @click="$router.push('/patient/dashboard')">
-          Dashboard
-      </ButtonNavigation>
+      type="button"
+      @click="$router.push('/patient/dashboard')">
+        Dashboard
+    </ButtonNavigation>
 
-      <ButtonNavigation
-        type="button"
-        @click="$router.push('/patient/agenda')">
-        Mijn agenda
-      </ButtonNavigation>
+    <ButtonNavigation
+      type="button"
+      @click="$router.push('/patient/agenda')">
+      Mijn agenda
+    </ButtonNavigation>
 
-      <ButtonNavigation
-        type="button"
-        @click="$router.push('/appointments/create')">
-          Afspraak maken
-      </ButtonNavigation>
+    <ButtonNavigation
+      type="button"
+      @click="$router.push('/appointments/create')">
+        Afspraak maken
+    </ButtonNavigation>
   </Header>
 
   <main class="w-screen flex flex-col items-center p-6">
