@@ -25,6 +25,17 @@ public class AppointmentController : ControllerBase
     [Route("create")]
     public async Task<ActionResult<AppointmentFetchResponse>> CreateAppointment([FromBody] AppointmentCreateForm dto)
     {
+        // Validate chosen date and time
+        if (dto.StartTime < DateTime.Now)
+        {
+            return BadRequest(new { error = "Appointment date and time must be in the future." });
+        }
+
+        if (dto.StartTime > DateTime.Now.AddYears(2))
+        {
+            return BadRequest(new { error = "Appointment date cannot be further than 2 years in the future." });
+        }
+
         // Check for existing specialist
         var specialist = await _context.Employee
             .FirstOrDefaultAsync(u => u.Id == dto.SpecialistId);
@@ -33,12 +44,18 @@ public class AppointmentController : ControllerBase
             return BadRequest(new { error = "Invalid specialist selected." });
         }
 
-        // Check for existing referral TODO: verify if referral is already used in another appointment
+        // Check for existing referral
         var referral = await _context.Referral
             .FirstOrDefaultAsync(u => u.Id == dto.ReferralId);
         if (referral == null)
         {
             return BadRequest(new { error = "Invalid referral selected." });
+        }
+
+        // Check if referral has already been used
+        if (referral.Appointment != null)
+        {
+            return BadRequest(new { error = "This referral has already been used for an appointment." });
         }
 
         // Check for existing patient from referral
