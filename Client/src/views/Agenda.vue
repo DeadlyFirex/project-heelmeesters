@@ -1,27 +1,26 @@
 <script lang="ts" setup>
 import { ref, onMounted, computed } from 'vue'
+
 import FullCalendar from '@fullcalendar/vue3'
-import { type EventInput } from '@fullcalendar/core'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
-import type { EventClickArg } from '@fullcalendar/core'
+import { type EventInput, type EventClickArg } from '@fullcalendar/core'
+
 import EventToast from '@/components/Toasts/EventToast.vue'
 import Header from '@/components/Header.vue'
 import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue'
-import axios from 'axios'
-interface Ievent {
-  title: string
-  start: Date | undefined
-  end: Date | undefined
-  description?: string | undefined
-}
 
-const API_BASE_URL = 'http://localhost:8080'
+import http from '@/services/http'
 
-const selectedEvent = ref<Ievent | null>(null)
+import { type Event } from '@/types/event'
+import { type Employee } from '@/types/employee'
+import { type Referral } from '@/types/referral'
+import { type Treatment } from '@/types/treatment'
+import { type Specialism } from '@/types/specialism'
+import { type Appointment } from '@/types/appointment'
 
-const token = JSON.parse(localStorage.getItem('user') ?? '').token
-const headers = {Authorization: `Bearer ${token}`,}
+
+const selectedEvent = ref<Event | null>(null)
 
 const calendarOptions = ref({
   plugins: [timeGridPlugin, interactionPlugin],
@@ -38,11 +37,12 @@ const calendarOptions = ref({
   slotMaxTime: "20:00:00",
   nowIndicator: true,
   eventClick: function(info: EventClickArg){
-        selectedEvent.value = {
-          title: info.event.title,
-          start: info.event.start ?? undefined,
-          end: info.event.end ?? undefined,
-          description: info.event.extendedProps.description
+    selectedEvent.value = {
+      title: info.event.title,
+      start: info.event.start ?? undefined,
+      end: info.event.end ?? undefined,
+      treatment: info.event.extendedProps.treatment,
+      specialism: info.event.extendedProps.specialism
     }
   }
 })
@@ -50,28 +50,52 @@ const calendarOptions = ref({
 const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).length > 0)
 
 onMounted(async () => {
-  const specialistsResponse = await axios.get(`${API_BASE_URL}/employee/all`, {headers});
-  const specialists = specialistsResponse.data;
-  localStorage.setItem('specialists', JSON.stringify(specialists));
+  const employeesResponse = await http.get<Employee[]>('/employee/all');
+  const employees = employeesResponse.data;
+  localStorage.setItem('employees', JSON.stringify(employees));
+  const employeeMap = new Map<number, Employee>()
+  employees.forEach(e => employeeMap.set(e.id, e))
+
+  const referralsResponse = await http.get<Referral[]>('/referral/own');
+  const referrals = referralsResponse.data;
+  localStorage.setItem('referrals', JSON.stringify(referrals));
+  const referralMap = new Map<number, Referral>()
+  referrals.forEach(t => referralMap.set(t.id, t))
+
+  const treatmentsResponse = await http.get<Treatment[]>('/treatment/all');
+  const treatments = treatmentsResponse.data;
+  localStorage.setItem('treatments', JSON.stringify(treatments));
+  const treatmentMap = new Map<number, Treatment>()
+  treatments.forEach(t => treatmentMap.set(t.id, t))
+
+  const specialismsResponse = await http.get<Specialism[]>('/specialism/all');
+  const specialisms = specialismsResponse.data;
+  localStorage.setItem('specialisms', JSON.stringify(specialisms));
+  const specialismMap = new Map<number, Specialism>()
+  specialisms.forEach(s => specialismMap.set(s.id, s))
 
   const user = localStorage.getItem('user')!;
-  const appointments = await axios.get(`${API_BASE_URL}/appointment/filter-by/patient/${JSON.parse(user).id}`, {headers});
+  const appointments = await http.get<Appointment[]>(`/appointment/filter-by/patient/${JSON.parse(user).id}`);
   const eventsJSON = await appointments.data
 
-  const events: EventInput[] = eventsJSON.map((appointment: any) => ({
-    title: `Afspraak met specialist #${appointment.specialistId}`,
+  const events: EventInput[] = eventsJSON.map((appointment: Appointment) => {
+    const employee = employeeMap.get(appointment.specialistId)
+    const referral = referralMap.get(appointment.referralId)
+    const treatment = referral ? treatmentMap.get(referral?.treatmentId) : undefined
+    const specialism = referral ? specialismMap.get(referral?.specialismId) : undefined
+
+    return{
+    title: employee ? `${employee.firstName} ${employee.lastName}` : undefined ,
     start: appointment.startTime,
     end: appointment.endTime,
     extendedProps: {
-      remark: appointment.remark,
-      result: appointment.result,
-      referralId: appointment.referralId
+      treatment: treatment?.description,
+      specialism: specialism?.name
     }
-}))
+  }
+  })
 
-console.log(events)
-
-calendarOptions.value.events = events
+  calendarOptions.value.events = events
 })
 </script>
 
@@ -106,94 +130,20 @@ calendarOptions.value.events = events
         :title="selectedEvent.title"
         :start="selectedEvent.start"
         :end="selectedEvent.end"
-        :description="selectedEvent.description"
+        :treatment="selectedEvent.treatment"
+        :specialism="selectedEvent.specialism"
         @close="selectedEvent = null"
       />
     </div>
 
     <div
       v-if="!hasEvents"
-      class="mt-4 text-center text-gray-500 font-semibold text-lg w-full max-w-5xl"
-    >
-      Geen afspraken beschikbaar
+      class="mt-4 text-center text-gray-500 font-semibold text-lg w-full max-w-5xl">
+        Geen afspraken beschikbaar
     </div>
   </main>
 </template>
 
 <style>
-.fc {
-  font-family: 'Inter', sans-serif;
-  color: #111;
-}
-
-.fc-toolbar-title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #111;
-}
-
-.fc-button {
-  background: #8B0000 !important;
-  border: 1px solid #4a0000 !important;
-  color: white !important;
-  padding: 4px 10px !important;
-  border-radius: 6px !important;
-  transition: 150ms ease;
-}
-
-.fc-button:hover {
-  filter: brightness(1.1);
-}
-
-.fc-button.fc-button-active {
-  background: #a40000 !important;
-}
-
-.fc-day-today {
-  background: #fff5f5 !important;
-}
-
-.fc-timegrid-slot {
-  border-color: #ddd !important;
-}
-
-.fc-timegrid-slot-label {
-  color: #444;
-  font-weight: 500;
-}
-
-.fc-event {
-  background: #8B0000 !important;
-  border: 1px solid #4a0000 !important;
-  color: white !important;
-  padding: 4px 6px !important;
-  border-radius: 6px !important;
-  transition: 150ms ease;
-}
-
-.fc-event:hover {
-  filter: brightness(1.1);
-}
-
-.fc-event-title {
-  font-weight: 600 !important;
-}
-
-.fc-event-time {
-  opacity: 0.9 !important;
-}
-
-.fc-scrollgrid, .fc-scrollgrid-section > td {
-  border-color: #ddd !important;
-}
-
-.fc-col-header-cell {
-  background: #fafafa !important;
-  border-color: #ddd !important;
-}
-
-.fc-col-header-cell-cushion {
-  color: #111 !important;
-  font-weight: 600;
-}
+@import "../assets/agenda.css";
 </style>
