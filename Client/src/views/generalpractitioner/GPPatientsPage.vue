@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <HeaderBar title="Huisarts" />
+    <Header title="Huisarts" />
 
     <main class="flex-grow p-6 w-full max-w-6xl mx-auto">
       <!-- Zoek en filter -->
@@ -69,7 +69,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import HeaderBar from '@/components/HeaderBar.vue'
+import Header from '@/components/Header.vue'
 import axios from 'axios'
 
 const router = useRouter()

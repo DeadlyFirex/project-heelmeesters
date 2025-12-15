@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import Button from '@/components/Buttons/Button.vue';
 import DaySlot from '@/components/DaySlot.vue';
-import HeaderBar from '@/components/HeaderBar.vue';
+import Header from '@/components/Header.vue';
 import Select from '@/components/Inputs/Select.vue';
-import TimeSlot from '@/components/TimeSlot.vue';
+import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
 import router from '@/router';
 import { onMounted, ref, computed, watch } from 'vue';
 import axios from 'axios'
@@ -11,6 +11,7 @@ import axios from 'axios'
 const creationStep = ref(1)
 const token = JSON.parse(localStorage.getItem('user') ?? '').token
 const headers = {Authorization: `Bearer ${token}`,}
+const API_BASE_URL = 'http://localhost:8080'
 
 const referrals = ref<{ id: number, value: string, specialism: number, treatment: number}[]>([]);
 const selectedReferralId = ref<number | null>(null);
@@ -84,7 +85,26 @@ const initialWeek = getDateWeek();
 const selectedWeek = ref<number>(initialWeek);
 const selectedYear = ref<number>(currentYear);
 
+const minWeek = initialWeek;
+const minYear = currentYear;
+
+const maxYear = currentYear + 2;
+const maxWeek = 52;
+
 const weekDates = computed(() => getDatesOfWeek(selectedWeek.value, selectedYear.value));
+
+const canGoPrevWeek = computed(() => {
+  if (selectedYear.value < minYear) return false;
+  if (selectedYear.value === minYear && selectedWeek.value <= minWeek) return false;
+  return true;
+});
+
+const canGoNextWeek = computed(() => {
+  if (selectedYear.value > maxYear) return false;
+  if (selectedYear.value === maxYear && selectedWeek.value >= maxWeek) return false;
+  return true;
+});
+
 
 const monthNames = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const selectedMonth = computed(() => {
@@ -93,6 +113,8 @@ const selectedMonth = computed(() => {
 });
 
 function nextWeek() {
+  if (!canGoNextWeek.value) return;
+
   if (selectedWeek.value === 52) {
     selectedWeek.value = 1;
     selectedYear.value++;
@@ -102,6 +124,8 @@ function nextWeek() {
 }
 
 function prevWeek() {
+  if (!canGoPrevWeek.value) return;
+
   if (selectedWeek.value === 1) {
     selectedWeek.value = 52;
     selectedYear.value--;
@@ -128,7 +152,7 @@ async function getReferrals(){
 
 async function getSpecialist(specialismId: number | null){
     try {
-      const res = await axios.get(`http://localhost:8080/employee/filter-by/specialism/${specialismId}`, {headers});
+      const res = await axios.get(`${API_BASE_URL}/employee/filter-by/specialism/${specialismId}`, {headers});
 
       specialists.value = res.data.map((s: any) => ({
           id: s.id,
@@ -152,7 +176,7 @@ const treatmentId = computed(() => {
 
 async function getDuration(treatmentId: number | null) {
   try {
-      const res = await axios.get(`http://localhost:8080/treatment/${treatmentId}`, {headers});
+      const res = await axios.get(`${API_BASE_URL}/treatment/${treatmentId}`, {headers});
 
       appointmentDuration.value = res.data.duration;
     }
@@ -163,7 +187,7 @@ async function getDuration(treatmentId: number | null) {
 
 async function getSchedule(specialistId: number | null) {
   try {
-    const res = await axios.get(`http://localhost:8080/appointment/filter-by/specialist/${specialistId}`, {headers});
+    const res = await axios.get(`${API_BASE_URL}/appointment/filter-by/specialist/${specialistId}`, {headers});
 
     specialistSchedule.value = res.data.map((appointment: any) => {
         return {
@@ -218,7 +242,7 @@ async function submitAppointment() {
   }
 
   try {
-    const res = await axios.post('http://localhost:8080/appointment/create', dto, {headers})
+    const res = await axios.post(`${API_BASE_URL}/appointment/create`, dto, {headers})
 
     if (res.status != 201) {
       const err = res.data
@@ -233,123 +257,151 @@ async function submitAppointment() {
   }
 }
 
-
 onMounted(async () => {
     getReferrals()
+
+
+
 });
 </script>
 
 <template>
-    <HeaderBar title="Patiënt" />
+  <Header title="Patiënt">
+    <ButtonNavigation
+      type="button"
+      @click="$router.push('/patient/dashboard')">
+        Dashboard
+    </ButtonNavigation>
 
-    <main class="flex w-screen">
-        <div v-if="creationStep == 1" class="flex flex-col items-center justify-center w-full p-6 gap-4">
-          <div>
+    <ButtonNavigation
+      type="button"
+      @click="$router.push('/patient/agenda')">
+        Mijn agenda
+    </ButtonNavigation>
+
+    <ButtonNavigation
+      type="button"
+      @click="$router.push('/appointments/create')">
+        Afspraak maken
+    </ButtonNavigation>
+  </Header>
+
+  <main class="flex w-screen">
+    <div v-if="creationStep == 1" class="flex flex-col items-center justify-center w-full p-6 gap-4">
+      <Button
+        class="absolute top-29 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm"
+        @click="$router.go(-1)">
+          Terug
+      </Button>
+
+      <div class="w-full max-w-md flex flex-col gap-4">
+        <label for="Referral" class="text-gray-700 font-medium">Selecteer een doorverwijzing voor uw afspraak</label>
+        <Select id="Referral" :data="referrals" v-model="selectedReferralId" noLabel></Select>
+
         <Button
-          type="button"
-          variant="primary"
-          class="px-6 py-3"
-          @click="$router.push('/patient/agenda')"
-        >
-          <- Agenda
+          @click="creationStep++; getSpecialist(specialismId)"
+          class="w-full max-w-xs mx-auto py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors">
+            Volgende
         </Button>
       </div>
-          <div class="w-full max-w-md flex flex-col gap-4">
-            <label for="Referral" class="text-gray-700 font-medium">Selecteer een doorverwijzing voor uw afspraak</label>
-            <Select id="Referral" :data="referrals" v-model="selectedReferralId" noLabel></Select>
-            <Button
-              @click="creationStep++; getSpecialist(specialismId)"
-              class="w-full max-w-xs mx-auto py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
-            >
-              Volgende
-            </Button>
-          </div>
+    </div>
+
+    <div v-if="creationStep == 2" class="flex flex-col items-center justify-center w-full p-6 gap-4 relative">
+      <Button
+        @click="creationStep--"
+        class="absolute top-4 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm">
+          Terug
+      </Button>
+
+      <div class="w-full max-w-md flex flex-col gap-4">
+        <label for="Specialist" class="text-gray-700 font-medium">Selecteer een specialist voor uw afspraak</label>
+        <Select id="Specialist" :data="specialists" v-model="selectedSpecialistId" noLabel></Select>
+
+        <Button
+          @click="showTimeSlots()"
+          class="w-full max-w-xs mx-auto py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors">
+            Volgende
+        </Button>
+      </div>
+    </div>
+
+    <div v-if="creationStep == 3" class="flex flex-col items-center w-full p-6 gap-6">
+      <Button
+        @click="creationStep--"
+        class="absolute top-29 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm">
+          Terug
+      </Button>
+
+      <div class="flex items-center gap-4 mb-4 bg-red-50 rounded-lg p-3 shadow-sm">
+        <Button class="py-1 px-3 bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed" :disabled="!canGoPrevWeek" @click="prevWeek()">Vorige week</Button>
+
+        <p class="text-red-900 font-semibold text-center">{{ selectedMonth }} / {{ selectedYear }}</p>
+
+        <Button class="py-1 px-3 bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed" :disabled="!canGoNextWeek"  @click="nextWeek()">Volgende week</Button>
+      </div>
+
+      <div class="bg-white p-6 rounded-lg shadow-inner max-h-[80vh] overflow-y-auto w-full max-w-6xl mx-auto">
+        <div class="grid grid-cols-7 gap-3">
+          <DaySlot
+            v-for="day in weekDates"
+            :key="day.toISOString()"
+            :date="day"
+            :schedule="getScheduleForDate(day)"
+            :duration="appointmentDuration"
+            @select="(slot) => { handleSlotSelect(slot)}"
+          ></DaySlot>
         </div>
+      </div>
+    </div>
 
-        <div v-if="creationStep == 2" class="flex flex-col items-center justify-center w-full p-6 gap-4 relative">
-          <Button
-            @click="creationStep--"
-            class="absolute top-4 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm"
-          >
-            Terug
-          </Button>
+    <div v-if="creationStep == 4" class="flex flex-col items-center gap-4 p-6">
+      <Button @click="creationStep--" class="w-full max-w-xs py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors">
+        Terug
+      </Button>
 
-          <div class="w-full max-w-md flex flex-col gap-4 items-center">
-            <label for="Specialist" class="text-gray-700 font-medium">Selecteer een specialist voor uw afspraak</label>
-            <Select id="Specialist" :data="specialists" v-model="selectedSpecialistId" noLabel></Select>
+      <div class="flex items-center justify-center h-full">
+        <div class="w-full max-w-lg flex flex-col gap-6 bg-red-50 rounded-xl p-6 shadow-md">
 
-            <Button
-              @click="showTimeSlots()"
-              class="w-full max-w-xs py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
-            >
-              Volgende
-            </Button>
-          </div>
-        </div>
-
-        <div v-if="creationStep == 3" class="flex flex-col items-center w-full p-6 gap-6">
-          <Button
-            @click="creationStep--"
-            class="absolute top-29 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm"
-          >
-            Terug
-          </Button>
-
-
-          <div class="flex items-center gap-4 mb-4 bg-red-50 rounded-lg p-3 shadow-sm">
-            <Button class="py-1 px-3 bg-[#8B0000] hover:bg-red-700 text-white rounded-lg text-sm" @click="prevWeek()">Vorige week</Button>
-            <p class="text-red-900 font-semibold text-center">{{ selectedMonth }} / {{ selectedYear }}</p>
-            <Button class="py-1 px-3 bg-[#8B0000] hover:bg-red-700 text-white rounded-lg text-sm" @click="nextWeek()">Volgende week</Button>
-          </div>
-
-          <div
-            class="bg-gray-800/20 p-6 rounded-lg shadow-inner max-h-[80vh] overflow-y-auto w-full max-w-6xl mx-auto"
-          >
-            <div class="grid grid-cols-7 gap-3">
-              <DaySlot
-                v-for="day in weekDates"
-                :key="day.toISOString()"
-                :date="day"
-                :schedule="getScheduleForDate(day)"
-                :duration="appointmentDuration"
-                @select="(slot) => { handleSlotSelect(slot)}"
-              />
-            </div>
-          </div>
-          </div>
-
-        <div v-if="creationStep == 4" class="flex flex-col items-center gap-4 p-6">
-          <Button @click="creationStep--" class="w-full max-w-xs py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors">
-            Terug
-          </Button>
-
-          <div class="w-full max-w-md flex flex-col gap-2 bg-red-50 rounded-lg p-4 shadow-sm">
           <div>
-            <p class="font-semibold text-gray-700">De afspraak is voor:</p>
-            <p>{{ appointment.referral?.value ?? 'Nog niet gekozen' }}</p>
+            <p class="font-extrabold text-gray-800">De afspraak is voor:</p>
+            <p class="text-lg">{{ appointment.referral?.value ?? 'Nog niet gekozen' }}</p>
           </div>
+
           <div>
-            <p class="font-semibold text-gray-700">Uw specialist:</p>
-            <p>{{ appointment.specialist?.value ?? 'Nog niet gekozen' }}</p>
+            <p class="font-extrabold text-gray-800">Uw specialist:</p>
+            <p class="text-lg">{{ appointment.specialist?.value ?? 'Nog niet gekozen' }}</p>
           </div>
+
           <div>
-            <p class="font-semibold text-gray-700">Uw datum:</p>
-            <p>{{ appointment.date ? appointment.date.toLocaleDateString('nl-NL', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) : 'Nog niet gekozen' }}</p>
+            <p class="font-extrabold text-gray-800">Uw datum:</p>
+            <p class="text-lg">
+              {{ appointment.date ? appointment.date.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) : 'Nog niet gekozen'}}
+            </p>
           </div>
+
           <div>
-            <p class="font-semibold text-gray-700">Uw tijd:</p>
-            <p v-if="appointment.slot">
-              {{ appointment.slot.start.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }} -
+            <p class="font-extrabold text-gray-800">Uw tijd:</p>
+
+            <p v-if="appointment.slot" class="text-lg">
+              {{ appointment.slot.start.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }}
+              -
               {{ appointment.slot.end.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }}
             </p>
-            <p v-else>Nog niet gekozen</p>
+
+            <p v-else class="text-lg">Nog niet gekozen</p>
           </div>
-          <form @submit.prevent="submitAppointment">
-      <Button type="submit" class="mt-4 w-full max-w-xs py-3 bg-green-600 hover:bg-green-500 text-white font-bold rounded-lg transition-colors">
-        Bevestig Afspraak
-      </Button>
-    </form>
+
+          <form @submit.prevent="submitAppointment" class="pt-4">
+            <Button
+              type="submit"
+              class="w-full py-4 text-lg bg-green-600 hover:bg-green-500 text-white font-extrabold rounded-xl transition-colors"
+            >
+              Bevestig afspraak
+            </Button>
+          </form>
+
         </div>
-</div>
-    </main>
+      </div>
+    </div>
+  </main>
 </template>

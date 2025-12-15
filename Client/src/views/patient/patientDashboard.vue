@@ -1,26 +1,28 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <HeaderBar
-    title="Patiënt"
-    />
-    <button
-      type="button"
-      @click="$router.push('/patient/agenda')"
-      class="px-6 py-3 text-sm font-semibold
-             bg-red-600 text-white
-             rounded-lg shadow-md
-             hover:bg-red-500 hover:scale-105 transform
-             transition-all duration-200"
-    >
-      Agenda Inzien
-    </button>
+    <Header title="Patiënt">
+      <ButtonNavigation
+        type="button"
+        @click="$router.push('/patient/dashboard')">
+          Dashboard
+      </ButtonNavigation>
+
+      <ButtonNavigation
+        type="button"
+        @click="$router.push('/patient/agenda')">
+        Mijn agenda
+      </ButtonNavigation>
+
+      <ButtonNavigation
+        type="button"
+        @click="$router.push('/appointments/create')">
+          Afspraak maken
+      </ButtonNavigation>
+    </Header>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router';
-import HeaderBar from '@/components/HeaderBar.vue';
-
-const router = useRouter();
-
+import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
+import Header from '@/components/Header.vue';
 </script>

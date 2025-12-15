@@ -1,8 +1,8 @@
 ﻿﻿<template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <HeaderBar
+    <Header
     title="Huisarts"
-    />
+    ></Header>
 
   <button
     type="button"
@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import HeaderBar from '@/components/HeaderBar.vue';
+import Header from '@/components/Header.vue';
 
 const router = useRouter();
 
