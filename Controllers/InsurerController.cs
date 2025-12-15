@@ -35,7 +35,7 @@ public class InsurerController : ControllerBase
     [HttpGet]
     [Route("{id:int}")]
     [Authorize]
-    public async Task<ActionResult<InsurerFetchResponse>> GetEmployeeById([FromRoute] int id)
+    public async Task<ActionResult<InsurerFetchResponse>> GetInsurerById([FromRoute] int id)
     {
         var insurer = await _context.Insurer
             .Where(i => i.Id == id)
@@ -65,7 +65,7 @@ public class InsurerController : ControllerBase
     [HttpGet]
     [Route("all")]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<InsurerFetchResponse>>> GetEmployees()
+    public async Task<ActionResult<IEnumerable<InsurerFetchResponse>>> GetInsurers()
     {
         return Ok(await _context.Insurer
             .Select(i => new InsurerFetchResponse()
@@ -86,7 +86,7 @@ public class InsurerController : ControllerBase
     /// </returns>
     [HttpGet]
     [Route("simple-all")]
-    public async Task<ActionResult<IEnumerable<InsurerSimpleFetchResponse>>> GetEmployeesSimple()
+    public async Task<ActionResult<IEnumerable<InsurerSimpleFetchResponse>>> GetInsurersSimple()
     {
         return Ok(await _context.Insurer
             .Select(i => new InsurerSimpleFetchResponse()
@@ -106,7 +106,7 @@ public class InsurerController : ControllerBase
     [HttpGet]
     [Route("own")]
     [Authorize]
-    public async Task<ActionResult<InsurerFetchResponse>> GetUserOwn()
+    public async Task<ActionResult<InsurerFetchResponse>> GetInsurerOwn()
     {
         var user = await this.GetCurrentUserAsync(_context);
         if (user == null) return Unauthorized();
