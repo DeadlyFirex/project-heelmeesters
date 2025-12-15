@@ -1,41 +1,54 @@
 import { reactive, ref, onMounted } from 'vue'
-import axios from 'axios'
 import { useRouter } from 'vue-router'
+import http from '@/services/http'
 
-interface RegisterForm {
-  firstName: string
-  lastName: string
-  email: string
-  password: string
-  confirm_password: string
-  dateOfBirth: string
-  gender: string
-  bigNumber: string
-  generalPractitionerId?: number
-  insurerId?: number
+import { validateRegister } from '@/validators/RegisterValidator'
+import type { RegisterForm, RegisterRole, RegisterResponse } from '@/types/register'
+
+import type { Doctor } from '@/types/doctor'
+import type { Insurer } from '@/types/insurer'
+
+function buildPayload(form: RegisterForm, role: RegisterRole, selectedDoctor: number | null, selectedInsurer: number | null) {
+  const payload: Record<string, any> = {
+    firstName: form.firstName,
+    lastName: form.lastName,
+    email: form.email,
+    password: form.password,
+    gender: mapGender(form.gender)
+  }
+
+  if (role === 'Patiënt') {
+    payload.dateOfBirth = form.dateOfBirth
+    payload.generalPractitionerId = selectedDoctor
+    payload.insurerId = selectedInsurer
+  } else {
+    payload.bigNumber = form.bigNumber
+  }
+
+  return payload
 }
 
-interface RegisterResponse {
-  id: number
-  email: string
-  token: string
-  specialisms?: string[]
+function redirectByRole(role: RegisterRole, router: ReturnType<typeof useRouter>) {
+  if (role === 'Medewerker') {
+    router.push('/generalpractitioner/dashboard')
+  } else if (role === 'Patiënt') {
+    router.push('/patient/dashboard')
+  } else {
+    router.push('/dashboard')
+  }
 }
 
-interface Doctor {
-  id: number
-  name: string
-}
-
-interface Insurer {
-  id: number
-  name: string
+function mapGender(gender: string): number {
+  switch (gender) {
+    case 'Man': return 1;     // Male
+    case 'Vrouw': return 2;   // Female
+    case 'Anders': return 3;  // Weird
+    default: return 0;        // of throw Error
+  }
 }
 
 export function useRegister() {
-  const API_URL = 'http://localhost:8080/auth'
   const router = useRouter()
-
   const form = reactive<RegisterForm>({
     firstName: '',
     lastName: '',
@@ -47,8 +60,8 @@ export function useRegister() {
     bigNumber: ''
   })
 
-  const roles = ['Patiënt', 'Medewerker']
-  const role = ref<typeof roles[number]>('Patiënt')
+  const roles = ['Patiënt', 'Medewerker'] as const
+  const role = ref<RegisterRole>('Patiënt')
 
   const loading = ref(false)
   const errorMessage = ref<string | null>(null)
@@ -62,13 +75,14 @@ export function useRegister() {
   onMounted(async () => {
     try {
       const [gpRes, insurerRes] = await Promise.all([
-        axios.get<Doctor[]>('http://localhost:8080/employee/general-practitioners'),
-        axios.get<Insurer[]>('http://localhost:8080/employee/insurers')
+        http.get<Doctor[]>('/employee/filter-by/gp/simple-all'),
+        http.get<Insurer[]>('/insurer/simple-all')
       ])
+
       doctors.value = gpRes.data
       insurers.value = insurerRes.data
-    } catch (err: any) {
-      console.error('Error fetching data:', err)
+    } catch (err) {
+      console.error(err)
       errorMessage.value = 'Kon huisartsen of verzekeraars niet ophalen.'
     }
   })
@@ -76,90 +90,29 @@ export function useRegister() {
   async function register() {
     errorMessage.value = null
 
-      // Required field validations
-    if (!/^[A-Za-z\s'-]+$/.test(form.firstName)) {
-      errorMessage.value = 'Voornaam mag alleen letters, spaties, apostrof of streepje bevatten.'
-    }
-    if (!/^[A-Za-z\s'-]+$/.test(form.lastName)) {
-      errorMessage.value = 'Achternaam mag alleen letters, spaties, apostrof of streepje bevatten.'
-    }
+    const validationError = validateRegister(
+    form,
+    role.value,
+    selectedDoctor.value,
+    selectedInsurer.value
+  )
 
-    if (!form.email.trim()) {
-      errorMessage.value = 'E-mail is verplicht.'
-      return
-    } else if (!/^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(form.email)) {
-      errorMessage.value = 'Ongeldig e-mailadres.'
-      return
-    }
-
-    if (!form.password) {
-      errorMessage.value = 'Wachtwoord is verplicht.'
-      return
-    } else if (form.password.length < 8) {
-      errorMessage.value = 'Wachtwoord moet minimaal 8 tekens bevatten.'
-      return
-    } else if (!/[A-Z]/.test(form.password)) {
-      errorMessage.value = 'Wachtwoord moet minimaal één hoofdletter bevatten.'
-      return
-    } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(form.password)) {
-      errorMessage.value = 'Wachtwoord moet minimaal één speciaal teken bevatten.'
-      return
-    } else if (form.password !== form.confirm_password) {
-      errorMessage.value = 'Wachtwoorden komen niet overeen.'
-      return
-    }
-
-    if (!form.gender) {
-      errorMessage.value = 'Geslacht is verplicht.'
-      return
-    }
-
-    // Optional: BigNumber validation (bijvoorbeeld alleen cijfers)
-    if (form.bigNumber && !/^\d+$/.test(form.bigNumber)) {
-      errorMessage.value = 'BigNumber mag alleen cijfers bevatten.'
-      return
-    }
-
-    // Role-specific validations
-    if (role.value === 'Patiënt') {
-      if (!selectedDoctor.value) {
-        errorMessage.value = 'Kies een huisarts.'
-        return
-      }
-      if (!selectedInsurer.value) {
-        errorMessage.value = 'Kies een verzekeraar.'
-        return
-      }
-      if (!form.dateOfBirth) {
-        errorMessage.value = 'Geboortedatum is verplicht.'
-        return
-      } else if (new Date(form.dateOfBirth).getTime() > Date.now()) {
-        errorMessage.value = 'Geboortedatum kan niet in de toekomst liggen.'
-        return
-      }
-    }
+  if (validationError) {
+    errorMessage.value = validationError
+    return
+  }
 
     loading.value = true
-    const endpoint = role.value === 'Patiënt' ? '/register' : '/employee/register'
 
-    const payload: any = {
-      firstName: form.firstName,
-      lastName: form.lastName,
-      email: form.email,
-      password: form.password,
-      gender: form.gender
-    }
+    const endpoint =
+      role.value === 'Patiënt'
+        ? '/auth/register'
+        : '/auth/employee/register'
 
-    if (role.value === 'Patiënt') {
-      payload.dateOfBirth = form.dateOfBirth
-      payload.generalPractitionerId = selectedDoctor.value
-      payload.insurerId = selectedInsurer.value
-    } else {
-      payload.bigNumber = form.bigNumber
-    }
+    const payload = buildPayload(form, role.value, selectedDoctor.value, selectedInsurer.value)
 
     try {
-      const res = await axios.post<RegisterResponse>(API_URL + endpoint, payload)
+      const res = await http.post<RegisterResponse>(endpoint, payload)
 
       localStorage.setItem(
         'user',
@@ -171,11 +124,12 @@ export function useRegister() {
           role: role.value,
           bigNumber: form.bigNumber,
           token: res.data.token,
-          specialisms: res.data.specialisms || []
+          specialisms: res.data.specialisms ?? []
         })
       )
 
-      router.push('/dashboard')
+    redirectByRole(role.value, router)
+
     } catch (err: any) {
       console.error(err)
       errorMessage.value =

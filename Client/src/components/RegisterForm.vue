@@ -47,9 +47,9 @@
           <label class="block text-sm mb-1 font-medium">Kies huisarts</label>
           <select v-model="selectedDoctor" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900">
             <option disabled value="">Selecteer</option>
-            <option v-for="doc in doctors" :key="doc.id" :value="doc.id">
-              {{ doc.name }}
-            </option>
+              <option v-for="doc in doctors" :key="doc.id" :value="doc.id">
+                {{ doc.firstName }} {{ doc.lastName }}
+              </option>
           </select>
         </div>
 
