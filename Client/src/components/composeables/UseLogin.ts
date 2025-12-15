@@ -24,15 +24,36 @@ export function useLogin() {
         email: form.email,
         password: form.password
       })
-
+      console.log(res)
       // add id and email and token to localhost
-      localStorage.setItem('user', JSON.stringify({
-        id: res.data.id,
-        email: res.data.email,
-        token: res.data.token
-      }))
 
-      router.push('/dashboard')
+      // Zorg dat roles altijd een array van strings is
+  const roles: string[] = Array.isArray(res.data.roles)
+    ? res.data.roles
+    : Array.isArray(res.data.Roles)
+      ? res.data.Roles
+      : []
+
+  // Opslaan in localStorage met correcte casing
+  const user = {
+    id: res.data.Id || res.data.id,
+    email: res.data.Email || res.data.email,
+    token: res.data.Token || res.data.token,
+    roles: roles
+  }
+  localStorage.setItem('user', JSON.stringify(user))
+
+  // Role-based redirect
+  if (roles.includes('SPEC') || roles.includes('Specialist')) {
+    router.push('/specialist/dashboard')
+  } else if (roles.includes('GP')) {
+    router.push('/generalpractitioner/dashboard')
+  } else if(roles.includes('PAT')) {
+    router.push('patient/dashboard')
+  } else {
+    router.push('/dashboard')
+  }
+
     } catch (err: any) {
       console.error(err)
       errorMessage.value =

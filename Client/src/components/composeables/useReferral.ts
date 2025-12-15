@@ -30,7 +30,8 @@ interface ReferralRequest {
 
 export function useReferral() {
   const API_BASE_URL = 'http://localhost:8080'
-
+  const token = JSON.parse(localStorage.getItem('user') ?? '').token
+  const headers = {Authorization: `Bearer ${token}`,}
   const patients = ref<Patient[]>([])
   const selectedPatient = ref<number | null>(null)
   const loading = ref(false)
@@ -69,7 +70,7 @@ export function useReferral() {
     errorMessage.value = null
 
     try {
-      const res = await axios.get(`${API_BASE_URL}/treatment/specialism/${specialismId}`)
+      const res = await axios.get(`${API_BASE_URL}/treatment/by-specialism/${specialismId}`, {headers})
 
       // map backend treatment data to Treatment interface
       treatments.value = res.data.map((t: any) => ({
@@ -98,7 +99,7 @@ export function useReferral() {
     isSubmitting.value = true
     submitMessage.value = null
 
-    const data: ReferralRequest = {
+    const body: ReferralRequest = {
       patientId: selectedPatient.value!,
       treatmentId: selectedTreatment.value!,
       description: referralReason.value.trim()
@@ -106,7 +107,7 @@ export function useReferral() {
 
     try {
       // API call to referral/create
-      await axios.post(`${API_BASE_URL}/referral/create`, data)
+      await axios.post(`${API_BASE_URL}/referral/create`, body, {headers})
 
       submitMessage.value = 'Verwijzing succesvol opgeslagen!'
 
@@ -131,7 +132,7 @@ export function useReferral() {
     try {
       // fetch list of specialisms
       try {
-        const specialismsRes = await axios.get<Specialism[]>(`${API_BASE_URL}/employee/specialisms`)
+        const specialismsRes = await axios.get<Specialism[]>(`${API_BASE_URL}/specialism/all`,{ headers})
         specialisms.value = Array.isArray(specialismsRes.data) ? specialismsRes.data : []
       } catch (err: any) {
         console.error('Failed to fetch specialisms:', err?.response ?? err)
@@ -140,10 +141,6 @@ export function useReferral() {
       }
       // fetch patients (protected endpoint) - include token if present
       try {
-        const userJson = localStorage.getItem('user')
-        const token = userJson ? (JSON.parse(userJson).token as string | undefined) : undefined
-        const headers = token ? { Authorization: `Bearer ${token}` } : {}
-
         const patientsRes = await axios.get(`${API_BASE_URL}/employee/own/patients`, { headers })
 
         if (!Array.isArray(patientsRes.data)) {

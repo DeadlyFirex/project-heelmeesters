@@ -5,9 +5,22 @@
 
     <main class="flex-grow flex justify-center items-center p-4">
 
-      <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl flex flex-col md:flex-row justify-center overflow-hidden mx-auto">
-
+    <div class="relative w-full max-w-4xl bg-white rounded-3xl shadow-xl flex flex-col md:flex-row justify-center overflow-hidden mx-auto">
+      <button
+        type="button"
+        @click="$router.push('/generalpractitioner/dashboard')"
+        class="absolute top-6 left-6
+              px-4 py-2
+              bg-red-800 text-white text-sm font-semibold
+              rounded-full shadow-md
+              hover:bg-red-900 hover:shadow-lg
+              transition-all duration-200
+              focus:outline-none focus:ring-2 focus:ring-red-900 focus:ring-offset-2"
+      >
+        ← Dashboard
+      </button>
         <div class="w-full md:w-1/2 p-8 md:p-12 mx-auto text-black">
+
           <h3 class="text-2xl font-bold mb-6">Gegevens invullen</h3>
           <form class="space-y-5" @submit.prevent="submitReferral">
 

@@ -1,13 +1,16 @@
 <script lang="ts" setup>
 import Button from '@/components/Buttons/Button.vue';
 import DaySlot from '@/components/DaySlot.vue';
-import Header from '@/components/Header.vue';
+import HeaderBar from '@/components/HeaderBar.vue';
 import Select from '@/components/Inputs/Select.vue';
 import TimeSlot from '@/components/TimeSlot.vue';
 import router from '@/router';
 import { onMounted, ref, computed, watch } from 'vue';
+import axios from 'axios'
 
 const creationStep = ref(1)
+const token = JSON.parse(localStorage.getItem('user') ?? '').token
+const headers = {Authorization: `Bearer ${token}`,}
 
 const referrals = ref<{ id: number, value: string, specialism: number, treatment: number}[]>([]);
 const selectedReferralId = ref<number | null>(null);
@@ -42,20 +45,20 @@ const currentYear = currentDate.getFullYear();
 
 function getDateWeek() {
     const currentDate = new Date();
-    const januaryFirst = 
+    const januaryFirst =
         new Date(currentDate.getFullYear(), 0, 1);
-    const daysToNextMonday = 
-        (januaryFirst.getDay() === 1) ? 0 : 
+    const daysToNextMonday =
+        (januaryFirst.getDay() === 1) ? 0 :
         (7 - januaryFirst.getDay()) % 7;
-    const nextMonday = 
-        new Date(currentDate.getFullYear(), 0, 
+    const nextMonday =
+        new Date(currentDate.getFullYear(), 0,
         januaryFirst.getDate() + daysToNextMonday);
 
     const currentTime = currentDate.getTime();
     const nextMondayTime = nextMonday.getTime();
 
-    return (currentTime < nextMondayTime) ? 52 : 
-    (currentTime > nextMondayTime ? 
+    return (currentTime < nextMondayTime) ? 52 :
+    (currentTime > nextMondayTime ?
     Math.ceil((currentTime - nextMondayTime) / (24 * 3600 * 1000 * 7)) : 1);
 }
 
@@ -109,17 +112,15 @@ function prevWeek() {
 
 async function getReferrals(){
     try {
-        const res = await fetch(`http://localhost:8080/patient/${userId}/referral/available`);
-        
-        const data = await res.json();
-        
-        referrals.value = data.map((r: any) => ({
+        const res = await axios.get(`http://localhost:8080/referral/active/own`, {headers});
+        const Results = res.data.filter((r: any) => r.appointmentId === null)
+        referrals.value = Results.map((r: any) => ({
             id: r.id,
             value: r.description,
             specialism: r.specialismId,
             treatment: r.treatmentId
         }));
-    } 
+    }
     catch (e) {
         console.error(e);
     }
@@ -127,14 +128,13 @@ async function getReferrals(){
 
 async function getSpecialist(specialismId: number | null){
     try {
-      const res = await fetch(`http://localhost:8080/employee/specialist/${specialismId}`);
-      const data = await res.json();
-      
-      specialists.value = data.map((s: any) => ({
+      const res = await axios.get(`http://localhost:8080/employee/filter-by/specialism/${specialismId}`, {headers});
+
+      specialists.value = res.data.map((s: any) => ({
           id: s.id,
           value: `${s.firstName} ${s.lastName}`
       }));
-    } 
+    }
     catch (e) {
         console.error(e);
     }
@@ -152,11 +152,10 @@ const treatmentId = computed(() => {
 
 async function getDuration(treatmentId: number | null) {
   try {
-      const res = await fetch(`http://localhost:8080/treatment/${treatmentId}`);
-      const data = await res.json();
-      
-      appointmentDuration.value = data.duration;
-    } 
+      const res = await axios.get(`http://localhost:8080/treatment/${treatmentId}`, {headers});
+
+      appointmentDuration.value = res.data.duration;
+    }
     catch (e) {
         console.error(e);
     }
@@ -164,17 +163,16 @@ async function getDuration(treatmentId: number | null) {
 
 async function getSchedule(specialistId: number | null) {
   try {
-    const res = await fetch(`http://localhost:8080/appointment/specialist/${specialistId}`);
-    const events = await res.json()
+    const res = await axios.get(`http://localhost:8080/appointment/filter-by/specialist/${specialistId}`, {headers});
 
-    specialistSchedule.value = events.map((appointment: any) => {
+    specialistSchedule.value = res.data.map((appointment: any) => {
         return {
             start: appointment.start,
             end: appointment.end,
             description: appointment.treatmentDescription
         }
     })
-  } 
+  }
   catch (e) {
     console.error(e);
   }
@@ -220,19 +218,15 @@ async function submitAppointment() {
   }
 
   try {
-    const res = await fetch('http://localhost:8080/appointment/create', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dto)
-    })
+    const res = await axios.post('http://localhost:8080/appointment/create', dto, {headers})
 
-    if (!res.ok) {
-      const err = await res.json()
+    if (res.status != 201) {
+      const err = res.data
       alert('Fout bij het maken van de afspraak: ' + (err.error || 'Onbekende fout'))
       return
     }
 
-    router.push('/appointment/confirm')
+    router.push('/appointments/confirm')
   } catch (e) {
     console.error(e)
     alert('Er is iets misgegaan bij het maken van de afspraak')
@@ -246,15 +240,25 @@ onMounted(async () => {
 </script>
 
 <template>
-    <Header title="Patiënt"></Header>
+    <HeaderBar title="Patiënt" />
 
     <main class="flex w-screen">
         <div v-if="creationStep == 1" class="flex flex-col items-center justify-center w-full p-6 gap-4">
+          <div>
+        <Button
+          type="button"
+          variant="primary"
+          class="px-6 py-3"
+          @click="$router.push('/patient/agenda')"
+        >
+          <- Agenda
+        </Button>
+      </div>
           <div class="w-full max-w-md flex flex-col gap-4">
             <label for="Referral" class="text-gray-700 font-medium">Selecteer een doorverwijzing voor uw afspraak</label>
             <Select id="Referral" :data="referrals" v-model="selectedReferralId" noLabel></Select>
-            <Button 
-              @click="creationStep++; getSpecialist(specialismId)" 
+            <Button
+              @click="creationStep++; getSpecialist(specialismId)"
               class="w-full max-w-xs mx-auto py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
             >
               Volgende
@@ -263,8 +267,8 @@ onMounted(async () => {
         </div>
 
         <div v-if="creationStep == 2" class="flex flex-col items-center justify-center w-full p-6 gap-4 relative">
-          <Button 
-            @click="creationStep--" 
+          <Button
+            @click="creationStep--"
             class="absolute top-4 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm"
           >
             Terug
@@ -274,8 +278,8 @@ onMounted(async () => {
             <label for="Specialist" class="text-gray-700 font-medium">Selecteer een specialist voor uw afspraak</label>
             <Select id="Specialist" :data="specialists" v-model="selectedSpecialistId" noLabel></Select>
 
-            <Button 
-              @click="showTimeSlots()"  
+            <Button
+              @click="showTimeSlots()"
               class="w-full max-w-xs py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors"
             >
               Volgende
@@ -284,30 +288,30 @@ onMounted(async () => {
         </div>
 
         <div v-if="creationStep == 3" class="flex flex-col items-center w-full p-6 gap-6">
-          <Button 
-            @click="creationStep--" 
+          <Button
+            @click="creationStep--"
             class="absolute top-29 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm"
           >
             Terug
           </Button>
 
-  
+
           <div class="flex items-center gap-4 mb-4 bg-red-50 rounded-lg p-3 shadow-sm">
             <Button class="py-1 px-3 bg-[#8B0000] hover:bg-red-700 text-white rounded-lg text-sm" @click="prevWeek()">Vorige week</Button>
             <p class="text-red-900 font-semibold text-center">{{ selectedMonth }} / {{ selectedYear }}</p>
             <Button class="py-1 px-3 bg-[#8B0000] hover:bg-red-700 text-white rounded-lg text-sm" @click="nextWeek()">Volgende week</Button>
           </div>
 
-          <div 
+          <div
             class="bg-gray-800/20 p-6 rounded-lg shadow-inner max-h-[80vh] overflow-y-auto w-full max-w-6xl mx-auto"
           >
             <div class="grid grid-cols-7 gap-3">
-              <DaySlot 
-                v-for="day in weekDates" 
-                :key="day.toISOString()" 
-                :date="day" 
-                :schedule="getScheduleForDate(day)" 
-                :duration="appointmentDuration" 
+              <DaySlot
+                v-for="day in weekDates"
+                :key="day.toISOString()"
+                :date="day"
+                :schedule="getScheduleForDate(day)"
+                :duration="appointmentDuration"
                 @select="(slot) => { handleSlotSelect(slot)}"
               />
             </div>
@@ -335,7 +339,7 @@ onMounted(async () => {
           <div>
             <p class="font-semibold text-gray-700">Uw tijd:</p>
             <p v-if="appointment.slot">
-              {{ appointment.slot.start.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }} - 
+              {{ appointment.slot.start.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }} -
               {{ appointment.slot.end.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }}
             </p>
             <p v-else>Nog niet gekozen</p>

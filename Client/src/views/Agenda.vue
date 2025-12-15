@@ -6,8 +6,8 @@ import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import type { EventClickArg } from '@fullcalendar/core'
 import EventToast from '@/components/Toasts/EventToast.vue'
-import Header from '@/components/Header.vue'
-
+import HeaderBar from '@/components/HeaderBar.vue'
+import axios from 'axios'
 interface Ievent {
   title: string
   start: Date | undefined
@@ -16,6 +16,9 @@ interface Ievent {
 }
 
 const selectedEvent = ref<Ievent | null>(null)
+
+const token = JSON.parse(localStorage.getItem('user') ?? '').token
+const headers = {Authorization: `Bearer ${token}`,}
 
 const calendarOptions = ref({
   plugins: [timeGridPlugin, interactionPlugin],
@@ -45,27 +48,52 @@ const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).
 
 onMounted(async () => {
   const user = localStorage.getItem('user')!;
-  const res = await fetch(`http://localhost:8080/appointment/patient/${JSON.parse(user).id}`);
-  const eventsJSON = await res.json()
+  const res = await axios.get(`http://localhost:8080/appointment/filter-by/patient/${JSON.parse(user).id}`, {headers});
+  const eventsJSON = await res.data
+  console.log(eventsJSON)
+  const events: EventInput[] = eventsJSON.map((appointment: any) => ({
+    title: `Afspraak met specialist #${appointment.specialistId}`,
+    start: appointment.startTime,
+    end: appointment.endTime,
+    extendedProps: {
+      remark: appointment.remark,
+      result: appointment.result,
+      referralId: appointment.referralId
+    }
+}))
 
-  const events: Ievent[] = eventsJSON.map((appointment: any) => {
-    return {
-      title: appointment.specialistName,
-      start: appointment.start,
-      end: appointment.end,
-      description: appointment.treatmentDescription
-    } as EventInput
-  })
-
-  calendarOptions.value.events = events
+calendarOptions.value.events = events
 })
 </script>
 
 <template>
-  <Header title="Patiënt" class="h-24" />
+  <HeaderBar title="Patiënt" class="h-24" />
 
   <main class="w-screen flex flex-col items-center p-6">
     <div class="w-full max-w-5xl relative">
+      <button
+        type="button"
+        @click="$router.push('/appointments/create')"
+        class="px-4 py-2 text-sm font-semibold
+              bg-red-800 text-white
+              rounded-full
+              hover:bg-red-700
+              transition-colors duration-200"
+      >
+        Afspraak maken
+      </button>
+
+      <button
+        type="button"
+        @click="$router.push('/patient/dashboard')"
+        class="px-4 py-2 text-sm font-semibold
+              bg-red-800 text-white
+              rounded-full
+              hover:bg-red-700
+              transition-colors duration-200"
+      >
+        Dashboard
+      </button>
       <FullCalendar :options="calendarOptions" />
 
       <EventToast

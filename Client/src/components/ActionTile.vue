@@ -39,14 +39,3 @@ const handleClick = () => {
 <style scoped>
 /* Deze sectie is leeg gelaten omdat de stijlen nu in Tailwind staan. */
 </style>
-const props = defineProps<{
-  title: string;
-  description: string;
-  routeName: string;
-}>();
-
-const emit = defineEmits(['clickAction']);
-const handleClick = () => {
-  emit('clickAction', props.routeName);
-};
-</script>
