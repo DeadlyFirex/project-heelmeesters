@@ -18,7 +18,7 @@
   {
     "Id": 3,
     "Code": "Z0003",
-    "SpecialismId": 1,
+    "SpecialismId": 4,
     "Description": "Consult longen B",
     "Duration": 30,
     "Cost": 117
@@ -26,7 +26,7 @@
   {
     "Id": 4,
     "Code": "Z0004",
-    "SpecialismId": 1,
+    "SpecialismId": 5,
     "Description": "Consult ogen uitgebreid",
     "Duration": 45,
     "Cost": 114
@@ -34,7 +34,7 @@
   {
     "Id": 5,
     "Code": "Z0005",
-    "SpecialismId": 1,
+    "SpecialismId": 6,
     "Description": "Consult oren A",
     "Duration": 45,
     "Cost": 65
@@ -66,7 +66,7 @@
   {
     "Id": 9,
     "Code": "Z0009",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Operatie huid reconstructie",
     "Duration": 60,
     "Cost": 2739
@@ -98,7 +98,7 @@
   {
     "Id": 13,
     "Code": "Z0013",
-    "SpecialismId": 1,
+    "SpecialismId": 4,
     "Description": "Controle longen algemeen",
     "Duration": 45,
     "Cost": 72
@@ -106,7 +106,7 @@
   {
     "Id": 14,
     "Code": "Z0014",
-    "SpecialismId": 1,
+    "SpecialismId": 5,
     "Description": "Controle ogen infectie",
     "Duration": 45,
     "Cost": 96
@@ -114,7 +114,7 @@
   {
     "Id": 15,
     "Code": "Z0015",
-    "SpecialismId": 1,
+    "SpecialismId": 6,
     "Description": "Controle oren uitgebreid",
     "Duration": 60,
     "Cost": 150
@@ -122,7 +122,7 @@
   {
     "Id": 16,
     "Code": "Z0016",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan hoofd uitgebreid",
     "Duration": 30,
     "Cost": 609
@@ -130,7 +130,7 @@
   {
     "Id": 17,
     "Code": "Z0017",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan knie algemeen",
     "Duration": 45,
     "Cost": 223
@@ -138,7 +138,7 @@
   {
     "Id": 18,
     "Code": "Z0018",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan rug algemeen",
     "Duration": 45,
     "Cost": 314
@@ -146,7 +146,7 @@
   {
     "Id": 19,
     "Code": "Z0019",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan hart P",
     "Duration": 30,
     "Cost": 728
@@ -154,7 +154,7 @@
   {
     "Id": 20,
     "Code": "Z0020",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan buik O",
     "Duration": 30,
     "Cost": 395
@@ -162,7 +162,7 @@
   {
     "Id": 21,
     "Code": "Z0021",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan hoofd Z",
     "Duration": 45,
     "Cost": 682
@@ -170,7 +170,7 @@
   {
     "Id": 22,
     "Code": "Z0022",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan knie U",
     "Duration": 45,
     "Cost": 616
@@ -178,7 +178,7 @@
   {
     "Id": 23,
     "Code": "Z0023",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan rug A",
     "Duration": 45,
     "Cost": 378
@@ -186,7 +186,7 @@
   {
     "Id": 24,
     "Code": "Z0024",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan hart L",
     "Duration": 45,
     "Cost": 793
@@ -194,7 +194,7 @@
   {
     "Id": 25,
     "Code": "Z0025",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan buik O",
     "Duration": 60,
     "Cost": 448
@@ -202,7 +202,7 @@
   {
     "Id": 26,
     "Code": "Z0026",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek algemeen S",
     "Duration": 15,
     "Cost": 55
@@ -210,7 +210,7 @@
   {
     "Id": 27,
     "Code": "Z0027",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek hormonen G",
     "Duration": 30,
     "Cost": 92
@@ -218,7 +218,7 @@
   {
     "Id": 28,
     "Code": "Z0028",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek infecties V",
     "Duration": 15,
     "Cost": 71
@@ -226,7 +226,7 @@
   {
     "Id": 29,
     "Code": "Z0029",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek suiker I",
     "Duration": 60,
     "Cost": 98
@@ -234,7 +234,7 @@
   {
     "Id": 30,
     "Code": "Z0030",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek cholesterol J",
     "Duration": 45,
     "Cost": 38
@@ -242,7 +242,7 @@
   {
     "Id": 31,
     "Code": "Z0031",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie knie O",
     "Duration": 15,
     "Cost": 43
@@ -250,7 +250,7 @@
   {
     "Id": 32,
     "Code": "Z0032",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie rug A",
     "Duration": 45,
     "Cost": 70
@@ -258,7 +258,7 @@
   {
     "Id": 33,
     "Code": "Z0033",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie schouder A",
     "Duration": 30,
     "Cost": 101
@@ -266,7 +266,7 @@
   {
     "Id": 34,
     "Code": "Z0034",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie heup U",
     "Duration": 60,
     "Cost": 103
@@ -274,7 +274,7 @@
   {
     "Id": 35,
     "Code": "Z0035",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie nek A",
     "Duration": 15,
     "Cost": 93
@@ -362,7 +362,7 @@
   {
     "Id": 46,
     "Code": "Z0046",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging arm infectie",
     "Duration": 30,
     "Cost": 55
@@ -370,7 +370,7 @@
   {
     "Id": 47,
     "Code": "Z0047",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging been infectie",
     "Duration": 30,
     "Cost": 111
@@ -378,7 +378,7 @@
   {
     "Id": 48,
     "Code": "Z0048",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging hoofd infectie",
     "Duration": 30,
     "Cost": 33
@@ -386,7 +386,7 @@
   {
     "Id": 49,
     "Code": "Z0049",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging buik infectie",
     "Duration": 60,
     "Cost": 56
@@ -394,7 +394,7 @@
   {
     "Id": 50,
     "Code": "Z0050",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging rug infectie",
     "Duration": 60,
     "Cost": 103
@@ -402,7 +402,7 @@
   {
     "Id": 51,
     "Code": "Z0051",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie rug U",
     "Duration": 15,
     "Cost": 100
@@ -410,7 +410,7 @@
   {
     "Id": 52,
     "Code": "Z0052",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie schouder U",
     "Duration": 60,
     "Cost": 79
@@ -418,7 +418,7 @@
   {
     "Id": 53,
     "Code": "Z0053",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging rug algemeen",
     "Duration": 60,
     "Cost": 130
@@ -450,7 +450,7 @@
   {
     "Id": 57,
     "Code": "Z0057",
-    "SpecialismId": 1,
+    "SpecialismId": 5,
     "Description": "Consult ogen algemeen",
     "Duration": 15,
     "Cost": 126
@@ -466,7 +466,7 @@
   {
     "Id": 59,
     "Code": "Z0059",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan buik B",
     "Duration": 30,
     "Cost": 222
@@ -482,7 +482,7 @@
   {
     "Id": 61,
     "Code": "Z0061",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan hoofd algemeen",
     "Duration": 15,
     "Cost": 616
@@ -490,7 +490,7 @@
   {
     "Id": 62,
     "Code": "Z0062",
-    "SpecialismId": 1,
+    "SpecialismId": 4,
     "Description": "Controle longen uitgebreid",
     "Duration": 60,
     "Cost": 181
@@ -498,7 +498,7 @@
   {
     "Id": 63,
     "Code": "Z0063",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek algemeen U",
     "Duration": 60,
     "Cost": 68
@@ -506,7 +506,7 @@
   {
     "Id": 64,
     "Code": "Z0064",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging arm algemeen",
     "Duration": 30,
     "Cost": 65
@@ -538,7 +538,7 @@
   {
     "Id": 68,
     "Code": "Z0068",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan knie S",
     "Duration": 15,
     "Cost": 719
@@ -546,7 +546,7 @@
   {
     "Id": 69,
     "Code": "Z0069",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging been algemeen",
     "Duration": 15,
     "Cost": 96
@@ -554,7 +554,7 @@
   {
     "Id": 70,
     "Code": "Z0070",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Operatie huid laserchirurgie",
     "Duration": 60,
     "Cost": 2818
@@ -578,7 +578,7 @@
   {
     "Id": 73,
     "Code": "Z0073",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek cholesterol D",
     "Duration": 45,
     "Cost": 42
@@ -602,7 +602,7 @@
   {
     "Id": 76,
     "Code": "Z0076",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan rug C",
     "Duration": 60,
     "Cost": 482
@@ -610,7 +610,7 @@
   {
     "Id": 77,
     "Code": "Z0077",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek hormonen N",
     "Duration": 30,
     "Cost": 52
@@ -634,7 +634,7 @@
   {
     "Id": 80,
     "Code": "Z0080",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan hart A",
     "Duration": 30,
     "Cost": 781
@@ -642,7 +642,7 @@
   {
     "Id": 81,
     "Code": "Z0081",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie heup A",
     "Duration": 30,
     "Cost": 118
@@ -650,7 +650,7 @@
   {
     "Id": 82,
     "Code": "Z0082",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan knie uitgebreid",
     "Duration": 60,
     "Cost": 441
@@ -666,7 +666,7 @@
   {
     "Id": 84,
     "Code": "Z0084",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan buik W",
     "Duration": 30,
     "Cost": 453
@@ -674,7 +674,7 @@
   {
     "Id": 85,
     "Code": "Z0085",
-    "SpecialismId": 1,
+    "SpecialismId": 4,
     "Description": "Consult longen AS",
     "Duration": 30,
     "Cost": 76
@@ -682,7 +682,7 @@
   {
     "Id": 86,
     "Code": "Z0086",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan hoofd E",
     "Duration": 60,
     "Cost": 572
@@ -690,7 +690,7 @@
   {
     "Id": 87,
     "Code": "Z0087",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie knie J",
     "Duration": 15,
     "Cost": 69
@@ -698,7 +698,7 @@
   {
     "Id": 88,
     "Code": "Z0088",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging buik algemeen",
     "Duration": 60,
     "Cost": 66
@@ -706,7 +706,7 @@
   {
     "Id": 89,
     "Code": "Z0089",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "MRI-scan rug uitgebreid",
     "Duration": 60,
     "Cost": 598
@@ -730,7 +730,7 @@
   {
     "Id": 92,
     "Code": "Z0092",
-    "SpecialismId": 1,
+    "SpecialismId": 12,
     "Description": "Fysiotherapie nek U",
     "Duration": 60,
     "Cost": 102
@@ -738,7 +738,7 @@
   {
     "Id": 93,
     "Code": "Z0093",
-    "SpecialismId": 1,
+    "SpecialismId": 10,
     "Description": "CT-scan hart K",
     "Duration": 15,
     "Cost": 501
@@ -746,7 +746,7 @@
   {
     "Id": 94,
     "Code": "Z0094",
-    "SpecialismId": 1,
+    "SpecialismId": 5,
     "Description": "Controle ogen algemeen",
     "Duration": 30,
     "Cost": 167
@@ -754,7 +754,7 @@
   {
     "Id": 95,
     "Code": "Z0095",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek suiker T",
     "Duration": 15,
     "Cost": 48
@@ -762,7 +762,7 @@
   {
     "Id": 96,
     "Code": "Z0096",
-    "SpecialismId": 1,
+    "SpecialismId": 6,
     "Description": "Controle oren algemeen",
     "Duration": 15,
     "Cost": 138
@@ -770,7 +770,7 @@
   {
     "Id": 97,
     "Code": "Z0097",
-    "SpecialismId": 1,
+    "SpecialismId": 9,
     "Description": "Wondverzorging hoofd algemeen",
     "Duration": 15,
     "Cost": 46
@@ -794,7 +794,7 @@
   {
     "Id": 100,
     "Code": "Z0100",
-    "SpecialismId": 1,
+    "SpecialismId": 11,
     "Description": "Bloedonderzoek infecties U",
     "Duration": 60,
     "Cost": 37

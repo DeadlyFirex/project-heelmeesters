@@ -1,50 +1,74 @@
 [
   {
     "Id": 1,
-    "Name": "General care",
-    "Description": "Primary and routine patient care",
-    "Code": "GENR"
+    "Name": "Algemeen",
+    "Description": "Primaire en routine behandeling van patienten",
+    "Code": "ALGM"
   },
   {
     "Id": 2,
-    "Name": "Cardiology",
-    "Description": "Diagnosis and treatment of heart conditions",
+    "Name": "Cardiologie",
+    "Description": "Diagnose en behandeling van aandoeningen aan het hart",
     "Code": "CARD"
   },
   {
     "Id": 3,
-    "Name": "Dermatology",
-    "Description": "Treatment of skin, hair and nail disorders",
+    "Name": "Dermatologie",
+    "Description": "Diagnose en behandeling van huid, haar en nagel",
     "Code": "DERM"
   },
   {
     "Id": 4,
-    "Name": "Neurology",
-    "Description": "Disorders of the nervous system",
+    "Name": "Longgeneeskunde",
+    "Description": "Diagnose en behandeling van aandoeningen aan de longen",
     "Code": "NEUR"
   },
   {
     "Id": 5,
-    "Name": "Pediatrics",
-    "Description": "Medical care for infants, children, and adolescents",
-    "Code": "PEDI"
+    "Name": "Oogheelkunde",
+    "Description": "Diagnose en behandeling van ziektes van het oog",
+    "Code": "OOGH"
   },
   {
     "Id": 6,
-    "Name": "Oncology",
-    "Description": "Diagnosis and treatment of cancer",
-    "Code": "ONCO"
+    "Name": "KNO",
+    "Description": "Diagnose en behandeling van aandoeningen aan keel, neus en oor",
+    "Code": "KNOG"
   },
   {
     "Id": 7,
-    "Name": "Orthopedics",
-    "Description": "Musculoskeletal system disorders",
+    "Name": "Orthopedie",
+    "Description": "Diagnose en behandeling van aandoeningen aan botten, gewrichten, spieren, pezen en banden",
     "Code": "ORTH"
   },
   {
     "Id": 8,
-    "Name": "Psychiatry",
-    "Description": "Mental health and emotional disorders",
+    "Name": "Psychiatrie",
+    "Description": "Diagnose en behandeling van mentale aandoeningen en klachten",
     "Code": "PSYC"
+  },
+  {
+    "Id": 9,
+    "Name": "Chirurgie",
+    "Description": "Behandeling van aandoeningen, verwondingen en tumoren door middel van handmatige en instrumentele technieken",
+    "Code": "CHIR"
+  },
+  {
+    "Id": 10,
+    "Name": "Radiologie",
+    "Description": "Gebruik van beeldvormende technieken om ziektes, letsels en aandoeningen te diagnosticeren",
+    "Code": "RADI"
+  },
+  {
+    "Id": 11,
+    "Name": "Laboratoriumgeneeskunde",
+    "Description": "Analyse van lichaamsvloeistoffen, door middel van laboratoriumonderzoeken",
+    "Code": "LABO"
+  },
+  {
+    "Id": 12,
+    "Name": "Revalidatiegeneeskunde",
+    "Description": "Voorkomen en verminderen van de gevolgen van ziekte, lichamelijk letsel en aangeboren afwijkingen",
+    "Code": "REVA"
   }
 ]
