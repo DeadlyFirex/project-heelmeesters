@@ -24,10 +24,10 @@
              class="min-w-full border border-gray-200 rounded-lg overflow-hidden text-sm">
         <thead class="bg-gray-100">
           <tr>
-            <th class="px-4 py-2 text-left">Id</th>
+            <th class="px-4 py-2 text-left">Declaratie-Id</th>
+            <th class="px-4 py-2 text-left">Patiënt</th>
             <th class="px-4 py-2 text-left">Verzekeraar</th>
             <th class="px-4 py-2 text-left">Aangemaakt op</th>
-            <th class="px-4 py-2 text-left">Status</th>
             <th class="px-4 py-2 text-left">Ingediend op</th>
           </tr>
         </thead>
@@ -43,13 +43,13 @@
             ]">
             <td class="px-4 py-2">{{ declaration.id }}</td>
             <td class="px-4 py-2">
+              {{ declaration.patientFirstName }} {{ declaration.patientLastName }}
+            </td>
+            <td class="px-4 py-2">
               {{ declaration.insurer ?? 'Onbekend' }}
             </td>
             <td class="px-4 py-2">
               {{ formatDate(declaration.createdAt) }}
-            </td>
-            <td class="px-4 py-2">
-              {{ declaration.status }}
             </td>
             <td class="px-4 py-2">
               {{
@@ -66,21 +66,27 @@
         Geen declaraties gevonden.
       </div>
 
-      <div v-if="selectedDeclaration" class="mt-8 border-t border-gray-200 pt-6">
+      <div v-if="selectedDeclaration"
+           class="mt-8 border-t border-gray-200 pt-6">
         <h2 class="text-lg font-semibold mb-2">Details</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 text-sm">
-          <p><span class="font-semibold">Id:</span> {{ selectedDeclaration.id }}</p>
           <p>
-            <span class="font-semibold">Patiënt:</span>
-            {{ selectedDeclaration.patientId }}
+            <span class="font-semibold">Declaratie-Id:</span>
+            {{ selectedDeclaration.id }}
           </p>
           <p>
-            <span class="font-semibold">Afspraak:</span>
-            {{ selectedDeclaration.appointmentId }}
+            <span class="font-semibold">Patiënt:</span>
+            {{ selectedDeclaration.patientFirstName }}
+            {{ selectedDeclaration.patientLastName }}
+          </p>
+          <p>
+            <span class="font-semibold">Patiënt-email:</span>
+            {{ selectedDeclaration.patientEmail }}
           </p>
           <p>
             <span class="font-semibold">Specialist:</span>
-            {{ selectedDeclaration.specialistId }}
+            {{ selectedDeclaration.specialistFirstName }}
+            {{ selectedDeclaration.specialistLastName }}
           </p>
           <p>
             <span class="font-semibold">Verzekeraar:</span>
@@ -97,10 +103,6 @@
                 ? formatDate(selectedDeclaration.submittedAt)
                 : 'Nog niet ingediend'
             }}
-          </p>
-          <p>
-            <span class="font-semibold">Status:</span>
-            {{ selectedDeclaration.status }}
           </p>
         </div>
 
@@ -120,14 +122,17 @@
             <tr v-for="line in selectedDeclaration.lines"
                 :key="line.id"
                 class="border-t border-gray-200">
-              <td class="px-4 py-2">{{ line.treatmentId }}</td>
-              <td class="px-4 py-2">{{ line.description }}</td>
+              <td class="px-4 py-2">
+                {{ line.treatmentId }}
+              </td>
+              <td class="px-4 py-2">
+                {{ line.description }}
+              </td>
             </tr>
           </tbody>
         </table>
 
-        <div v-else
-             class="text-gray-500 text-sm mt-2">
+        <div v-else class="text-gray-500 text-sm mt-2">
           Geen deelbehandelingen gevonden.
         </div>
       </div>
@@ -150,11 +155,14 @@
   interface Declaration {
     id: number
     patientId: number
-    appointmentId: number
+    patientFirstName: string
+    patientLastName: string
+    patientEmail: string
     specialistId: number
+    specialistFirstName: string
+    specialistLastName: string
     insurerId: number
     insurer: string
-    status: string
     createdAt: string
     submittedAt: string | null
     lines: DeclarationLine[]

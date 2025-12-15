@@ -2,20 +2,16 @@
   {
     "Id": 1,
     "PatientId": 1,
-    "AppointmentId": 1,
     "SpecialistId": 5,
     "InsurerId": 1,
-    "Status": "Goedgekeurd",
     "CreatedAt": "2025-12-12T00:00:00Z",
     "SubmittedAt": null
   },
   {
     "Id": 2,
     "PatientId": 2,
-    "AppointmentId": 2,
     "SpecialistId": 6,
     "InsurerId": 2,
-    "Status": "Ingediend",
     "CreatedAt": "2025-12-12T00:00:00Z",
     "SubmittedAt": null
   }
