@@ -16,6 +16,8 @@ const slotHeight = computed(() => (props.duration ?? 0) * 2)
 
 function handleClick() {
   emit('select', { start: props.startTime, end: props.endTime })
+
+  console.log({ start: props.startTime, end: props.endTime })
 }
 </script>
 

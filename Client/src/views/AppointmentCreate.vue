@@ -136,7 +136,7 @@ function prevWeek() {
 
 async function getReferrals(){
     try {
-        const res = await axios.get(`http://localhost:8080/referral/active/own`, {headers});
+        const res = await axios.get(`${API_BASE_URL}/referral/active/own`, {headers});
         const Results = res.data.filter((r: any) => r.appointmentId === null)
         referrals.value = Results.map((r: any) => ({
             id: r.id,
@@ -234,10 +234,12 @@ async function submitAppointment() {
     return
   }
 
+  const start = new Date(appointment.value.slot.start.getTime() + (60 * 60 * 1000))
+
   const dto = {
     ReferralId: appointment.value.referral.id,
     SpecialistId: appointment.value.specialist.id,
-    StartTime: appointment.value.slot.start,
+    StartTime: start,
     Remark: ''
   }
 
@@ -258,10 +260,11 @@ async function submitAppointment() {
 }
 
 onMounted(async () => {
-    getReferrals()
-
-
-
+  getReferrals()
+  
+    const treatmentsResponse = await axios.get(`${API_BASE_URL}/treatment/all`, {headers});
+  const treatments = treatmentsResponse.data;
+  localStorage.setItem('treatments', JSON.stringify(treatments));
 });
 </script>
 
@@ -354,49 +357,50 @@ onMounted(async () => {
       </div>
     </div>
 
-    <div v-if="creationStep == 4" class="flex flex-col items-center gap-4 p-6">
-      <Button @click="creationStep--" class="w-full max-w-xs py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors">
-        Terug
+    <div v-if="creationStep == 4" class="w-full flex flex-col items-center gap-4 p-6">
+      <Button
+        @click="creationStep--"
+        class="absolute top-29 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm">
+          Terug
       </Button>
 
-      <div class="flex items-center justify-center h-full">
+      <div class="w-full flex items-center justify-center h-full pt-34">
         <div class="w-full max-w-lg flex flex-col gap-6 bg-red-50 rounded-xl p-6 shadow-md">
 
           <div>
-            <p class="font-extrabold text-gray-800">De afspraak is voor:</p>
-            <p class="text-lg">{{ appointment.referral?.value ?? 'Nog niet gekozen' }}</p>
+            <p class="font-black text-xl">De afspraak is voor</p>
+            <p class="text-m">{{ appointment.referral?.value ?? 'Nog niet gekozen' }}</p>
           </div>
 
           <div>
-            <p class="font-extrabold text-gray-800">Uw specialist:</p>
-            <p class="text-lg">{{ appointment.specialist?.value ?? 'Nog niet gekozen' }}</p>
+            <p class="font-black text-xl">Uw specialist</p>
+            <p class="text-m">{{ appointment.specialist?.value ?? 'Nog niet gekozen' }}</p>
           </div>
 
           <div>
-            <p class="font-extrabold text-gray-800">Uw datum:</p>
-            <p class="text-lg">
+            <p class="font-black text-xl">Uw datum</p>
+            <p class="text-m">
               {{ appointment.date ? appointment.date.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) : 'Nog niet gekozen'}}
             </p>
           </div>
 
           <div>
-            <p class="font-extrabold text-gray-800">Uw tijd:</p>
+            <p class="font-black text-xl">Uw tijd</p>
 
-            <p v-if="appointment.slot" class="text-lg">
+            <p v-if="appointment.slot" class="text-m">
               {{ appointment.slot.start.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }}
               -
               {{ appointment.slot.end.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }}
             </p>
 
-            <p v-else class="text-lg">Nog niet gekozen</p>
+            <p v-else class="text-m">Nog niet gekozen</p>
           </div>
 
           <form @submit.prevent="submitAppointment" class="pt-4">
             <Button
               type="submit"
-              class="w-full py-4 text-lg bg-green-600 hover:bg-green-500 text-white font-extrabold rounded-xl transition-colors"
-            >
-              Bevestig afspraak
+              class="w-full py-4 text-lg bg-green-600 hover:bg-green-500 text-white font-extrabold rounded-xl transition-colors">
+                Bevestig afspraak
             </Button>
           </form>
 

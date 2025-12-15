@@ -50,6 +50,7 @@ const slots = computed(() => {
 
 function handleSlotSelect(slot: { start: Date, end: Date }) {
     emit('select', { ...slot, date: props.date })
+    console.log({ ...slot, date: props.date })
 }
 </script>
 
