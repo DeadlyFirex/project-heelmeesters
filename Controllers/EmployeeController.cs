@@ -140,6 +140,21 @@ public class EmployeeController : ControllerBase
             }).ToListAsync());
     }
     
+    // GET /employee/filter-by/gp/simple-all
+    [HttpGet]
+    [Route("filter-by/gp/simple-all")]
+    public async Task<ActionResult<EmployeeSimpleFetchResponse>> GetEmployeesFilterByGpSimple()
+    {
+        return Ok(await _context.Employee
+            .Where(e => e.Specializations.Any(s => s.Id == (int) EmployeeSpecialismEnum.GeneralCare))
+            .Select(u => new EmployeeSimpleFetchResponse
+            {
+                Id = u.Id,
+                FirstName = u.User!.FirstName,
+                LastName = u.User!.LastName,
+            }).ToListAsync());
+    }
+    
     // GET /employee/own
     /// <summary>
     /// Fetches the current user's employee record.

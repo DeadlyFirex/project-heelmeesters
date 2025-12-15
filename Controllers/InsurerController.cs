@@ -77,6 +77,25 @@ public class InsurerController : ControllerBase
             }).ToListAsync());
     }
     
+    // GET /insurer/simple-all
+    /// <summary>
+    /// Fetches all basic insurer information.
+    /// </summary>
+    /// <returns>
+    /// HTTP 200 with List[<see cref="InsurerSimpleFetchResponse"/>]
+    /// </returns>
+    [HttpGet]
+    [Route("simple-all")]
+    public async Task<ActionResult<IEnumerable<InsurerSimpleFetchResponse>>> GetEmployeesSimple()
+    {
+        return Ok(await _context.Insurer
+            .Select(i => new InsurerSimpleFetchResponse()
+            {
+                Id = i.Id,
+                Name = i.Name,
+            }).ToListAsync());
+    }
+    
     // GET /insurer/own
     /// <summary>
     /// Fetches the current user's insurer.
