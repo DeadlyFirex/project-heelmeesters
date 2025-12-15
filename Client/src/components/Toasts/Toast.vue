@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { onMounted, onBeforeUnmount, computed } from 'vue'
+import { onMounted, onBeforeUnmount } from 'vue'
 
 // Props inclusief optionele x/y posities
 const props = defineProps<{
@@ -31,12 +31,12 @@ function close() {
 <template>
   <div class="z-50">
     <div
-      class="flex items-center justify-between bg-white border border-black text-black px-4 py-3 rounded-lg shadow-md min-w-[220px] max-w-xs transition transform duration-300 ease-out animate-fade-in"
+      class="relative flex items-center justify-between bg-white border border-black text-black px-4 py-3 rounded-lg shadow-md min-w-[220px] max-w-xs transition transform duration-300 ease-out animate-fade-in"
     >
       <slot></slot>
       <button
         :v-if="!autoclose"
-        class="ml-3 text-black font-bold text-lg hover:opacity-70 transition"
+        class="absolute top-2 right-2 text-black font-bold text-lg hover:opacity-70 transition"
         @click="close"
         aria-label="Close"
       >

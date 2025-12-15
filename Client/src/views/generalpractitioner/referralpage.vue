@@ -90,7 +90,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import HeaderBar from "@/components/HeaderBar.vue";
+import Header from "@/components/Header.vue";
 import { useReferral } from '../../components/composeables/useReferral.ts';
 
   const {
