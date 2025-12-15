@@ -58,6 +58,8 @@ nunit-*.xml
 .idea/
 .vs/
 .vscode/
+.postman/
+postman/
 
 # Databases
 *.db

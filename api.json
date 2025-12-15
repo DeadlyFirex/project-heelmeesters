@@ -529,6 +529,35 @@
         }
       }
     },
+    "/employee/filter-by/gp/simple-all": {
+      "get": {
+        "tags": [
+          "Employee"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeSimpleFetchResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeSimpleFetchResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeSimpleFetchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/employee/own": {
       "get": {
         "tags": [
@@ -755,6 +784,44 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/InsurerFetchResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/insurer/simple-all": {
+      "get": {
+        "tags": [
+          "Insurer"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InsurerSimpleFetchResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InsurerSimpleFetchResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InsurerSimpleFetchResponse"
                   }
                 }
               }
@@ -1509,6 +1576,29 @@
         },
         "additionalProperties": false
       },
+      "EmployeeSimpleFetchResponse": {
+        "required": [
+          "firstName",
+          "id",
+          "lastName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "EmployeeSpecialismFetchResponse": {
         "required": [
           "code",
@@ -1559,6 +1649,24 @@
             "nullable": true
           },
           "email": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "InsurerSimpleFetchResponse": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
             "type": "string",
             "nullable": true
           }
@@ -1693,6 +1801,7 @@
       },
       "ReferralFetchResponse": {
         "required": [
+          "appointmentId",
           "createdAt",
           "description",
           "generalPractitionerId",
@@ -1730,6 +1839,11 @@
           "specialismId": {
             "type": "integer",
             "format": "int32"
+          },
+          "appointmentId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1768,6 +1882,9 @@
         "additionalProperties": false
       },
       "UserAuthenticationResponse": {
+        "required": [
+          "roles"
+        ],
         "type": "object",
         "properties": {
           "id": {
@@ -1776,6 +1893,13 @@
           },
           "email": {
             "type": "string",
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           },
           "token": {
