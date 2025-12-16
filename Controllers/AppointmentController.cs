@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Form;
 using project_heelmeesters.Server.Models.Response;
 
@@ -205,6 +206,69 @@ public class AppointmentController : ControllerBase
         {
             return NotFound();
         }
+
+        return Ok(appointments);
+    }
+
+    // GET /appointment/patient/own
+    /// <summary>
+    /// Fetches all appointments for the currently logged-in patient, including specialist details.
+    /// </summary>
+    /// <returns>
+    ///   <list type="bullet">
+    ///   <item> HTTP 200 with List of appointments with employee details </item>
+    ///   <item> HTTP 401 if user is not a patient </item>
+    ///   </list>
+    /// </returns>
+    [HttpGet]
+    [Route("patient/own")]
+    [Authorize]
+    public async Task<ActionResult> GetOwnPatientAppointments()
+    {
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user?.Patient == null) return Unauthorized();
+        
+        var patientId = user.Patient.Id;
+        
+        var appointments = await _context.Appointment
+            .Include(a => a.Specialist)
+                .ThenInclude(s => s!.User)
+            .Include(a => a.Referral)
+                .ThenInclude(r => r!.Treatment)
+            .Where(a => a.PatientId == patientId)
+            .OrderBy(a => a.StartTime)
+            .AsNoTracking()
+            .Select(a => new
+            {
+                id = a.Id,
+                patientId = a.PatientId,
+                specialistId = a.SpecialistId,
+                referralId = a.ReferralId,
+                startTime = a.StartTime,
+                endTime = a.EndTime,
+                remark = a.Remark,
+                result = a.Result,
+                specialist = a.Specialist != null && a.Specialist.User != null
+                    ? new
+                    {
+                        id = a.Specialist.Id,
+                        firstName = a.Specialist.User.FirstName,
+                        lastName = a.Specialist.User.LastName
+                    }
+                    : null,
+                referral = a.Referral != null && a.Referral.Treatment != null
+                    ? new
+                    {
+                        id = a.Referral.Id,
+                        treatment = new
+                        {
+                            id = a.Referral.Treatment.Id,
+                            description = a.Referral.Treatment.Description
+                        }
+                    }
+                    : null
+            })
+            .ToListAsync();
 
         return Ok(appointments);
     }
