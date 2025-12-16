@@ -19,10 +19,13 @@
       <p>Geen ingelogde gebruiker gevonden. Log eerst in.</p>
     </div>
 
-    <button
-      @click="logout"
-      class="mt-6 px-4 py-2 bg-red-900 text-white rounded hover:bg-red-800 transition-colors"
-    >
+    <button @click="goToDeclarations"
+            class="px-4 py-2 bg-red-900 text-white rounded hover:bg-red-800 transition-colors text-sm marginButton">
+      Bekijk declaraties
+    </button>
+
+    <button @click="logout"
+            class="mt-6 px-4 py-2 bg-red-900 text-white rounded hover:bg-red-800 transition-colors marginButton">
       Uitloggen
     </button>
   </div>
@@ -59,5 +62,9 @@ onMounted(() => {
 function logout() {
   localStorage.removeItem('user')
   router.push('/login')
+}
+
+function goToDeclarations() {
+  router.push({ name: 'declarations' }) // route uit je router/index.ts
 }
 </script>

@@ -1,12 +1,5 @@
 @import './base.css';
 
-#app {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0; /* of alleen padding binnen de form/card houden */
-}
-
 a,
 .green {
   text-decoration: none;
@@ -26,4 +19,12 @@ a,
     display: flex;
     place-items: center;
   }
+}
+
+.marginButton {
+    margin: 1rem;
+}
+
+button {
+  cursor: pointer;
 }

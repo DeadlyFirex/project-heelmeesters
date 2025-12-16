@@ -29,12 +29,5 @@ public class DeclarationsConfiguration : IEntityTypeConfiguration<Declaration>
             .WithMany(u => u.Declarations)
             .HasForeignKey(du => du.InsurerId)
             .OnDelete(DeleteBehavior.Cascade);
-        
-        // Declaration -> Appointment
-        builder
-            .HasOne(d => d.Appointment)
-            .WithMany(a => a.Declarations)
-            .HasForeignKey(da => da.AppointmentId)
-            .OnDelete(DeleteBehavior.Cascade);
     }
 }

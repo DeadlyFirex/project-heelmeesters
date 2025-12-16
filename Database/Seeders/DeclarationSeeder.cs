@@ -53,10 +53,13 @@ public class DeclarationsSeeder : IDataSeeder
             {
                 Id = dto.Id,
                 PatientId = dto.PatientId,
-                AppointmentId = dto.AppointmentId,
+                Patient = dto.Patient,
                 SpecialistId = dto.SpecialistId,
+                Specialist = dto.Specialist,
                 InsurerId = dto.InsurerId,
-                CreatedAt = DateTime.UtcNow
+                Insurer = dto.Insurer,
+                CreatedAt = dto.CreatedAt,
+                SubmittedAt = dto.SubmittedAt
             });
         }
         await context.SaveChangesAsync();

@@ -65,3 +65,7 @@ postman/
 *.db
 *.db-wal
 *.db-shm
+
+# User-specific project settings (niet in Git!)
+*.user
+*.csproj.user

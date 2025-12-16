@@ -1,5 +1,3 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-
 // Public pages
 import LandingPage from '@/views/Landingpage.vue'
 import LoginPage from '@/views/Login.vue'
@@ -23,6 +21,12 @@ import DossiersView from '@/views/Specialist/dossiersView.vue'
 import GpDashboard from '@/views/generalpractitioner/GPDashboard.vue'
 import ReferralPage from '@/views/generalpractitioner/referralpage.vue'
 import GeneralPractitionerPatientsPage from '@/views/generalpractitioner/GPPatientsPage.vue'
+import LoginPage from '../views/Login.vue'
+import RegisterPage from '../views/Register.vue'
+import LandingPage from '../views/Landingpage.vue'
+import dashboard from '../views/Auth/AuthDashboard.vue'
+import DeclarationsList from '../views/Auth/DeclarationsList.vue'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 const routes: Array<RouteRecordRaw> = [
   /* ---------- Public ---------- */
@@ -120,6 +124,20 @@ const routes: Array<RouteRecordRaw> = [
     name: 'patient-dashboard',
     component: PatientDashboard
   }
+    component: dashboard
+  },
+  {
+    path: '/declaraties',
+    name: 'declarations',
+    component: DeclarationsList
+  }
+
+  // Later kun je dit toevoegen:
+  // {
+  //   path: '/dashboard',
+  //   name: 'dashboard',
+  //   component: () => import('@/pages/Dashboard.vue')
+  // }
 ]
 
 const router = createRouter({
