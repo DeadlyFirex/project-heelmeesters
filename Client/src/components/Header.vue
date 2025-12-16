@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import ButtonLogOut from './Buttons/ButtonLogOut.vue';
+import ButtonNavigation from './Buttons/ButtonNavigation.vue';
+
 const props = defineProps<{
-  title: String
+  title: string
+  role: string
 }>()
 </script>
 
@@ -14,13 +17,32 @@ const props = defineProps<{
           class="h-16 w-auto object-contain"
           alt="Heelmeesters logo"
         />
+
         <h1 class="text-2xl font-bold bg-linear-to-r from-white to-red-100 bg-clip-text text-transparent">
             {{ title }}
         </h1>
       </div>
+
       <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit">
-        <slot></slot>
+        <ButtonNavigation v-if="role == 'patient'"
+          type="button"
+          @click="$router.push('/patient/dashboard')">
+            Dashboard
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="role == 'patient'"
+          type="button"
+          @click="$router.push('/patient/agenda')">
+          Mijn agenda
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="role == 'patient'"
+          type="button"
+          @click="$router.push('/appointments/create')">
+            Afspraak maken
+        </ButtonNavigation>
       </nav>
+
       <ButtonLogOut>Log uit</ButtonLogOut>
     </div>
   </header>

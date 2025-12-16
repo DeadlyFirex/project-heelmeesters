@@ -9,25 +9,7 @@ const router = useRouter()
 </script>
 
 <template>
-  <Header title="Patiënt">
-    <ButtonNavigation
-      type="button"
-      @click="$router.push('/patient/dashboard')">
-        Dashboard
-    </ButtonNavigation>
-
-    <ButtonNavigation
-      type="button"
-      @click="$router.push('/patient/agenda')">
-        Mijn agenda
-    </ButtonNavigation>
-
-    <ButtonNavigation
-      type="button"
-      @click="$router.push('/appointments/create')">
-        Afspraak maken
-    </ButtonNavigation>
-  </Header>
+  <Header title="Patiënt" role="patient" ></Header>
 
   <main class="min-h-screen flex items-center justify-center bg-gray-50">
   <div class="flex flex-col items-center gap-6 bg-white p-10 rounded-2xl shadow-lg">
