@@ -27,13 +27,19 @@ public static class DatabaseUtilities
             builder.Services.AddDbContext<TContext>(options =>
                 options.ConfigureWarnings(w =>
                         w.Ignore(RelationalEventId.PendingModelChangesWarning))
-                    .UseSqlite($"Data Source=Output/project_heelmeesters.db").EnableSensitiveDataLogging());
+                    .UseSqlite($"Data Source=Output/project_heelmeesters.db", 
+                        sql => sql.MigrationsAssembly("project_heelmeesters.Server")
+                        ).EnableSensitiveDataLogging()
+                );
             return;
         }
         builder.Services.AddDbContext<TContext>(options =>
             options.ConfigureWarnings(w =>
                     w.Ignore(RelationalEventId.PendingModelChangesWarning))
-                .UseSqlServer(connectionString));
+                .UseSqlServer(connectionString, 
+                    sql => sql.MigrationsAssembly("project_heelmeesters.Server")
+                    )
+            );
     }
 }
 
