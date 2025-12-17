@@ -12,7 +12,7 @@
         error ? 'border-red-600' : 'border-gray-300'
       ]"
     />
-    <p v-if="error" class="text-red-600 text-sm mt-1">{{ error }}</p>
+    <p v-if="error" class="text-red-600 text-sm mt-1" :data-testid="`${id}-error`">{{ error }}</p>
     <p v-else-if="helperText" class="text-xs text-gray-500 mt-1">{{ helperText }}</p>
   </div>
 </template>

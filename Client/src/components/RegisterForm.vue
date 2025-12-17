@@ -117,7 +117,7 @@
           <option>Vrouw</option>
           <option>Anders</option>
         </select>
-        <p v-if="errors.gender" class="text-red-600 text-sm mt-1">{{ errors.gender }}</p>
+        <p v-if="errors.gender" class="text-red-600 text-sm mt-1" data-testid="gender-error">{{ errors.gender }}</p>
       </div>
 
       <!-- Medewerker: only BIG number -->
