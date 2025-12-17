@@ -103,7 +103,6 @@ export function useRegister() {
   })
 
   async function register() {
-    console.log('submit clicked')  // debug
     Object.keys(errors).forEach(key => delete errors[key])
     errorMessage.value = null
 
