@@ -91,7 +91,6 @@ export function useAgenda(){
             }
         })
 
-        console.log(events)
         calendarOptions.value.events = events
     })
 

@@ -3,9 +3,13 @@
   import ButtonBack from '@/components/Buttons/ButtonBack.vue';
   import DaySlot from '@/components/DaySlot.vue';
   import Header from '@/components/Header.vue';
-  import Select from '@/components/Inputs/Select.vue';
+  import ButtonNext from '@/components/Buttons/ButtonNext.vue';
+  import AppointmentSelect from '@/components/Inputs/AppointmentSelect.vue';
+  import AppointmentFormContainer from '@/components/AppointmentFormContainer.vue';
+  import AppointmentFormItem from '@/components/AppointmentFormItem.vue';
 
   import { useAppointmentCreate } from '@/components/composeables/UseAppointmentCreate';
+
 
   const {
     creationStep,
@@ -38,125 +42,101 @@
   <Header title="Patiënt"  role="patient"></Header>
 
   <main class="flex w-screen">
-    <div v-if="creationStep == 1" class="w-full flex items-center justify-center h-full pt-34">
-      <ButtonBack></ButtonBack>
+    <AppointmentFormContainer v-if="creationStep == 1">
+      <ButtonBack @click="$router.go(-1)"></ButtonBack>
 
-      <div class="w-full max-w-md flex flex-col gap-4">
-        <label for="Referral" class="text-gray-700 font-medium">Selecteer een doorverwijzing voor uw afspraak</label>
-        <Select id="Referral" :data="referrals" v-model="selectedReferralId" noLabel></Select>
+      <AppointmentSelect 
+        id="Referral" 
+        :data="referrals" 
+        v-model="selectedReferralId" 
+        label="Selecteer een doorverwijzing voor uw afspraak">
+          <ButtonNext :disabled="!selectedReferralId" @click="creationStep++; setSpecialist(specialismId)"></ButtonNext>
+      </AppointmentSelect>
+    </AppointmentFormContainer>
 
-        <Button
-          :disabled="!selectedReferralId"
-          @click="creationStep++; setSpecialist(specialismId)"
-          class="w-full max-w-xs mx-auto py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            Volgende
-        </Button>
-      </div>
-    </div>
+    <AppointmentFormContainer v-if="creationStep == 2">
+      <ButtonBack @click="creationStep--"></ButtonBack>
 
-    <div v-if="creationStep == 2" class="w-full flex items-center justify-center h-full pt-34">
-      <Button
-        @click="creationStep--"
-        class="absolute top-29 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm">
-          Terug
-      </Button>
+      <AppointmentSelect 
+        id="Specialist" 
+        :data="specialists" 
+        v-model="selectedSpecialistId" 
+        :label="`Selecteer een specialist voor uw afspraak | ${ specialism.name }`">
+          <ButtonNext :disabled="!selectedSpecialistId" @click="showTimeSlots()"></ButtonNext>
+      </AppointmentSelect>
+    </AppointmentFormContainer>
 
-      <div class="w-full max-w-md flex flex-col gap-4">
-        <label for="Specialist" class="text-gray-700 font-medium">Selecteer een specialist voor uw afspraak | {{ specialism.name }}</label>
-        <Select id="Specialist" :data="specialists" v-model="selectedSpecialistId" noLabel></Select>
+    <AppointmentFormContainer v-if="creationStep == 3">
+      <ButtonBack @click="creationStep--"></ButtonBack>
 
-        <Button
-          :disabled="!selectedSpecialistId"
-          @click="showTimeSlots()"
-          class="w-full max-w-xs mx-auto py-3 bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            Volgende
-        </Button>
-      </div>
-    </div>
+      <div class="absolute top-29 flex justify-center items-center flex-col w-full max-w-6xl mx-auto gap-8">
+        <div class="flex items-center gap-8 bg-red-50 rounded-lg p-3 shadow-sm w-auto">
+          <Button 
+            class="py-2! px-4! w-auto! whitespace-nowrap! bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed" 
+            :disabled="!canGoPrevWeek" 
+            @click="prevWeek()">
+              Vorige week
+          </Button>
 
-    <div v-if="creationStep == 3" class="flex flex-col items-center w-full py-6 gap-6">
-      <Button
-        @click="creationStep--"
-        class="absolute top-29 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm">
-          Terug
-      </Button>
+          <p class="text-red-900 font-semibold text-center">{{ selectedMonth }} / {{ selectedYear }}</p>
 
-      <div class="flex items-center gap-4 mb-4 bg-red-50 rounded-lg p-3 shadow-sm">
-        <Button 
-          class="py-1 px-3 bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed" 
-          :disabled="!canGoPrevWeek" 
-          @click="prevWeek()">
-            Vorige week
-        </Button>
+          <Button 
+            class="py-2! px-4! w-auto! whitespace-nowrap! bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed" 
+            :disabled="!canGoNextWeek"  
+            @click="nextWeek()">
+              Volgende week
+          </Button>
+        </div>
 
-        <p class="text-red-900 font-semibold text-center">{{ selectedMonth }} / {{ selectedYear }}</p>
-
-        <Button 
-          class="py-1 px-3 bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed" 
-          :disabled="!canGoNextWeek"  
-          @click="nextWeek()">
-            Volgende week
-        </Button>
-      </div>
-
-      <div class="bg-white p-6 rounded-lg shadow-inner max-h-[80vh] overflow-y-auto w-full max-w-6xl mx-auto">
-        <div class="grid grid-cols-5 gap-3">
-          <DaySlot
-            v-for="day in weekDates"
-            :key="day.toISOString()"
-            :date="day"
-            :minDate="now"
-            :maxDate="maxDate"
-            :schedule="getScheduleForDate(day)"
-            :duration="duration"
-            @select="(slot) => { handleSlotSelect(slot)}"
-          ></DaySlot>
+        <div class="bg-white p-6 mx-6 rounded-lg shadow-inner max-h-[75vh] overflow-y-auto w-full max-w-6xl">
+          <div class="grid grid-cols-5 gap-3">
+            <DaySlot
+              v-for="day in weekDates"
+              :key="day.toISOString()"
+              :date="day"
+              :minDate="now"
+              :maxDate="maxDate"
+              :schedule="getScheduleForDate(day)"
+              :duration="duration"
+              @select="(slot) => { handleSlotSelect(slot)}"
+            ></DaySlot>
+          </div>
         </div>
       </div>
-    </div>
+    </AppointmentFormContainer>
 
-    <div v-if="creationStep == 4" class="w-full flex flex-col items-center gap-4 py-6">
-      <Button
-        @click="creationStep--"
-        class="absolute top-29 left-4 py-2 px-3 max-w-[10vw] bg-[#8B0000] hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm">
-          Terug
-      </Button>
+    <AppointmentFormContainer v-if="creationStep == 4">
+      <ButtonBack @click="creationStep--"></ButtonBack>
 
-      <div class="w-full flex items-center justify-center h-full pt-34">
+      <div class="w-full flex items-center justify-center h-full">
         <div class="w-full max-w-lg flex flex-col gap-6 bg-red-50 rounded-xl p-6 shadow-md">
+          <AppointmentFormItem
+            title="De afspraak is voor"
+            :condition="referrals"
+            :message="referrals.find(r => r.id === selectedReferralId)?.value"
+            error="Er is nog geen behandeling gekozen">
+          </AppointmentFormItem>
 
-          <div>
-            <p class="font-black text-xl">De afspraak is voor</p>
-            <p class="text-m">
-              {{ referrals.find(r => r.id === selectedReferralId)?.value ?? 'Er is nog geen behandeling gekozen' }}
-            </p>
-          </div>
+          <AppointmentFormItem
+            title="Uw specialist"
+            :condition="specialists"
+            :message="specialists.find(s => s.id === selectedSpecialistId)?.value"
+            error="Er is nog geen specialist gekozen">
+          </AppointmentFormItem>
 
-          <div>
-            <p class="font-black text-xl">Uw specialist</p>
-            <p class="text-m">
-              {{ specialists.find(s => s.id === selectedSpecialistId)?.value ?? 'Er is nog geen specialist gekozen' }}
-            </p>
-          </div>
+          <AppointmentFormItem
+            title="Uw datum"
+            :condition="newAppointment?.startTime"
+            :message="newAppointment?.startTime.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})"
+            error="Er is nog geen datum gekozen">
+          </AppointmentFormItem>
 
-          <div>
-            <p class="font-black text-xl">Uw datum</p>
-            <p class="text-m">
-              {{ newAppointment?.startTime ? newAppointment?.startTime.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'}) : 'Nog niet gekozen'}}
-            </p>
-          </div>
-
-          <div>
-            <p class="font-black text-xl">Uw tijd</p>
-
-            <p v-if="newAppointment?.startTime" class="text-m">
-              {{ newAppointment?.startTime.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }}
-              -
-              {{ newAppointment?.endTime.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' }) }}
-            </p>
-
-            <p v-else class="text-m">Nog niet gekozen</p>
-          </div>
+          <AppointmentFormItem
+            title="Uw tijd"
+            :condition="newAppointment?.startTime"
+            :message="`${newAppointment?.startTime.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' })} -  ${newAppointment?.endTime.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit'})}`"
+            error="Er is nog geen tijd gekozen">
+          </AppointmentFormItem>
 
           <form @submit.prevent="submitAppointment" class="pt-4">
             <Button
@@ -167,6 +147,6 @@
           </form>
         </div>
       </div>
-    </div>
+    </AppointmentFormContainer>
   </main>
 </template>

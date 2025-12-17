@@ -10,22 +10,23 @@ const router = useRouter()
 <template>
   <Header title="Patiënt" role="patient"></Header>
 
-  <main class="min-h-screen flex items-center justify-center bg-gray-50">
-    <div class="flex flex-col items-center gap-6 bg-white p-10 rounded-2xl shadow-lg">
+  <main>
+    <div class="w-full flex items-center justify-center pt-50">
+      <div class="flex flex-col items-center gap-6 bg-white p-10 rounded-2xl shadow-lg w-1/3">
+        <div class="w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
+          <span class="text-3xl text-green-600">✓</span>
+        </div>
 
-      <div class="w-16 h-16 flex items-center justify-center rounded-full bg-green-100">
-        <span class="text-3xl text-green-600">✓</span>
+        <h1 class="text-2xl font-extrabold text-green-800 text-center"> Afspraak succesvol afgerond </h1>
+
+        <p class="text-gray-600 text-center max-w-sm"> Uw afspraak is bevestigd en staat nu in uw agenda. </p>
+
+        <Button
+          @click="router.push('/patient/dashboard')"
+          class="mt-4 px-10 py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-colors">
+            Terug naar dashboard
+        </Button>
       </div>
-
-      <h1 class="text-2xl font-extrabold text-green-800 text-center"> Afspraak succesvol afgerond </h1>
-
-      <p class="text-gray-600 text-center max-w-sm"> Uw afspraak is bevestigd en staat nu in uw agenda. </p>
-
-      <Button
-        @click="router.push('/patient/dashboard')"
-        class="mt-4 px-10 py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-colors">
-          Terug naar dashboard
-      </Button>
     </div>
   </main>
 </template>

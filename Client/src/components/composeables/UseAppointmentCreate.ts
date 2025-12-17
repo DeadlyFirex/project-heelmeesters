@@ -12,13 +12,16 @@ import { type Specialism } from '@/types/specialism'
 import { type Appointment } from '@/types/appointment';
 
 export function useAppointmentCreate(){
+    const appointments: Appointment[] = JSON.parse(localStorage.getItem("appointments") ?? "[]")
+
+    
     const creationStep = ref(1)
 
     const referrals = ref<{ id: number, value: string, specialism: number, treatment: number}[]>([]);
     const selectedReferralId = ref<number | null>(null);
     const specialists = ref<{ id: number, value: string }[]>([]);
     const selectedSpecialistId = ref<number | null>(null);
-    const specialistSchedule = ref<{ start: Date, end: Date }[]>([]);
+    const schedule = ref<{ start: Date, end: Date }[]>([]);
     const newAppointment = ref<Appointment>({
                             id: 0,
                             patientId: 0,
@@ -42,14 +45,10 @@ export function useAppointmentCreate(){
     const currentYear = now.getFullYear();
     const selectedWeek = ref<number>(initialWeek);
     const selectedYear = ref<number>(currentYear);
-    const userJson = localStorage.getItem('user');
-    const userId = userJson ? JSON.parse(userJson).id : null;
+    const user = localStorage.getItem('user');
 
     const minWeek = initialWeek;
     const minYear = currentYear;
-
-    const maxTime = currentYear + 2;
-    const maxWeek = 52;
 
     const weekDates = computed(() => getDatesOfWeek(selectedWeek.value, selectedYear.value));
 
@@ -152,7 +151,6 @@ export function useAppointmentCreate(){
 
     function setReferrals(){
         try {
-        console.log(JSON.parse(localStorage.getItem("referrals") ?? '[]'))
         referrals.value = JSON.parse(localStorage.getItem("referrals") ?? '[]')
                             .filter((referral: Referral) => referral.appointmentId === null)
                             .map((referral: Referral) => {
@@ -212,41 +210,47 @@ export function useAppointmentCreate(){
     })
 
 
-    async function getSchedule(specialistId: number | null) {
-    try {
-        const res = await http.get<Appointment[]>(`/appointment/filter-by/specialist/${specialistId}`);
-        console.log(res.data)
+    async function setSchedule(specialistId: number | null) {
+        try {
+            const res = await http.get<Appointment[]>(`/appointment/filter-by/specialist/${specialistId}`);
+            const specialistSchedule = res.data.map((appointment: any) => {
+                return {
+                    start: appointment.startTime,
+                    end: appointment.endTime,
+                }
+            })
 
-        specialistSchedule.value = res.data.map((appointment: any) => {
-            return {
-                start: appointment.startTime,
-                end: appointment.endTime,
-            }
-        })
-    }
-    catch (e) {
-        console.error(e);
-    }
+            const patientSchedule = appointments.map((appointment: any) => {
+                return {
+                    start: appointment.startTime,
+                    end: appointment.endTime,
+                }
+            })
+
+            schedule.value = [...specialistSchedule, ...patientSchedule]
+        }
+        catch (e) {
+            console.error(e);
+        }
     }
 
     function getScheduleForDate(date: Date) {
-    console.log(specialistSchedule.value)
-    return specialistSchedule.value.filter(event => {
-        const start = new Date(event.start);
+        return schedule.value.filter(event => {
+            const start = new Date(event.start);
 
-        return start.getFullYear() === date.getFullYear() &&
-        start.getMonth() === date.getMonth() &&
-        start.getDate() === date.getDate();
-    });
+            return start.getFullYear() === date.getFullYear() &&
+            start.getMonth() === date.getMonth() &&
+            start.getDate() === date.getDate();
+        });
     }
 
     async function showTimeSlots() {
-    if (selectedSpecialistId.value && treatmentId.value) {
-        await getSchedule(selectedSpecialistId.value)
-        creationStep.value++
-    } else {
-        console.warn('Geen specialist of treatment geselecteerd')
-    }
+        if (selectedSpecialistId.value && treatmentId.value) {
+            await setSchedule(selectedSpecialistId.value)
+            creationStep.value++
+        } else {
+            console.warn('Geen specialist of treatment geselecteerd')
+        }
     }
 
     function handleSlotSelect(slot: { date: Date; start: Date; end: Date }) {
@@ -297,6 +301,11 @@ export function useAppointmentCreate(){
         const specialisms = specialismsResponse.data;
         localStorage.setItem('specialisms', JSON.stringify(specialisms));
         specialisms.forEach(s => specialismMap.set(s.id, s))
+
+        const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/patient/${JSON.parse(user!).id}`);
+        const appointments = appointmentsResponse.data;
+        localStorage.setItem('appointments', JSON.stringify(appointments));
+
 
         setReferrals()
     });
