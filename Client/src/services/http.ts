@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import axios, { type AxiosRequestConfig } from 'axios'
 
 const http = axios.create({
@@ -7,7 +9,6 @@ const http = axios.create({
   }
 })
 
-// Token automatisch toevoegen
 http.interceptors.request.use((config) => {
     const publicEndpoints = [
     '/auth/login',

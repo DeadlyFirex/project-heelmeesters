@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '@/services/http'
@@ -19,6 +20,8 @@ export function useLogin() {
       router.push('/generalpractitioner/dashboard')
     } else if (roles.includes('PAT')) {
       router.push('/patient/dashboard')
+    } else if (roles.includes('ADT')) {
+        router.push('/administrative/dashboard')
     } else {
       router.push('/dashboard')
     }

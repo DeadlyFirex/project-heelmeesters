@@ -50,7 +50,6 @@
   }
 }
 
-*,
 *::before,
 *::after {
   box-sizing: border-box;
@@ -92,3 +91,49 @@ html, body, #app {
   padding: 0;
   background-color:  #ffffff;
 }
+
+nav {
+  transform: translateX(-350px);
+}
+
+h1 {
+  font-weight: 500;
+  margin: revert;
+  font-size: xx-large;
+}
+
+button {
+  cursor: pointer;
+  margin-top:20px;
+}
+
+ButtonNavigation {
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 20px;
+}
+
+ButtonNavigation {
+/* Layout & Sizing */
+  display: inline-block;
+  width: fit-content;
+  padding: 12px;
+  
+  /* Styling */
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 8px; /* rounded-lg */
+  
+  /* Typografie */
+  font-weight: 600; /* font-semibold */
+  text-align: center;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+  ButtonNavigation:hover {
+    background-color: #7f1d1d;
+    box-shadow: 0 0 0 5px #3b83f65f;
+    color: #fff;
+  }

@@ -119,6 +119,24 @@ const routes: Array<RouteRecordRaw> = [
     path: '/patient/dashboard',
     name: 'patient-dashboard',
     component: PatientDashboard
+  },
+  {
+    path: '/administrative/dashboard',
+    name: 'administrative-dashboard',
+    component: () => import('@/views/administrative/AdministrativeDashboard.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredRole: 'ADT'
+    }
+  },
+  {
+    path: '/administrative/declarations',
+    name: 'administrative-declarations',
+    component: () => import('@/views/administrative/DeclarationsList.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredRole: 'ADT'
+    }
   }
 ]
 
