@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import ButtonLogOut from './Buttons/ButtonLogOut.vue';
-import ButtonNavigation from './Buttons/ButtonNavigation.vue';
+  import ButtonLogOut from './Buttons/ButtonLogOut.vue';
+  import ButtonNavigation from './Buttons/ButtonNavigation.vue';
 
-const props = defineProps<{
-  title: string
-  role: string
-}>()
+  const props = defineProps<{
+    title: string
+    role: string
+  }>()
 </script>
 
 <template>

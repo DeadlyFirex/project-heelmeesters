@@ -1,57 +1,63 @@
 <script setup lang="ts">
-import TimeSlot from '@/components/TimeSlot.vue';
-import { computed } from 'vue';
+    import { computed } from 'vue';
+    import TimeSlot from '@/components/TimeSlot.vue';
+    
+    const props = defineProps<{
+        date: Date
+        minDate: Date
+        maxDate: Date
+        schedule: { start: Date, end: Date }[]
+        duration: number | null
+    }>()
 
-const props = defineProps<{
-    date: Date
-    schedule: { start: Date, end: Date }[]
-    duration: number | null
-}>()
+    props.date.setHours(0,0,0,0)
+    props.minDate.setHours(0,0,0,0)
+    props.maxDate.setHours(0,0,0,0)
 
-const emit = defineEmits<{
-  (e: 'select', slot: { start: Date, end: Date, date: Date }): void
-}>()
+    const emit = defineEmits<{
+    (e: 'select', slot: { start: Date, end: Date, date: Date }): void
+    }>()
 
-const formattedDay = computed(() => {
-    return props.date.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric' })
-})
-
-function isOverlapping(slotStart: Date, slotEnd: Date) {
-    return props.schedule.some(ev => {
-        const evStart = new Date(ev.start)
-        const evEnd = new Date(ev.end)
-        return slotStart < evEnd && slotEnd > evStart
+    const formattedDay = computed(() => {
+        return props.date.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric' })
     })
-}
 
-const slots = computed(() => {
-    if (!props.duration) return []
-    const result: { start: Date, end: Date }[] = []
-    const dayStart = new Date(props.date)
-    dayStart.setHours(8,0,0,0)
-    const dayEnd = new Date(props.date)
-    dayEnd.setHours(20,0,0,0)
+    const slots = computed(() => {
+        if (!props.duration) return []
+        
+        const availableSlots: { start: Date, end: Date }[] = []
+        
+        const dayStart = new Date(props.date)
+        dayStart.setHours(8,0,0,0)
+        const dayEnd = new Date(props.date)
+        dayEnd.setHours(20,0,0,0)
 
-    let current = new Date(dayStart)
-    while (current < dayEnd) {
-        const slotStart = new Date(current)
-        const slotEnd = new Date(current)
-        slotEnd.setMinutes(slotEnd.getMinutes() + props.duration)
+        let current = new Date(dayStart)
+        while (current < dayEnd) {
+            const slotStart = new Date(current)
+            const slotEnd = new Date(current)
+            slotEnd.setMinutes(slotEnd.getMinutes() + props.duration)
 
-        if (!isOverlapping(slotStart, slotEnd)) {
-            result.push({ start: slotStart, end: slotEnd })
+            if (
+                props.date > props.minDate && 
+                props.date <= props.maxDate && 
+                !props.schedule.some(ev => {
+                    const evStart = new Date(ev.start)
+                    const evEnd = new Date(ev.end)
+                    return slotStart < evEnd && slotEnd > evStart
+                })) {
+                availableSlots.push({ start: slotStart, end: slotEnd })
+            }
+
+            current.setMinutes(current.getMinutes() + props.duration)
         }
 
-        current.setMinutes(current.getMinutes() + props.duration)
+        return availableSlots
+    })
+
+    function handleSlotSelect(slot: { start: Date, end: Date }) {
+        emit('select', { ...slot, date: props.date })
     }
-
-    return result
-})
-
-function handleSlotSelect(slot: { start: Date, end: Date }) {
-    emit('select', { ...slot, date: props.date })
-    console.log({ ...slot, date: props.date })
-}
 </script>
 
 <template>
@@ -63,7 +69,7 @@ function handleSlotSelect(slot: { start: Date, end: Date }) {
 
         <div class="w-full flex flex-col gap-2 pt-6">
             <TimeSlot 
-                v-for="slot in slots" 
+                v-for="slot in slots"
                 :key="slot.start.toISOString()" 
                 :startTime="slot.start" 
                 :endTime="slot.end"

@@ -1,12 +1,12 @@
 <script lang="ts" setup>
-import FullCalendar from '@fullcalendar/vue3'
+  import FullCalendar from '@fullcalendar/vue3'
 
-import EventToast from '@/components/Toasts/EventToast.vue'
-import Header from '@/components/Header.vue'
+  import EventToast from '@/components/Toasts/EventToast.vue'
+  import Header from '@/components/Header.vue'
 
-import { useAgenda } from '@/components/composeables/UseAgenda';
+  import { useAgenda } from '@/components/composeables/UseAgenda';
 
-const {calendarOptions, selectedEvent, hasEvents} = useAgenda();
+  const {calendarOptions, selectedEvent, hasEvents} = useAgenda();
 </script>
 
 <template>
