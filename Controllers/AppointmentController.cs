@@ -209,17 +209,35 @@ public class AppointmentController : ControllerBase
 
         return Ok(appointments);
     }
+    
+    // DELETE /appointment/{appointmentId}
+    [HttpDelete]
+    [Route("{appointmentId:int}")]
+    [Authorize]
+    public async Task<ActionResult> DeleteAppointment([FromRoute] int appointmentId)
+    {
+        var appointment = await _context.Appointment
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+        {
+            return NotFound();
+        }
+
+        try
+        {
+            _context.Appointment.Remove(appointment);
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new { error = "Internal server error during deletion." });
+        }
+
+        return NoContent();
+    }
 
     // GET /appointment/patient/own
-    /// <summary>
-    /// Fetches all appointments for the currently logged-in patient, including specialist details.
-    /// </summary>
-    /// <returns>
-    ///   <list type="bullet">
-    ///   <item> HTTP 200 with List of appointments with employee details </item>
-    ///   <item> HTTP 401 if user is not a patient </item>
-    ///   </list>
-    /// </returns>
     [HttpGet]
     [Route("patient/own")]
     [Authorize]
