@@ -3,10 +3,6 @@
 
     <!-- Header -->
     <Header title="Administratie">
-      <ButtonNavigation type="button"
-                        @click="router.push('/administrative/dashboard')">
-        Ga terug
-      </ButtonNavigation>
     </Header>
 
     <!-- Content -->
@@ -16,6 +12,11 @@
 
       <p v-if="isLoading">Declaraties worden geladen…</p>
       <p v-if="error" class="error">{{ error }}</p>
+
+      <ButtonNavigation type="button"
+                        @click="router.push('/administrative/dashboard')">
+        Ga terug
+      </ButtonNavigation>
 
       <table v-if="!isLoading && !error && declarations.length"
              class="declarations-table">
@@ -65,10 +66,13 @@
             <!-- Declaratie -->
             <td>{{ formatDateTime(d.createdAt) }}</td>
             <td>
-              <span class="status-badge"
-                    :class="d.submittedAt ? 'status-submitted' : 'status-pending'">
+              <span :class="[
+                      'status-badge',
+                      d.submittedAt ? 'status-submitted' : 'status-pending'
+                    ]">
                 {{ d.submittedAt ? 'Ingediend' : 'Nog niet ingediend' }}
               </span>
+
             </td>
           </tr>
         </tbody>
@@ -83,10 +87,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import Header from '@/components/Header.vue'
-import axios from 'axios'
+  import { ref, computed, onMounted } from 'vue'
+  import { useRouter } from 'vue-router'
+  import Header from '@/components/Header.vue'
+  import http from '@/services/http'
 
 
   const router = useRouter();
@@ -202,6 +206,7 @@ import axios from 'axios'
       font-size: 0.9rem;
       vertical-align: top;
       border-bottom: 1px solid #e5e7eb;
+      text-align: center;
     }
 
     /* Hover per rij */
