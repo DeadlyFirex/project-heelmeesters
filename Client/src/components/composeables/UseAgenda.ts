@@ -4,8 +4,6 @@ import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import { type EventInput, type EventClickArg } from '@fullcalendar/core'
 
-import http from '@/services/http'
-
 import { type Event } from '@/types/event'
 import { type Employee } from '@/types/employee'
 import { type Referral } from '@/types/referral'
@@ -13,9 +11,7 @@ import { type Treatment } from '@/types/treatment'
 import { type Specialism } from '@/types/specialism'
 import { type Appointment } from '@/types/appointment'
 
-
 export function useAgenda(){
-    
     const selectedEvent = ref<Event | null>(null)
 
     const calendarOptions = ref({
@@ -46,35 +42,25 @@ export function useAgenda(){
     const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).length > 0)
 
     onMounted(async () => {
-        const employeesResponse = await http.get<Employee[]>('/employee/all');
-        const employees = employeesResponse.data;
-        localStorage.setItem('employees', JSON.stringify(employees));
+        const employees = JSON.parse(localStorage.getItem("employees") ?? "[]")
         const employeeMap = new Map<number, Employee>()
-        employees.forEach(e => employeeMap.set(e.id, e))
+        employees.forEach((e: Employee) => employeeMap.set(e.id, e))
 
-        const referralsResponse = await http.get<Referral[]>('/referral/own');
-        const referrals = referralsResponse.data;
-        localStorage.setItem('referrals', JSON.stringify(referrals));
+        const referrals = JSON.parse(localStorage.getItem("referrals") ?? "[]")
         const referralMap = new Map<number, Referral>()
-        referrals.forEach(t => referralMap.set(t.id, t))
+        referrals.forEach((r: Referral) => referralMap.set(r.id, r))
 
-        const treatmentsResponse = await http.get<Treatment[]>('/treatment/all');
-        const treatments = treatmentsResponse.data;
-        localStorage.setItem('treatments', JSON.stringify(treatments));
+        const treatments = JSON.parse(localStorage.getItem("treatments") ?? "[]")
         const treatmentMap = new Map<number, Treatment>()
-        treatments.forEach(t => treatmentMap.set(t.id, t))
+        treatments.forEach((t: Treatment) => treatmentMap.set(t.id, t))
 
-        const specialismsResponse = await http.get<Specialism[]>('/specialism/all');
-        const specialisms = specialismsResponse.data;
-        localStorage.setItem('specialisms', JSON.stringify(specialisms));
+        const specialisms = JSON.parse(localStorage.getItem("specialisms") ?? "[]")
         const specialismMap = new Map<number, Specialism>()
-        specialisms.forEach(s => specialismMap.set(s.id, s))
+        specialisms.forEach((s: Specialism) => specialismMap.set(s.id, s))
 
-        const user = localStorage.getItem('user')!;
-        const appointments = await http.get<Appointment[]>(`/appointment/filter-by/patient/${JSON.parse(user).id}`);
-        const eventsJSON = appointments.data
+        const appointments = JSON.parse(localStorage.getItem("appointments") ?? "[]")
 
-        const events: EventInput[] = eventsJSON.map((appointment: Appointment) => {
+        const events: EventInput[] = appointments.map((appointment: Appointment) => {
             const employee = employeeMap.get(appointment.specialistId)
             const referral = referralMap.get(appointment.referralId)
             const treatment = referral ? treatmentMap.get(referral?.treatmentId) : undefined

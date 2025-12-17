@@ -10,10 +10,9 @@
 
   import { useAppointmentCreate } from '@/components/composeables/UseAppointmentCreate';
 
-
   const {
     creationStep,
-    referrals,
+    validReferrals,
     selectedReferralId,
     specialists,
     selectedSpecialistId,
@@ -42,18 +41,20 @@
   <Header title="Patiënt"  role="patient"></Header>
 
   <main class="flex w-screen">
+    <!-- Select referral for appointment -->
     <AppointmentFormContainer v-if="creationStep == 1">
       <ButtonBack @click="$router.go(-1)"></ButtonBack>
 
       <AppointmentSelect 
         id="Referral" 
-        :data="referrals" 
+        :data="validReferrals" 
         v-model="selectedReferralId" 
         label="Selecteer een doorverwijzing voor uw afspraak">
           <ButtonNext :disabled="!selectedReferralId" @click="creationStep++; setSpecialist(specialismId)"></ButtonNext>
       </AppointmentSelect>
     </AppointmentFormContainer>
 
+    <!-- Select specialist for appointment -->
     <AppointmentFormContainer v-if="creationStep == 2">
       <ButtonBack @click="creationStep--"></ButtonBack>
 
@@ -66,6 +67,7 @@
       </AppointmentSelect>
     </AppointmentFormContainer>
 
+    <!-- Select date and time for appointment -->
     <AppointmentFormContainer v-if="creationStep == 3">
       <ButtonBack @click="creationStep--"></ButtonBack>
 
@@ -105,6 +107,7 @@
       </div>
     </AppointmentFormContainer>
 
+    <!-- Review selection and confirm appointment -->
     <AppointmentFormContainer v-if="creationStep == 4">
       <ButtonBack @click="creationStep--"></ButtonBack>
 
@@ -112,8 +115,8 @@
         <div class="w-full max-w-lg flex flex-col gap-6 bg-red-50 rounded-xl p-6 shadow-md">
           <AppointmentFormItem
             title="De afspraak is voor"
-            :condition="referrals"
-            :message="referrals.find(r => r.id === selectedReferralId)?.value"
+            :condition="validReferrals"
+            :message="validReferrals.find(r => r.id === selectedReferralId)?.value"
             error="Er is nog geen behandeling gekozen">
           </AppointmentFormItem>
 
