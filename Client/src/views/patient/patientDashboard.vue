@@ -46,7 +46,7 @@
             <td class="px-4 py-2">{{ getSpecialistName(appointment) }}</td>
             <td class="px-4 py-2">{{ formatDate(appointment.startTime) }}</td>
             <td class="px-4 py-2">{{ formatTimeRange(appointment) }}</td>
-            <td class="px-4 py-2">
+            <td class="px-4 py-2 flex items-center gap-3">
               <button
                 type="button"
                 @click="openCancelModal(appointment)"
@@ -54,6 +54,13 @@
                 :disabled="isCancelling"
               >
                 Annuleer
+              </button>
+              <button
+                type="button"
+                class="px-3 py-1 text-sm font-medium text-black border-2 border-red-800 rounded-full hover:bg-red-100 transition-colors duration-200"
+                @click="$router.push(`/appointments/edit/${appointment.id}`)"
+              >
+                Wijzigen
               </button>
             </td>
           </tr>
@@ -64,7 +71,6 @@
         </table>
       </div>
     </main>
-
     <div
       v-if="showConfirm"
       class="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
@@ -77,7 +83,7 @@
         <div class="flex justify-end gap-3">
           <button
             type="button"
-            class="px-4 py-2 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100"
+            class="px-4 py-2 rounded-full border-gray-300 text-gray-700 hover:bg-gray-100"
             @click="closeCancelModal"
             :disabled="isCancelling"
           >
@@ -88,9 +94,7 @@
             class="px-4 py-2 rounded-full bg-red-800 text-white hover:bg-red-700 disabled:opacity-60"
             @click="confirmCancel"
             :disabled="isCancelling"
-
           >
-
             {{ isCancelling ? 'Bezig...' : 'Ja, annuleren' }}
           </button>
         </div>
@@ -114,6 +118,7 @@ const appointmentToCancel = ref<any | null>(null)
 const showToast = ref(false)
 const toastMessage = ref('')
 
+
 function notify(message: string, timeoutMs = 3000) {
   toastMessage.value = message
   showToast.value = true
@@ -129,10 +134,19 @@ onMounted(async () => {
       }
     })
     appointments.value = response.data
+
+    // Check if we came back from a successful edit
+    const urlParams = new URLSearchParams(window.location.search)
+    if (urlParams.get('updated') === 'true') {
+      notify('Afspraak succesvol gewijzigd.')
+      // Clean up URL
+      window.history.replaceState({}, '', window.location.pathname)
+    }
   } catch (err) {
     console.error('Error fetching appointments:', err)
   }
 })
+
 
 function openCancelModal(appointment: any) {
   appointmentToCancel.value = appointment;

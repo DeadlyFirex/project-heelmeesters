@@ -28,5 +28,11 @@
     "BigNumber": "00000000000",
     "UserId": 7,
     "Specializations": []
+  },
+  {
+    "Id": 8,
+    "BigNumber": "85031245601",
+    "UserId": 9,
+    "Specializations": [4]
   }
 ]

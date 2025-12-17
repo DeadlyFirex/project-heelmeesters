@@ -70,5 +70,14 @@
     "Gender": 1,
     "PasswordHash": "Fod0TPNGc80VIcK5fiaIzg==.HW+3ivOawDnchaC8LAe8Io54hHeOZ2LRKgZVOjpn+ag=",
     "Roles": [5]
+  },
+  {
+    "Id": 9,
+    "FirstName": "L.M.",
+    "LastName": "van der Berg",
+    "Email": "specialist3@specialist.com",
+    "Gender": 2,
+    "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc=",
+    "Roles": [3]
   }
 ]

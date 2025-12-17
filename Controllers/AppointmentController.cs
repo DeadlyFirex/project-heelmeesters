@@ -236,6 +236,52 @@ public class AppointmentController : ControllerBase
 
         return NoContent();
     }
+    
+    // Update /appointment/{appointmentId}
+    [HttpPut("{appointmentId:int}")]
+    [Authorize]
+    public async Task<ActionResult<AppointmentFetchResponse>> UpdateAppointment(
+        [FromRoute] int appointmentId,
+        [FromBody] AppointmentUpdateForm dto)
+    {
+        var appointment = await _context.Appointment
+            .Include(a => a.Referral)!.ThenInclude(r => r!.Treatment)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+        if (appointment == null) return NotFound();
+    
+    var user = await this.GetCurrentUserAsync(_context);
+    var isOwnerPatient = user?.Patient?.Id == appointment.PatientId;
+    var isOwnerSpecialist = user?.Employee?.Id == appointment.SpecialistId;
+    if (!isOwnerPatient && !isOwnerSpecialist) return Forbid();
+
+    if (dto.StartTime < DateTime.Now)
+        return BadRequest(new { error = "Appointment must be in the future." });
+    if (dto.StartTime > DateTime.Now.AddYears(1))
+        return BadRequest(new { error = "Appointment date too far in the future." });
+    
+    // Check if new time is the same as current time
+    if (appointment.StartTime == dto.StartTime)
+        return BadRequest(new { error = "De nieuwe tijd moet anders zijn dan de huidige tijd." });
+    
+        appointment.StartTime = dto.StartTime;
+        var duration = appointment.Referral?.Treatment?.Duration ?? 0;
+        appointment.EndTime = dto.StartTime.AddMinutes(duration);
+    
+        await _context.SaveChangesAsync();
+    
+        return Ok(new AppointmentFetchResponse
+        {
+            Id = appointment.Id,
+            PatientId = appointment.PatientId,
+            SpecialistId = appointment.SpecialistId,
+            ReferralId = appointment.ReferralId,
+            StartTime = appointment.StartTime,
+            EndTime = appointment.EndTime,
+            Remark = appointment.Remark,
+            Result = appointment.Result
+        });
+    }
+    
 
     // GET /appointment/patient/own
     [HttpGet]

@@ -9,6 +9,7 @@ import RegisterPage from '@/views/Register.vue'
 import Dashboard from '@/views/Auth/AuthDashboard.vue'
 import Agenda from '@/views/Agenda.vue'
 import AppointmentCreate from '@/views/AppointmentCreate.vue'
+import AppointmentEdit from '@/views/AppointmentEdit.vue'
 import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
 
 import PatientDashboard from '@/views/patient/patientDashboard.vue'
@@ -61,6 +62,12 @@ const routes: Array<RouteRecordRaw> = [
     path: '/appointments/create',
     name: 'appointment-create',
     component: AppointmentCreate,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/appointments/edit/:id',
+    name: 'appointment-edit',
+    component: AppointmentEdit,
     meta: { requiresAuth: true }
   },
   {

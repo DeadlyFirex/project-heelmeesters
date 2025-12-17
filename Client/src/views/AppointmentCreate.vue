@@ -18,7 +18,6 @@ const selectedReferralId = ref<number | null>(null);
 const specialists = ref<{ id: number, value: string }[]>([]);
 const selectedSpecialistId = ref<number | null>(null);
 const specialistSchedule = ref<{ start: Date, end: Date }[]>([]);
-const upcommingSchedule = ref<{ start: Date, end: Date }[]>([]);
 const appointmentDuration = ref<number | null>(null)
 
 const appointment = ref<{
@@ -191,9 +190,9 @@ async function getSchedule(specialistId: number | null) {
 
     specialistSchedule.value = res.data.map((appointment: any) => {
         return {
-            start: appointment.start,
-            end: appointment.end,
-            description: appointment.treatmentDescription
+            start: appointment.startTime,
+            end: appointment.endTime,
+            description: appointment.remark || 'Afspraak'
         }
     })
   }
@@ -203,7 +202,7 @@ async function getSchedule(specialistId: number | null) {
 }
 
 function getScheduleForDate(date: Date) {
-  return upcommingSchedule.value.filter(event => {
+  return specialistSchedule.value.filter(event => {
     const start = new Date(event.start);
 
     return start.getFullYear() === date.getFullYear() &&
@@ -261,8 +260,8 @@ async function submitAppointment() {
 
 onMounted(async () => {
   getReferrals()
-  
-    const treatmentsResponse = await axios.get(`${API_BASE_URL}/treatment/all`, {headers});
+
+  const treatmentsResponse = await axios.get(`${API_BASE_URL}/treatment/all`, {headers});
   const treatments = treatmentsResponse.data;
   localStorage.setItem('treatments', JSON.stringify(treatments));
 });
