@@ -2,21 +2,21 @@
   {
     "Id": 1,
     "PatientId": 1,
-    "SpecialistId": 5,
+    "SpecialistId": 37,
     "ReferralId":  1,
     "StartTime": "2025-11-10T09:00:00",
     "EndTime": "2025-11-10T09:30:00",
-    "Remark": "Intakegesprek revalidatie",
-    "Result": null
+    "Remark": "Intakegesprek voor hart-behandeling",
+    "Result": "Het intakegesprek is succesvol afgerond. De patiënt is geschikt voor de voorgestelde behandeling."
   },
   {
     "Id": 2,
     "PatientId": 2,
-    "SpecialistId": 6,
+    "SpecialistId": 46,
     "ReferralId":  2,
     "StartTime": "2025-11-12T14:00:00",
     "EndTime": "2025-11-12T14:45:00",
-    "Remark": "Controle na operatie",
-    "Result": "De controle is goed verlopen. Het herstel verloopt volgens verwachting."
+    "Remark": "Huidonderzoek en diagnose",
+    "Result": "De controle is goed verlopen. De huiduitslag is vastgesteld als een milde allergische reactie."
   }
 ]

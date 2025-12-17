@@ -2,25 +2,401 @@
   {
     "Id": 1,
     "Description": "Consult hart i.v.m. pijn in de borst",
-    "CreatedAt": "2025-11-10T09:30:00Z",
+    "CreatedAt": "2025-10-18T09:30:00Z",
     "TreatmentId": 1,
-    "GeneralPractitionerId": 3,
+    "GeneralPractitionerId": 33,
     "PatientId": 1
   },
   {
     "Id": 2,
     "Description": "Huiduitslag op de armen",
-    "CreatedAt": "2025-11-10T09:30:00Z",
+    "CreatedAt": "2025-10-20T11:00:00Z",
     "TreatmentId": 2,
-    "GeneralPractitionerId": 4,
+    "GeneralPractitionerId": 34,
     "PatientId": 2
   },
   {
     "Id": 3,
-    "Description": "Patient screenen op diabetes",
-    "CreatedAt": "2025-11-10T09:30:00Z",
+    "Description": "Patiënt screenen op diabetes",
+    "CreatedAt": "2025-10-22T08:15:00Z",
     "TreatmentId": 29,
-    "GeneralPractitionerId": 4,
+    "GeneralPractitionerId": 31,
     "PatientId": 2
+  },
+  {
+    "Id": 4,
+    "Description": "Controle longklachten na griep",
+    "CreatedAt": "2025-10-24T10:00:00Z",
+    "TreatmentId": 13,
+    "GeneralPractitionerId": 31,
+    "PatientId": 3
+  },
+  {
+    "Id": 5,
+    "Description": "Consult huid i.v.m. moedervlek controle",
+    "CreatedAt": "2025-10-26T14:30:00Z",
+    "TreatmentId": 66,
+    "GeneralPractitionerId": 32,
+    "PatientId": 4
+  },
+  {
+    "Id": 6,
+    "Description": "Verwijzing voor bloedonderzoek algemeen",
+    "CreatedAt": "2025-10-28T09:00:00Z",
+    "TreatmentId": 26,
+    "GeneralPractitionerId": 33,
+    "PatientId": 5
+  },
+  {
+    "Id": 7,
+    "Description": "Consult oren i.v.m. gehoorklachten",
+    "CreatedAt": "2025-10-30T13:45:00Z",
+    "TreatmentId": 5,
+    "GeneralPractitionerId": 34,
+    "PatientId": 6
+  },
+  {
+    "Id": 8,
+    "Description": "Verwijzing voor knie fysiotherapie",
+    "CreatedAt": "2025-11-01T11:30:00Z",
+    "TreatmentId": 31,
+    "GeneralPractitionerId": 35,
+    "PatientId": 7
+  },
+  {
+    "Id": 9,
+    "Description": "Controle hart bij inspanningsklachten",
+    "CreatedAt": "2025-11-03T10:20:00Z",
+    "TreatmentId": 11,
+    "GeneralPractitionerId": 31,
+    "PatientId": 8
+  },
+  {
+    "Id": 10,
+    "Description": "Consult psycholoog i.v.m. burn-out",
+    "CreatedAt": "2025-11-05T15:00:00Z",
+    "TreatmentId": 39,
+    "GeneralPractitionerId": 32,
+    "PatientId": 9
+  },
+  {
+    "Id": 11,
+    "Description": "MRI knie na sportblessure",
+    "CreatedAt": "2025-11-07T09:45:00Z",
+    "TreatmentId": 82,
+    "GeneralPractitionerId": 33,
+    "PatientId": 10
+  },
+  {
+    "Id": 12,
+    "Description": "Bloedonderzoek cholesterol",
+    "CreatedAt": "2025-11-08T08:10:00Z",
+    "TreatmentId": 30,
+    "GeneralPractitionerId": 34,
+    "PatientId": 11
+  },
+  {
+    "Id": 13,
+    "Description": "Consult huid i.v.m. eczeem",
+    "CreatedAt": "2025-11-09T13:10:00Z",
+    "TreatmentId": 60,
+    "GeneralPractitionerId": 35,
+    "PatientId": 12
+  },
+  {
+    "Id": 14,
+    "Description": "CT-scan hoofd na valpartij",
+    "CreatedAt": "2025-11-10T16:00:00Z",
+    "TreatmentId": 21,
+    "GeneralPractitionerId": 31,
+    "PatientId": 13
+  },
+  {
+    "Id": 15,
+    "Description": "Vaccinatie griep",
+    "CreatedAt": "2025-11-11T09:00:00Z",
+    "TreatmentId": 41,
+    "GeneralPractitionerId": 32,
+    "PatientId": 14
+  },
+  {
+    "Id": 16,
+    "Description": "Vaccinatie covid booster",
+    "CreatedAt": "2025-11-11T09:15:00Z",
+    "TreatmentId": 44,
+    "GeneralPractitionerId": 32,
+    "PatientId": 14
+  },
+  {
+    "Id": 17,
+    "Description": "Verwijzing voor longconsult bij kortademigheid",
+    "CreatedAt": "2025-11-13T11:30:00Z",
+    "TreatmentId": 3,
+    "GeneralPractitionerId": 33,
+    "PatientId": 15
+  },
+  {
+    "Id": 18,
+    "Description": "Consult oren i.v.m. oorontsteking",
+    "CreatedAt": "2025-11-15T10:05:00Z",
+    "TreatmentId": 15,
+    "GeneralPractitionerId": 34,
+    "PatientId": 16
+  },
+  {
+    "Id": 19,
+    "Description": "Operatie knie prothese voorbereiding",
+    "CreatedAt": "2025-11-17T14:40:00Z",
+    "TreatmentId": 91,
+    "GeneralPractitionerId": 35,
+    "PatientId": 17
+  },
+  {
+    "Id": 20,
+    "Description": "Fysiotherapie rug na ongeval",
+    "CreatedAt": "2025-11-19T08:50:00Z",
+    "TreatmentId": 32,
+    "GeneralPractitionerId": 31,
+    "PatientId": 18
+  },
+  {
+    "Id": 21,
+    "Description": "Psychologisch gesprek i.v.m. angstklachten",
+    "CreatedAt": "2025-11-21T09:30:00Z",
+    "TreatmentId": 37,
+    "GeneralPractitionerId": 32,
+    "PatientId": 19
+  },
+  {
+    "Id": 22,
+    "Description": "CT-scan buik bij aanhoudende buikpijn",
+    "CreatedAt": "2025-11-23T13:20:00Z",
+    "TreatmentId": 25,
+    "GeneralPractitionerId": 33,
+    "PatientId": 20
+  },
+  {
+    "Id": 23,
+    "Description": "Bloedonderzoek suiker i.v.m. moeheidsklachten",
+    "CreatedAt": "2025-11-25T10:25:00Z",
+    "TreatmentId": 29,
+    "GeneralPractitionerId": 34,
+    "PatientId": 21
+  },
+  {
+    "Id": 24,
+    "Description": "Controle hart na eerdere operatie",
+    "CreatedAt": "2025-11-27T11:15:00Z",
+    "TreatmentId": 74,
+    "GeneralPractitionerId": 35,
+    "PatientId": 22
+  },
+  {
+    "Id": 25,
+    "Description": "Consult ogen i.v.m. wazig zicht",
+    "CreatedAt": "2025-11-29T15:00:00Z",
+    "TreatmentId": 57,
+    "GeneralPractitionerId": 31,
+    "PatientId": 23
+  },
+  {
+    "Id": 26,
+    "Description": "Wondverzorging been na val",
+    "CreatedAt": "2025-12-01T09:45:00Z",
+    "TreatmentId": 47,
+    "GeneralPractitionerId": 32,
+    "PatientId": 24
+  },
+  {
+    "Id": 27,
+    "Description": "Psychologisch gesprek depressie algemeen",
+    "CreatedAt": "2025-12-03T13:30:00Z",
+    "TreatmentId": 90,
+    "GeneralPractitionerId": 33,
+    "PatientId": 25
+  },
+  {
+    "Id": 28,
+    "Description": "CT-scan rug bij rugpijn",
+    "CreatedAt": "2025-12-05T14:10:00Z",
+    "TreatmentId": 76,
+    "GeneralPractitionerId": 34,
+    "PatientId": 26
+  },
+  {
+    "Id": 29,
+    "Description": "Fysiotherapie schouder na sportblessure",
+    "CreatedAt": "2025-12-07T11:00:00Z",
+    "TreatmentId": 33,
+    "GeneralPractitionerId": 35,
+    "PatientId": 27
+  },
+  {
+    "Id": 30,
+    "Description": "Bloedonderzoek infecties",
+    "CreatedAt": "2025-12-09T10:35:00Z",
+    "TreatmentId": 28,
+    "GeneralPractitionerId": 31,
+    "PatientId": 28
+  },
+  {
+    "Id": 31,
+    "Description": "Operatie huid laserchirurgie",
+    "CreatedAt": "2025-12-10T09:20:00Z",
+    "TreatmentId": 70,
+    "GeneralPractitionerId": 32,
+    "PatientId": 29
+  },
+  {
+    "Id": 32,
+    "Description": "Vaccinatie hepatitis serie start",
+    "CreatedAt": "2025-12-11T08:00:00Z",
+    "TreatmentId": 42,
+    "GeneralPractitionerId": 33,
+    "PatientId": 30
+  },
+  {
+    "Id": 33,
+    "Description": "Vaccinatie hepatitis vervolg",
+    "CreatedAt": "2025-12-12T08:00:00Z",
+    "TreatmentId": 55,
+    "GeneralPractitionerId": 33,
+    "PatientId": 30
+  },
+  {
+    "Id": 34,
+    "Description": "Controle longen na eerdere klachten",
+    "CreatedAt": "2025-12-13T09:30:00Z",
+    "TreatmentId": 62,
+    "GeneralPractitionerId": 31,
+    "PatientId": 1
+  },
+  {
+    "Id": 35,
+    "Description": "CT-scan hoofd controle",
+    "CreatedAt": "2025-12-14T14:00:00Z",
+    "TreatmentId": 86,
+    "GeneralPractitionerId": 32,
+    "PatientId": 2
+  },
+  {
+    "Id": 36,
+    "Description": "MRI-scan hart uitgebreid onderzoek",
+    "CreatedAt": "2025-12-15T10:15:00Z",
+    "TreatmentId": 80,
+    "GeneralPractitionerId": 33,
+    "PatientId": 3
+  },
+  {
+    "Id": 37,
+    "Description": "Consult psycholoog stressklachten",
+    "CreatedAt": "2025-12-15T11:45:00Z",
+    "TreatmentId": 40,
+    "GeneralPractitionerId": 34,
+    "PatientId": 4
+  },
+  {
+    "Id": 38,
+    "Description": "Fysiotherapie heup na operatie",
+    "CreatedAt": "2025-12-16T15:30:00Z",
+    "TreatmentId": 81,
+    "GeneralPractitionerId": 35,
+    "PatientId": 5
+  },
+  {
+    "Id": 39,
+    "Description": "Wondverzorging arm algemeen",
+    "CreatedAt": "2025-12-16T09:25:00Z",
+    "TreatmentId": 64,
+    "GeneralPractitionerId": 31,
+    "PatientId": 6
+  },
+  {
+    "Id": 40,
+    "Description": "Bloedonderzoek hormonen",
+    "CreatedAt": "2025-12-16T10:40:00Z",
+    "TreatmentId": 27,
+    "GeneralPractitionerId": 32,
+    "PatientId": 7
+  },
+  {
+    "Id": 41,
+    "Description": "Consult huid uitslag controle",
+    "CreatedAt": "2025-12-16T13:15:00Z",
+    "TreatmentId": 60,
+    "GeneralPractitionerId": 33,
+    "PatientId": 8
+  },
+  {
+    "Id": 42,
+    "Description": "CT-scan knie bij aanhoudende pijn",
+    "CreatedAt": "2025-12-16T08:50:00Z",
+    "TreatmentId": 68,
+    "GeneralPractitionerId": 34,
+    "PatientId": 9
+  },
+  {
+    "Id": 43,
+    "Description": "MRI-scan rug uitgebreid",
+    "CreatedAt": "2025-12-16T14:20:00Z",
+    "TreatmentId": 89,
+    "GeneralPractitionerId": 35,
+    "PatientId": 10
+  },
+  {
+    "Id": 44,
+    "Description": "Consult oren algemeen",
+    "CreatedAt": "2025-12-16T09:05:00Z",
+    "TreatmentId": 96,
+    "GeneralPractitionerId": 31,
+    "PatientId": 11
+  },
+  {
+    "Id": 45,
+    "Description": "Vaccinatie tetanus herhaling",
+    "CreatedAt": "2025-12-16T10:00:00Z",
+    "TreatmentId": 98,
+    "GeneralPractitionerId": 32,
+    "PatientId": 12
+  },
+  {
+    "Id": 46,
+    "Description": "Fysiotherapie nek bij chronische pijn",
+    "CreatedAt": "2025-12-16T11:30:00Z",
+    "TreatmentId": 92,
+    "GeneralPractitionerId": 33,
+    "PatientId": 13
+  },
+  {
+    "Id": 47,
+    "Description": "Psychologisch gesprek burn-out uitgebreid",
+    "CreatedAt": "2025-12-16T13:45:00Z",
+    "TreatmentId": 83,
+    "GeneralPractitionerId": 34,
+    "PatientId": 14
+  },
+  {
+    "Id": 48,
+    "Description": "Bloedonderzoek infecties uitgebreid",
+    "CreatedAt": "2025-12-16T08:30:00Z",
+    "TreatmentId": 100,
+    "GeneralPractitionerId": 35,
+    "PatientId": 15
+  },
+  {
+    "Id": 49,
+    "Description": "Operatie heup voorbereiding",
+    "CreatedAt": "2025-12-16T10:10:00Z",
+    "TreatmentId": 99,
+    "GeneralPractitionerId": 31,
+    "PatientId": 16
+  },
+  {
+    "Id": 50,
+    "Description": "CT-scan hart bij pijn op de borst",
+    "CreatedAt": "2025-12-16T09:55:00Z",
+    "TreatmentId": 93,
+    "GeneralPractitionerId": 32,
+    "PatientId": 17
   }
 ]

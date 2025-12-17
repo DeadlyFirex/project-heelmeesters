@@ -14,6 +14,10 @@ public static class DatabaseUtilities
             conn.Open();
             return true;
         }
+        catch (SqlException ex)
+        {
+            return ex.Message.Contains("Cannot open database");
+        }
         catch
         {
             return false;

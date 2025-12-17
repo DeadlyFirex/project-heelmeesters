@@ -2,7 +2,7 @@
 set -euo pipefail
 PROJECT_NAME="project-heelmeesters"
 PROJECT_CSPROJ="project_heelmeesters.Server.csproj"
-DOCKER_PROJECT_NAME="src"
+DOCKER_PROJECT_NAME="app"
 SOLUTION_FILE="project_heelmeesters.sln"
 DATABASE_FILE_PATTERN="*.db*"
 CONTEXTS_DIR="Database/Contexts"

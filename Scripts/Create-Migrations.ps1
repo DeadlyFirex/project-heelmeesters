@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $ProjectName       = 'project-heelmeesters'
 $ProjectCsProj     = 'project_heelmeesters.Server.csproj'
-$DockerProjectName = 'src'
+$DockerProjectName = 'app'
 $SolutionFile      = 'project_heelmeesters.sln'
 $ContextsDir       = 'Database/Contexts'
 $MigrationDir      = 'Migrations/'
