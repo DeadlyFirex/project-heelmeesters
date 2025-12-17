@@ -11,12 +11,12 @@
         Back to Dashboard
       </button>
 
-      <div class="flex flex-col md:flex-row justify-between mb-6 gap-4">
+      <div class="flex flex-col md:flex-row justify-between pb-6 pt-6 gap-2">
         <input
           v-model="searchQuery"
           type="text"
-          placeholder="Zoek patiënt op naam of id"
-          class="w-full md:w-1/2 px-3 py-2 text-sm border rounded-lg shadow-sm focus:ring-2 focus:ring-red-900 focus:outline-none"
+          placeholder="Zoek patiënt op via Naam, Id of Geboortedatum"
+          class="w-full md:w-1/3 px-3 py-2 text-sm border rounded-lg shadow-sm focus:ring-2 focus:ring-red-900 focus:outline-none"
         />
 
         <select
@@ -28,26 +28,6 @@
             {{ insurer.name }}
           </option>
         </select>
-
-        <div class="w-full md:w-1/4 flex items-end gap-2">
-          <input
-            id="dob-exact"
-            v-model="filterDobExact"
-            type="text"
-            placeholder="Zoek op geboortedatum"
-            inputmode="numeric"
-            class="w-full px-3 py-2 text-sm border rounded-lg shadow-sm focus:ring-2 focus:ring-red-900 focus:outline-none"
-            aria-label="Geboortedatum exact"
-            title="gebruik DD-mm-YYYY"
-          />
-          <button
-            v-if="filterDobExact"
-            @click.stop="clearDobFilters"
-            type="button"
-            class="text-sm text-red-800 hover:text-red-600"
-            title="Wis geboortedatum filter"
-          >Wis</button>
-        </div>
       </div>
 
       <!-- Tabel met patiënten -->
