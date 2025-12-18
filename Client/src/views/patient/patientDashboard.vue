@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Patiënt"  role="patient"></Header>
+    <Header title="Patiënt"  :roles="user.roles"></Header>
   </div>
 </template>
 
@@ -16,6 +16,7 @@
   import { type Specialism } from '@/types/specialism';
   import { type Appointment } from '@/types/appointment';
 
+  const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
   onMounted(async () => {
     const employeesResponse = await http.get<Employee[]>('/employee/all');
@@ -34,7 +35,6 @@
     const specialisms = specialismsResponse.data;
     localStorage.setItem('specialisms', JSON.stringify(specialisms));
 
-    const user = JSON.parse(localStorage.getItem("user") ?? "[]")
     const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/patient/${user.id}`);
     const appointments = appointmentsResponse.data;
     localStorage.setItem('appointments', JSON.stringify(appointments));

@@ -11,6 +11,7 @@
   import { useAppointmentCreate } from '@/components/composeables/UseAppointmentCreate';
 
   const {
+    user,
     creationStep,
     validReferrals,
     selectedReferralId,
@@ -38,37 +39,35 @@
 </script>
 
 <template>
-  <Header title="Patiënt"  role="patient"></Header>
+  <Header title="Patiënt"  :roles="user.roles"></Header>
 
   <main class="flex w-screen">
-    <!-- Select referral for appointment -->
+    <!-- Select referral and specialist for appointment -->
     <AppointmentFormContainer v-if="creationStep == 1">
-      <ButtonBack @click="$router.go(-1)"></ButtonBack>
+      <div class="flex flex-col gap-4">
+        <ButtonBack @click="$router.go(-1)"></ButtonBack>
 
-      <AppointmentSelect 
-        id="Referral" 
-        :data="validReferrals" 
-        v-model="selectedReferralId" 
-        label="Selecteer een doorverwijzing voor uw afspraak">
-          <ButtonNext :disabled="!selectedReferralId" @click="creationStep++; setSpecialist(specialismId)"></ButtonNext>
-      </AppointmentSelect>
-    </AppointmentFormContainer>
+        <AppointmentSelect 
+          id="Referral" 
+          :data="validReferrals" 
+          v-model="selectedReferralId" 
+          label="Selecteer een doorverwijzing voor uw afspraak">
+        </AppointmentSelect>
 
-    <!-- Select specialist for appointment -->
-    <AppointmentFormContainer v-if="creationStep == 2">
-      <ButtonBack @click="creationStep--"></ButtonBack>
-
-      <AppointmentSelect 
-        id="Specialist" 
-        :data="specialists" 
-        v-model="selectedSpecialistId" 
-        :label="`Selecteer een specialist voor uw afspraak | ${ specialism.name }`">
-          <ButtonNext :disabled="!selectedSpecialistId" @click="showTimeSlots()"></ButtonNext>
-      </AppointmentSelect>
+        <AppointmentSelect 
+          id="Specialist" 
+          :data="specialists" 
+          v-model="selectedSpecialistId" 
+          :label="specialism 
+            ? `Selecteer een specialist | ${specialism.name}`
+            : 'Selecteer een specialist'">
+            <ButtonNext :disabled="!selectedReferralId || !selectedSpecialistId" @click="showTimeSlots()"></ButtonNext>
+        </AppointmentSelect>
+      </div>
     </AppointmentFormContainer>
 
     <!-- Select date and time for appointment -->
-    <AppointmentFormContainer v-if="creationStep == 3">
+    <AppointmentFormContainer v-if="creationStep == 2">
       <ButtonBack @click="creationStep--"></ButtonBack>
 
       <div class="absolute top-29 flex justify-center items-center flex-col w-full max-w-6xl mx-auto gap-8">
@@ -108,7 +107,7 @@
     </AppointmentFormContainer>
 
     <!-- Review selection and confirm appointment -->
-    <AppointmentFormContainer v-if="creationStep == 4">
+    <AppointmentFormContainer v-if="creationStep == 3">
       <ButtonBack @click="creationStep--"></ButtonBack>
 
       <div class="w-full flex items-center justify-center h-full">

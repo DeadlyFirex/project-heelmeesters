@@ -5,6 +5,7 @@
       startTime: Date
       endTime: Date
       duration: number | null
+      disabled: boolean
   }>()
 
   const emit = defineEmits<{
@@ -26,7 +27,12 @@
 
 <template>
     <div 
-        class="bg-red-100 text-black p-1 rounded mb-1 text-sm shadow-sm flex items-center justify-center cursor-pointer hover:bg-red-200 transition-colors select-none"
+        class="p-1 rounded mb-1 text-sm shadow-sm flex items-center justify-center transition-colors select-none"
+        :class="[
+          disabled
+            ? 'bg-gray-200 text-gray-400 cursor-not-allowed pointer-events-none'
+            : 'bg-red-100 text-black cursor-pointer hover:bg-red-200'
+        ]"
         :style="{ height: `${slotHeight}px` }"
         @click="handleClick"
         tabindex="1">

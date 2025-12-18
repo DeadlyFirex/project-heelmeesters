@@ -6,11 +6,11 @@
 
   import { useAgenda } from '@/components/composeables/UseAgenda';
 
-  const {calendarOptions, selectedEvent, hasEvents} = useAgenda();
+  const {calendarOptions, selectedEvent, hasEvents, user} = useAgenda();
 </script>
 
 <template>
-  <Header title="Patiënt" role="patient"></Header>
+  <Header title="Patiënt" :roles="user.roles"></Header>
 
   <main class="w-screen flex flex-col items-center p-6">
     <div class="w-full max-w-5xl relative">

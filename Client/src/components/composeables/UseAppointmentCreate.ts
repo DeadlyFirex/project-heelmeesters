@@ -29,6 +29,7 @@ export function useAppointmentCreate(){
     const selectedSpecialistId = ref<number | null>(null);
     const schedule = ref<{ start: Date, end: Date }[]>([]);
            
+    const user = JSON.parse(localStorage.getItem("user") ?? "[]")
     const employees = JSON.parse(localStorage.getItem("employees") ?? "[]")
     const referrals = JSON.parse(localStorage.getItem("referrals") ?? "[]")
     const treatments = JSON.parse(localStorage.getItem("treatments") ?? "[]")
@@ -105,6 +106,11 @@ export function useAppointmentCreate(){
 
         const s = specialists.value.find(s => s.id === val)
         if (s) newAppointment.value.specialistId = s.id
+    })
+
+    watch(selectedReferralId, (val) => {
+        if (!val || !specialismId.value) return
+        setSpecialist(specialismId.value)
     })
 
     // Get the week number of a given date
@@ -267,7 +273,6 @@ export function useAppointmentCreate(){
         try {
             await http.post('/appointment/create', dto)
 
-            const user = JSON.parse(localStorage.getItem("user") ?? "[]")
             const appointments = await http.get<Appointment[]>(`/appointment/filter-by/patient/${user.id}`);
             localStorage.setItem('appointments', JSON.stringify(appointments));
 
@@ -288,6 +293,7 @@ export function useAppointmentCreate(){
     });
 
     return{
+        user,
         creationStep,
         validReferrals,
         selectedReferralId,

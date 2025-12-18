@@ -25,7 +25,7 @@
     const slots = computed(() => {
         if (!props.duration) return []
         
-        const availableSlots: { start: Date, end: Date }[] = []
+        const Slots: { start: Date, end: Date, available: boolean }[] = []
         
         const dayStart = new Date(props.date)
         dayStart.setHours(8,0,0,0)
@@ -36,6 +36,7 @@
         while (current < dayEnd) {
             const slotStart = new Date(current)
             const slotEnd = new Date(current)
+            let slotAvailability = true
             slotEnd.setMinutes(slotEnd.getMinutes() + props.duration)
 
             if (
@@ -46,13 +47,15 @@
                     const evEnd = new Date(ev.end)
                     return slotStart < evEnd && slotEnd > evStart
                 })) {
-                availableSlots.push({ start: slotStart, end: slotEnd })
+                slotAvailability = false
             }
+
+            Slots.push({ start: slotStart, end: slotEnd, available: slotAvailability })
 
             current.setMinutes(current.getMinutes() + props.duration)
         }
 
-        return availableSlots
+        return Slots
     })
 
     function handleSlotSelect(slot: { start: Date, end: Date }) {
@@ -74,6 +77,7 @@
                 :startTime="slot.start" 
                 :endTime="slot.end"
                 :duration="duration"
+                :disabled="slot.available"
                 @select="handleSlotSelect"
             />
         </div>

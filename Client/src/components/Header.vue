@@ -4,7 +4,7 @@
 
   const props = defineProps<{
     title: string
-    role: string
+    roles?: string[]
   }>()
 </script>
 
@@ -24,19 +24,19 @@
       </div>
 
       <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit">
-        <ButtonNavigation v-if="role == 'patient'"
+        <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
           @click="$router.push('/patient/dashboard')">
             Dashboard
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="role == 'patient'"
+        <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
           @click="$router.push('/patient/agenda')">
           Mijn agenda
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="role == 'patient'"
+        <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
           @click="$router.push('/appointments/create')">
             Afspraak maken

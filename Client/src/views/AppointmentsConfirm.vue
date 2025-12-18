@@ -4,11 +4,12 @@ import { useRouter } from 'vue-router'
 import Header from '@/components/Header.vue';
 import Button from '@/components/Buttons/Button.vue';
 
+const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 const router = useRouter()
 </script>
 
 <template>
-  <Header title="Patiënt" role="patient"></Header>
+  <Header title="Patiënt" :roles="user.roles"></Header>
 
   <main>
     <div class="w-full flex items-center justify-center pt-50">

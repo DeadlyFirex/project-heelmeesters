@@ -39,6 +39,8 @@ export function useAgenda(){
     }
     })
 
+    const user = JSON.parse(localStorage.getItem("user") ?? "[]")
+
     const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).length > 0)
 
     onMounted(async () => {
@@ -83,6 +85,7 @@ export function useAgenda(){
     return{
         calendarOptions,
         selectedEvent,
-        hasEvents
+        hasEvents,
+        user
     }
 }
