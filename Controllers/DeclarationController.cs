@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Response;
 
 namespace project_heelmeesters.Server.Controllers;
@@ -18,22 +20,9 @@ public class DeclarationController : ControllerBase
     }
 
     // GET /declaration/{id}
-    /// <summary>
-    /// Fetches a single declaration with its related patient, appointment,
-    /// specialist and insurer.
-    /// </summary>
-    /// <param name="id">
-    /// Id of the declaration to fetch, from route.
-    /// </param>
-    /// <returns>
-    ///   <list type="bullet">
-    ///   <item>HTTP 200 with <see cref="DeclarationFetchResponse"/> when found.</item>
-    ///   </list>
-    /// </returns>
-    [HttpGet]
-    [Route("{id:int}")]
+    [HttpGet("{id:int}")]
     [Authorize]
-    public async Task<ActionResult<DeclarationFetchResponse>> GetById([FromRoute] int id)
+    public async Task<ActionResult<DeclarationFetchResponse>> GetById(int id)
     {
         var declaration = await _context.Declaration
             .Include(d => d.Patient)!.ThenInclude(p => p.User)
@@ -74,25 +63,13 @@ public class DeclarationController : ControllerBase
             .FirstOrDefaultAsync();
 
         if (declaration == null)
-        {
-            return NotFound(new { Message = $"Declaration with ID {id} not found." });
-        }
+            return NotFound($"Declaration with ID {id} not found.");
 
         return Ok(declaration);
     }
 
     // GET /declaration/all
-    /// <summary>
-    /// Fetches all declarations with their related patient, appointment,
-    /// specialist and insurer.
-    /// </summary>
-    /// <returns>
-    ///   <list type="bullet">
-    ///   <item>HTTP 200 with List[<see cref="DeclarationFetchResponse"/>].</item>
-    ///   </list>
-    /// </returns>
-    [HttpGet]
-    [Route("all")]
+    [HttpGet("all")]
     [Authorize]
     public async Task<ActionResult<IEnumerable<DeclarationFetchResponse>>> GetAll()
     {
@@ -136,10 +113,11 @@ public class DeclarationController : ControllerBase
         return Ok(declarations);
     }
 
+    // GET /declaration/{id}/lines
     [HttpGet("{declarationId:int}/lines")]
     [Authorize]
     public async Task<ActionResult<IEnumerable<DeclarationLineResponse>>> GetDeclarationLines(
-        [FromRoute] int declarationId)
+        int declarationId)
     {
         var lines = await _context.DeclarationLine
             .Where(dl => dl.DeclarationId == declarationId)
@@ -161,4 +139,37 @@ public class DeclarationController : ControllerBase
         return Ok(lines);
     }
 
+    // POST /declaration/{id}/submit
+    [HttpPost("{id:int}/submit")]
+    [Authorize]
+    public async Task<IActionResult> SubmitDeclaration(int id)
+    {
+        var declaration = await _context.Declaration
+            .Include(d => d.Lines)       
+            .Include(d => d.Patient)
+            .FirstOrDefaultAsync(d => d.Id == id);
+
+        if (declaration == null)
+            return NotFound($"Declaration {id} not found.");
+
+        if (declaration.SubmittedAt != null)
+            return BadRequest("Declaration already submitted.");
+
+        declaration.SubmittedAt = DateTime.UtcNow;
+
+        _context.Audit.Add(new Audit
+        {
+            CreatedAt = DateTime.UtcNow,
+            TypeEnum = AuditTypeEnum.DeclarationSubmitted,
+            Details = $"Declaration {id} submitted"
+        });
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            DeclarationId = id,
+            Status = "Submitted"
+        });
+    }
 }

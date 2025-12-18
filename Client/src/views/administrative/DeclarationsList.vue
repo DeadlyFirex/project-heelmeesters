@@ -31,6 +31,7 @@
             <th>Verzekeraar</th>
             <th>Aangemaakt op</th>
             <th>Ingediend op</th>
+            <th>Acties</th>
           </tr>
         </thead>
 
@@ -73,6 +74,11 @@
               </span>
 
             </td>
+
+            <ButtonNavigation v-if="!d.submittedAt"
+                    @click="submitDeclaration(d.id)">
+              Versturen
+            </ButtonNavigation>
 
           </tr>
         </tbody>
@@ -208,6 +214,11 @@
     });
   };
 
+  const submitDeclaration = async (id: number) => {
+    await http.post(`/declaration/${id}/submit`)
+    await loadDeclarations()
+  }
+
   onMounted(async () => {
     await loadTreatments()
     await loadDeclarations()
@@ -288,6 +299,7 @@
   }
 
   ButtonNavigation {
-      float: inline-end;
+    float: inline-end;
+    margin: 20px 20px 0 20px;
   }
 </style>
