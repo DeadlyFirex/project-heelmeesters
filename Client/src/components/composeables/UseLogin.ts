@@ -1,40 +1,53 @@
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
-
-const API_URL = "http://localhost:8080/auth"
+import http from '@/services/http'
+import type { LoginResponse, LoginForm } from '@/types/login'
 
 export function useLogin() {
   const router = useRouter()
-  const form = reactive({
+  const form = reactive<LoginForm>({
     email: '',
     password: ''
   })
 
+  const errorMessage = ref<string | null>(null)
+
+  function redirectByRole(roles: string[]) {
+    if (roles.includes('SPEC') || roles.includes('Specialist')) {
+      router.push('/specialist/dashboard')
+    } else if (roles.includes('GP')) {
+      router.push('/generalpractitioner/dashboard')
+    } else if (roles.includes('PAT')) {
+      router.push('/patient/dashboard')
+    } else {
+      router.push('/dashboard')
+    }
+  }
+
   async function login() {
     if (!form.email || !form.password) {
-      alert("Vul e-mail en wachtwoord in")
+      errorMessage.value = 'Vul e-mail en wachtwoord in'
       return
     }
 
     try {
-      const res = await axios.post(`${API_URL}/login`, {
-        email: form.email,
-        password: form.password
-      })
+      const { data } = await http.post<LoginResponse>('/auth/login', form)
+
+      const roles: string[] = Array.isArray(data.roles) ? data.roles : []
 
       localStorage.setItem('user', JSON.stringify({
-        id: res.data.id,
-        email: res.data.email,
-        token: res.data.token
+        id: data.id,
+        email: data.email,
+        token: data.token,
+        roles
       }))
 
-      router.push('/dashboard')
+      redirectByRole(roles)
     } catch (err: any) {
       console.error(err)
-      alert(err.response?.data?.error ?? "Inloggen mislukt")
+      errorMessage.value = err.response?.data?.error ?? 'Er ging iets mis bij het inloggen'
     }
   }
 
-  return { form, login }
+  return { form, login, errorMessage }
 }

@@ -11,8 +11,7 @@ RUN dotnet tool restore
 
 # Migrations & database update
 RUN rm -rf ./Migrations/
-RUN dotnet ef migrations add InitialCreate --project project_heelmeesters.Server.csproj --startup-project . --output-dir Migrations
-# RUN dotnet ef database update --project project_heelmeesters.Server.csproj --startup-project .
+RUN Scripts/migrate.bash
 
 # Build the project
 RUN dotnet publish "project_heelmeesters.Server.csproj" -c Release -o /app/publish

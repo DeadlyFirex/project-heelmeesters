@@ -1,15 +1,37 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import LoginPage from '../views/Login.vue'
-import RegisterPage from '../views/Register.vue'
-import LandingPage from '../views/Landingpage.vue'
-import dashboard from '../views/Auth/AuthDashboard.vue'
+
+// Public pages
+import LandingPage from '@/views/Landingpage.vue'
+import LoginPage from '@/views/Login.vue'
+import RegisterPage from '@/views/Register.vue'
+
+// General
+import Dashboard from '@/views/Auth/AuthDashboard.vue'
+import Agenda from '@/views/Agenda.vue'
+import AppointmentCreate from '@/views/AppointmentCreate.vue'
+import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
+
+import PatientDashboard from '@/views/patient/patientDashboard.vue'
+
+// Specialist
+import SpecialistDashboard from '@/views/Specialist/SpecialistDashboard.vue'
+import SpecialistAgenda from '@/views/Specialist/agendaView.vue'
+import TreatmentsView from '@/views/Specialist/treatmentsView.vue'
+import DossiersView from '@/views/Specialist/dossiersView.vue'
+
+// General Practitioner
+import GpDashboard from '@/views/generalpractitioner/GPDashboard.vue'
+import ReferralPage from '@/views/generalpractitioner/referralpage.vue'
+import GeneralPractitionerPatientsPage from '@/views/generalpractitioner/GPPatientsPage.vue'
+
 const routes: Array<RouteRecordRaw> = [
+  /* ---------- Public ---------- */
   {
     path: '/',
-    name: 'landingPage',
+    name: 'landing',
     component: LandingPage
   },
-    {
+  {
     path: '/login',
     name: 'login',
     component: LoginPage
@@ -19,17 +41,85 @@ const routes: Array<RouteRecordRaw> = [
     name: 'register',
     component: RegisterPage
   },
-    {
+
+  /* ---------- General ---------- */
+  {
     path: '/dashboard',
     name: 'dashboard',
-    component: dashboard
+    component: Dashboard,
+    meta: { requiresAuth: true }
   },
-  // Later kun je dit toevoegen:
-  // {
-  //   path: '/dashboard',
-  //   name: 'dashboard',
-  //   component: () => import('@/pages/Dashboard.vue')
-  // }
+  {
+    path: '/patient/agenda',
+    name: 'patient-agenda',
+    component: Agenda,
+    meta: { requiresAuth: true }
+  },
+
+  /* ---------- Appointments ---------- */
+  {
+    path: '/appointments/create',
+    name: 'appointment-create',
+    component: AppointmentCreate,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/appointments/confirm',
+    name: 'appointment-confirm',
+    component: AppointmentsConfirm,
+    meta: { requiresAuth: true }
+  },
+
+  /* ---------- Specialist ---------- */
+  {
+    path: '/specialist/dashboard',
+    name: 'specialist-dashboard',
+    component: SpecialistDashboard,
+    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+  },
+  {
+    path: '/specialist/agenda',
+    name: 'specialist-agenda',
+    component: SpecialistAgenda,
+    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+  },
+  {
+    path: '/specialist/dossiers',
+    name: 'specialist-dossiers',
+    component: DossiersView,
+    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+  },
+  {
+    path: '/specialist/treatments',
+    name: 'specialist-treatments',
+    component: TreatmentsView,
+    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+  },
+
+  /* ---------- General Practitioner ---------- */
+  {
+    path: '/generalpractitioner/dashboard',
+    name: 'generalpractitioner-dashboard',
+    component: GpDashboard,
+    meta: { requiresAuth: true, requiredRole: 'GP' }
+  },
+  {
+    path: '/generalpractitioner/referral',
+    name: 'generalpractitioner-referral',
+    component: ReferralPage,
+    meta: { requiresAuth: true, requiredRole: 'GP' }
+  },
+    {
+    path: '/generalpractitioner/patients',
+    name: 'generalpractitioner-patients',
+    component: GeneralPractitionerPatientsPage,
+    meta: { requiresAuth: true, requiredRole: 'GP' }
+  },
+  {
+    path: '/patient/dashboard',
+    name: 'patient-dashboard',
+    component: PatientDashboard
+  }
 ]
 
 const router = createRouter({

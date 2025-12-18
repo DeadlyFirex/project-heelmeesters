@@ -22,6 +22,7 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+[Mm]igrations/
 
 # .NET Core
 project.lock.json
@@ -57,6 +58,8 @@ nunit-*.xml
 .idea/
 .vs/
 .vscode/
+.postman/
+postman/
 
 # Databases
 *.db

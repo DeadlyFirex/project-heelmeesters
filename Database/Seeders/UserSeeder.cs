@@ -1,8 +1,9 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Models.DTO.User;
 using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.DTO;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Database.Seeders;
@@ -15,8 +16,7 @@ public class UserSeeder : IDataSeeder
     private readonly IDictionary<string, string> _basePaths = new Dictionary<string, string>()
     {
         { "User", "user.json" },
-        { "UserRole", "userRole.json" },
-        { "UserSpecialism", "userSpecialism.json" }
+        { "UserRole", "userRole.json" }
     };
 
     public UserSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
@@ -29,16 +29,15 @@ public class UserSeeder : IDataSeeder
     public async Task SeedAsync()
     {
         using var scope = _serviceProvider.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
+        var context = scope.ServiceProvider.GetRequiredService<SchemaDbContext>();
         
         await context.Database.MigrateAsync();
         
-        await SeedUsersSpecialismsAsync(context);
         await SeedUserRolesAsync(context);
-        await SeedUsersAsync(context);
+        await SeedUserAsync(context);
     }
-
-    private async Task SeedUserRolesAsync(UsersDbContext context)
+    
+    private async Task SeedUserRolesAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["UserRole"]);
         if (!File.Exists(path)) return;
@@ -49,64 +48,31 @@ public class UserSeeder : IDataSeeder
         foreach (var item in items)
         {
             var exists = await context.UserRole.AnyAsync(r => r.Name == item.Name);
-            if (!exists)
+            if (exists)
+                continue;
+            
+            context.UserRole.Add(new UserRole
             {
-                context.UserRole.Add(new UserRole
-                {
-                    Id = item.Id,
-                    Name = item.Name,
-                    Description = item.Description,
-                    Code = item.Code,
-                    Employee = item.Employee
-                });
-            }
+                Id = item.Id,
+                Name = item.Name,
+                Description = item.Description,
+                Code = item.Code,
+            });
         }
-
         await context.SaveChangesAsync();
     }
 
-    private async Task SeedUsersSpecialismsAsync(UsersDbContext context)
-    {
-        var path = Path.Combine(_basePath, _basePaths["UserSpecialism"]);
-        if (!File.Exists(path)) return;
-
-        var json = await File.ReadAllTextAsync(path);
-        var items = JsonSerializer.Deserialize<List<UserSpecialism>>(json) ?? new List<UserSpecialism>();
-
-        foreach (var item in items)
-        {
-            var exists = await context.UserSpecialism.AnyAsync(s => s.Code == item.Code);
-            if (!exists)
-            {
-                context.UserSpecialism.Add(new UserSpecialism
-                {
-                    Id = item.Id,
-                    Name = item.Name,
-                    Description = item.Description,
-                    Code = item.Code
-                });
-            }
-        }
-
-        await context.SaveChangesAsync();
-    }
-    
-    private async Task SeedUsersAsync(UsersDbContext context)
+    private async Task SeedUserAsync(SchemaDbContext context)
     {
         var path = Path.Combine(_basePath, _basePaths["User"]);
         if (!File.Exists(path)) return;
 
         var json = await File.ReadAllTextAsync(path);
-
-        var items = JsonSerializer.Deserialize<List<UserDto>>(json,
-            new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            }) ?? new List<UserDto>();
+        var items = JsonSerializer.Deserialize<List<UserDto>>(json) ?? new List<UserDto>();
 
         foreach (var dto in items)
         {
-            var exists = await context.User.AnyAsync(u => u.Email == dto.Email);
+            var exists = await context.User.AnyAsync(r => r.Id == dto.Id);
             if (exists)
                 continue;
 
@@ -116,17 +82,15 @@ public class UserSeeder : IDataSeeder
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
                 Email = dto.Email,
-                Gender = dto.Gender,
-                DateOfBirth = dto.DateOfBirth,
+                Gender = (UserGenderEnum) dto.Gender,
                 PasswordHash = dto.PasswordHash,
-                BigNumber = dto.BigNumber
             };
-
+            
             // Attach roles by code
             if (dto.Roles.Count > 0)
             {
                 var roleEntities = await context.UserRole
-                    .Where(r => dto.Roles.Contains(r.Code))
+                    .Where(r => dto.Roles.Contains(r.Id))
                     .ToListAsync();
 
                 foreach (var role in roleEntities)
@@ -134,23 +98,8 @@ public class UserSeeder : IDataSeeder
                     user.Roles.Add(role);
                 }
             }
-
-            // Attach specialisms by code
-            if (dto.Specializations.Count > 0)
-            {
-                var specEntities = await context.UserSpecialism
-                    .Where(s => dto.Specializations.Contains(s.Code))
-                    .ToListAsync();
-
-                foreach (var spec in specEntities)
-                {
-                    user.Specializations.Add(spec);
-                }
-            }
-
             context.User.Add(user);
         }
-
         await context.SaveChangesAsync();
     }
 }

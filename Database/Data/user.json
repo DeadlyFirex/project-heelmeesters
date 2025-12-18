@@ -1,50 +1,74 @@
 [
   {
     "Id": 1,
-    "FirstName": "Patient",
-    "LastName": "Patientington",
-    "Email": "patient@patient.com",
-    "Gender": "FM",
-    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "FirstName": "Henk",
+    "LastName": "De Vries",
+    "Email": "patient1@patient.com",
+    "Gender": 2,
     "PasswordHash": "xo+WmmGcE36dBj9gp0nnrQ==.n6N9dMfnZy1JFwLFm8d/iAHHGjKYlHPFCse38ov+2Wk=",
-    "Roles": ["PAIT"],
-    "Specializations": [],
-    "BigNumber": null
+    "Roles": [1]
   },
   {
     "Id": 2,
-    "FirstName": "General",
-    "LastName": "Practitionerton",
-    "Email": "gp@gp.com",
-    "Gender": "ML",
-    "DateOfBirth": "1985-04-12T00:00:00Z",
-    "PasswordHash": "ZprWBqmMkxi+iaO2Hi8yeQ==.5vC5G+i5bmrMtmIXTPuStKpNvyetJ3MVgpmc0iLSgV4=",
-    "Roles": ["GPAA"],
-    "Specializations": ["GENR"],
-    "BigNumber": "01234567890"
+    "FirstName": "Ingrid",
+    "LastName": "De Vries",
+    "Email": "patient2@patient.com",
+    "Gender": 1,
+    "PasswordHash": "xo+WmmGcE36dBj9gp0nnrQ==.n6N9dMfnZy1JFwLFm8d/iAHHGjKYlHPFCse38ov+2Wk=",
+    "Roles": [1]
   },
   {
     "Id": 3,
-    "FirstName": "Specialist",
-    "LastName": "Specialisterton",
-    "Email": "specialist@specialist.com",
-    "Gender": "FM",
-    "DateOfBirth": "1985-04-12T00:00:00Z",
-    "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc=",
-    "Roles": ["SPEC"],
-    "Specializations": ["CARD", "DERM"],
-    "BigNumber": "09876543210"
+    "FirstName": "J",
+    "LastName": "Janssen",
+    "Email": "gp1@gp.com",
+    "Gender": 2,
+    "PasswordHash": "ZprWBqmMkxi+iaO2Hi8yeQ==.5vC5G+i5bmrMtmIXTPuStKpNvyetJ3MVgpmc0iLSgV4=",
+    "Roles": [2]
   },
   {
     "Id": 4,
+    "FirstName": "J.S",
+    "LastName": "Halsema-Wenselaar",
+    "Email": "gp2@gp.com",
+    "Gender": 2,
+    "PasswordHash": "ZprWBqmMkxi+iaO2Hi8yeQ==.5vC5G+i5bmrMtmIXTPuStKpNvyetJ3MVgpmc0iLSgV4=",
+    "Roles": [2]
+  },
+  {
+    "Id": 5,
+    "FirstName": "I.T.A",
+    "LastName": "Janssen",
+    "Email": "specialist1@specialist.com",
+    "Gender": 2,
+    "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc=",
+    "Roles": [3]
+  },
+  {
+    "Id": 6,
+    "FirstName": "R.W.A",
+    "LastName": "Janssens",
+    "Email": "specialist2@specialist.com",
+    "Gender": 1,
+    "PasswordHash": "ZQpLsjYncbbAmZcOiS2AMw==./saI3aum1D4N6V8EIh6+GTGFEGR2bQ65eZjDhOpBnjc=",
+    "Roles": [3]
+  },
+  {
+    "Id": 7,
+    "FirstName": "Admin",
+    "LastName": "strative",
+    "Email": "administration@administration.com",
+    "Gender": 1,
+    "PasswordHash": "Fod0TPNGc80VIcK5fiaIzg==.HW+3ivOawDnchaC8LAe8Io54hHeOZ2LRKgZVOjpn+ag=",
+    "Roles": [4]
+  },
+  {
+    "Id": 8,
     "FirstName": "Admin",
     "LastName": "Istrator",
     "Email": "admin@admin.com",
-    "Gender": "ML",
-    "DateOfBirth": "1985-04-12T00:00:00Z",
+    "Gender": 1,
     "PasswordHash": "Fod0TPNGc80VIcK5fiaIzg==.HW+3ivOawDnchaC8LAe8Io54hHeOZ2LRKgZVOjpn+ag=",
-    "Roles": ["ADMN"],
-    "Specializations": [],
-    "BigNumber": "09876543210"
+    "Roles": [5]
   }
 ]

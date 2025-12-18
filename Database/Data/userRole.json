@@ -2,36 +2,31 @@
   {
     "Id": 1,
     "Name": "Patient",
-    "Description": "A patient local to the hospital.",
-    "Code": "PAIT",
-    "Employee": false
+    "Description": "A patient capable of making declarations and viewing their data.",
+    "Code": "PAT"
   },
   {
     "Id": 2,
     "Name": "GP",
     "Description": "A general practitioner capable of sending patients further to specialists.",
-    "Code": "GPAA",
-    "Employee": true
+    "Code": "GP"
   },
   {
     "Id": 3,
     "Name": "Specialist",
     "Description": "A specialist capable of specific care within a discipline.",
-    "Code": "SPEC",
-    "Employee": true
+    "Code": "SPEC"
   },
   {
     "Id": 4,
     "Name": "Administration",
     "Description": "An administrative employee managing declarations.",
-    "Code": "ADTN",
-    "Employee": true
+    "Code": "ADT"
   },
   {
     "Id": 5,
     "Name": "Admin",
     "Description": "An admin capable of assigning roles and managing the application.",
-    "Code": "ADMN",
-    "Employee": true
+    "Code": "ADM"
   }
 ]

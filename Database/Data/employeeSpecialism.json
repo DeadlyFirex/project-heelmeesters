@@ -1,0 +1,74 @@
+[
+  {
+    "Id": 1,
+    "Name": "Algemeen",
+    "Description": "Primaire en routine behandeling van patienten",
+    "Code": "ALGM"
+  },
+  {
+    "Id": 2,
+    "Name": "Cardiologie",
+    "Description": "Diagnose en behandeling van aandoeningen aan het hart",
+    "Code": "CARD"
+  },
+  {
+    "Id": 3,
+    "Name": "Dermatologie",
+    "Description": "Diagnose en behandeling van huid, haar en nagel",
+    "Code": "DERM"
+  },
+  {
+    "Id": 4,
+    "Name": "Longgeneeskunde",
+    "Description": "Diagnose en behandeling van aandoeningen aan de longen",
+    "Code": "NEUR"
+  },
+  {
+    "Id": 5,
+    "Name": "Oogheelkunde",
+    "Description": "Diagnose en behandeling van ziektes van het oog",
+    "Code": "OOGH"
+  },
+  {
+    "Id": 6,
+    "Name": "KNO",
+    "Description": "Diagnose en behandeling van aandoeningen aan keel, neus en oor",
+    "Code": "KNOG"
+  },
+  {
+    "Id": 7,
+    "Name": "Orthopedie",
+    "Description": "Diagnose en behandeling van aandoeningen aan botten, gewrichten, spieren, pezen en banden",
+    "Code": "ORTH"
+  },
+  {
+    "Id": 8,
+    "Name": "Psychiatrie",
+    "Description": "Diagnose en behandeling van mentale aandoeningen en klachten",
+    "Code": "PSYC"
+  },
+  {
+    "Id": 9,
+    "Name": "Chirurgie",
+    "Description": "Behandeling van aandoeningen, verwondingen en tumoren door middel van handmatige en instrumentele technieken",
+    "Code": "CHIR"
+  },
+  {
+    "Id": 10,
+    "Name": "Radiologie",
+    "Description": "Gebruik van beeldvormende technieken om ziektes, letsels en aandoeningen te diagnosticeren",
+    "Code": "RADI"
+  },
+  {
+    "Id": 11,
+    "Name": "Laboratoriumgeneeskunde",
+    "Description": "Analyse van lichaamsvloeistoffen, door middel van laboratoriumonderzoeken",
+    "Code": "LABO"
+  },
+  {
+    "Id": 12,
+    "Name": "Revalidatiegeneeskunde",
+    "Description": "Voorkomen en verminderen van de gevolgen van ziekte, lichamelijk letsel en aangeboren afwijkingen",
+    "Code": "REVA"
+  }
+]

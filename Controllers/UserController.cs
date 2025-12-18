@@ -2,110 +2,113 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Database.Models;
-using project_heelmeesters.Server.Models.DTO.User;
+using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Response;
-using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
 
 [ApiController]
-[Route("users")]
+[Route("user")]
 public class UserController : ControllerBase
 {
-    private readonly UsersDbContext _context;
-    private readonly PasswordService _passwordService;
+    private readonly SchemaDbContext _context;
 
     public UserController(
-        UsersDbContext context, 
-        PasswordService passwordService)
+        SchemaDbContext schemaDbContext)
     {
-        _context = context;
-        _passwordService = passwordService;
+        _context = schemaDbContext;
+    }
+    
+    // GET /user/{id}
+    /// <summary>
+    /// Fetches a single user by Id.
+    /// </summary>
+    /// <param name="id">
+    /// Id of User to Fetch, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="UserFetchResponse"/> </item>
+    /// <item> HTTP 404 if User with Id not found </item>
+    /// </list>
+    /// </returns>
+    [HttpGet]
+    [Route("{id:int}")]
+    [Authorize]
+    public async Task<ActionResult<UserFetchResponse>> GetUserById([FromRoute] int id)
+    {
+        var user = await _context.User
+            .Where(u => u.Id == id)
+            .Select(u => new UserFetchResponse
+            {
+                Id = u.Id,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                Email = u.Email,
+                Gender = (int) u.Gender,
+                Roles = u.Roles
+                    .Select(ur => ur.Id)
+                    .ToList()
+            }).FirstOrDefaultAsync();
+        
+        if (user == null)
+        {
+            return NotFound(new { Message = $"User with ID {id} not found." });
+        }
+        return Ok(user);
     }
 
-    // GET /users/all
+    // GET /user/all
+    /// <summary>
+    /// Fetches all users.
+    /// </summary>
+    /// <returns>
+    /// HTTP 200 with List[<see cref="UserFetchResponse"/>]
+    /// </returns>
     [HttpGet]
     [Route("all")]
     [Authorize]
     public async Task<ActionResult<IEnumerable<UserFetchResponse>>> GetUsers()
     {
-        var users = await _context.User
+        return Ok(await _context.User
             .Select(u => new UserFetchResponse
             {
                 Id = u.Id,
                 FirstName = u.FirstName,
                 LastName =  u.LastName,
                 Email = u.Email,
-                Gender = u.Gender,
-                DateOfBirth = u.DateOfBirth,
-                Roles = u.Roles.Select(r => r.Code).ToList(),
-                Specializations = u.Specializations.Select(s => s.Code).ToList(),
-                BigNumber = u.BigNumber
-            })
-            .ToListAsync();
-
-        return Ok(users);
+                Gender = (int) u.Gender,
+                Roles = u.Roles
+                    .Select(ur => ur.Id)
+                    .ToList()
+            }).ToListAsync());
     }
-        
-    // POST /users/add
-    [HttpPost("add")]
+    
+    // GET /user/own
+    /// <summary>
+    /// Fetches the current user record.
+    /// </summary>
+    /// <returns>
+    /// HTTP 200 with <see cref="UserFetchResponse"/>
+    /// </returns>
+    [HttpGet]
+    [Route("own")]
     [Authorize]
-    public async Task<IActionResult> Register([FromBody] UserDto dto)
+    public async Task<ActionResult<UserFetchResponse>> GetUserOwn()
     {
-        if (await _context.User.AnyAsync(u => u.Email.Equals(dto.Email.Trim(), StringComparison.CurrentCultureIgnoreCase)))
-            return Conflict(new { error = "Email already in use." });
-            
-        var user = new User
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user == null) return Unauthorized();
+
+        return Ok(new UserFetchResponse
         {
-            FirstName = dto.FirstName,
-            LastName =  dto.LastName,
-            Email = dto.Email,
-            Gender = dto.Gender,
-            DateOfBirth = dto.DateOfBirth,
-            PasswordHash = _passwordService.Hash(dto.PasswordHash),
-            BigNumber = dto.BigNumber
-        };
-
-        // Attach roles by code
-        if (dto.Roles.Count > 0)
-        {
-            var roleEntities = await _context.UserRole
-                .Where(r => dto.Roles.Contains(r.Code))
-                .ToListAsync();
-
-            foreach (var role in roleEntities)
-            {
-                user.Roles.Add(role);
-            }
-        }
-
-        // Attach specialisms by code
-        if (dto.Specializations.Count > 0)
-        {
-            var specEntities = await _context.UserSpecialism
-                .Where(s => dto.Specializations.Contains(s.Code))
-                .ToListAsync();
-
-            foreach (var spec in specEntities)
-            {
-                user.Specializations.Add(spec);
-            }
-        }
-
-        try
-        {
-            _context.User.Add(user);
-            await _context.SaveChangesAsync();
-        }
-        catch (Exception)
-        {
-            return StatusCode(500, new
-            {
-                error = "Internal server error during attempt to save the user."
-            });
-        }
-
-        return Ok();
+            Id = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email,
+            Gender = (int) user.Gender,
+            Roles = user.Roles
+                .Select(ur => ur.Id)
+                .ToList()
+        });
     }
 }

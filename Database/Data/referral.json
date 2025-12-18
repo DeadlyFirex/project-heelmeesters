@@ -1,0 +1,26 @@
+[
+  {
+    "Id": 1,
+    "Description": "Consult hart i.v.m. pijn in de borst",
+    "CreatedAt": "2025-11-10T09:30:00Z",
+    "TreatmentId": 1,
+    "GeneralPractitionerId": 3,
+    "PatientId": 1
+  },
+  {
+    "Id": 2,
+    "Description": "Huiduitslag op de armen",
+    "CreatedAt": "2025-11-10T09:30:00Z",
+    "TreatmentId": 2,
+    "GeneralPractitionerId": 4,
+    "PatientId": 2
+  },
+  {
+    "Id": 3,
+    "Description": "Patient screenen op diabetes",
+    "CreatedAt": "2025-11-10T09:30:00Z",
+    "TreatmentId": 29,
+    "GeneralPractitionerId": 4,
+    "PatientId": 2
+  }
+]

@@ -57,6 +57,7 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 
 ## Running
 ### Locally
+> Ensure you've completed the [Development](#development) steps below.
 1. Run the project from your IDE of choice, or:
 ```bash
    $ ~ dotnet run --launch-profile "http"
@@ -113,17 +114,27 @@ The `SpaProxy` will automatically forward requests to the back-end API.
 By default, the application is configured to use an `MSSQL` database. \
 If the application is run via `Docker`, an MSSQL container will be created automatically. \
 Instead, if running locally and no valid connection string is provided, a local SQLite database will be used. \
+#### Setup
+To simply create migrations with the current contexts, use the following commands:
+```ps
+   $ ~ .\Scripts\migrate.ps1
+```
+or in (Git) Bash
+```bash
+   $ ~ ./Scripts/migrate.bash
+```
 #### Development
 To create and update the database schema, use Entity Framework Core migrations. \
 > Ensure that no other instances of the application are running when applying migrations. \
 > If using SQLite locally, ensure the database file is not locked by another process.
+
 1. Create a new migrations
 ```bash
-   $ ~ dotnet ef migrations add <MigrationName> --project project_heelmeesters.Server.csproj --startup-project project_heelmeesters.Server.csproj 
+   $ ~ dotnet ef migrations add <MigrationName> --project project_heelmeesters.Server.csproj
 ```
 2. Apply pending migrations to the database
 ```bash
-   $ ~ dotnet ef database update --project project_heelmeesters.Server.csproj --startup-project project_heelmeesters.Server.csproj 
+   $ ~ dotnet ef database update --project project_heelmeesters.Server.csproj
 ```
 
 ---
