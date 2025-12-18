@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
@@ -51,14 +50,5 @@
 		<Content                    Remove="Downstream\**" />
 		<None                       Remove="Downstream\**" />
 		<_ContentIncludedByDefault  Remove="Downstream\**" />
-
-		<Compile                    Remove="postman\**" />
-		<EmbeddedResource           Remove="postman\**" />
-		<Content                    Remove="postman\**" />
-		<None                       Remove="postman\**" />
-
-		<_ContentIncludedByDefault  Remove="Downstream\obj\project.assets.json" />
-		<_ContentIncludedByDefault  Remove="Downstream\obj\project.packagespec.json" />
-		<_ContentIncludedByDefault  Remove="Downstream\obj\project_heelmeesters.Downstream.csproj.nuget.dgspec.json" />
 	</ItemGroup>
 </Project>
