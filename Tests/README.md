@@ -1,11 +1,12 @@
-﻿````markdown
-# Tests — Project Heelmeesters
+﻿# Tests — Project Heelmeesters
 
 Deze map bevat alle testprojecten voor **Project Heelmeesters**.  
 De tests zijn geschreven met **xUnit** en maken gebruik van de **ASP.NET Core testhost** voor integratie- en UI-tests.
 
 Het doel van deze testset is om de applicatie **betrouwbaar, herhaalbaar en onderhoudbaar** te testen op verschillende niveaus.
 
+zelf zou ik de service logica met unit tests testen, de verdere logica met UI tests.
+voor de teststructuur bekijk de bronnen en de bestaande code in de tests map.
 ---
 
 ## Overzicht testtypes
@@ -112,6 +113,8 @@ dotnet restore
 
 ## Tests uitvoeren
 
+run hiervoor eerst de applicatie hoe je dit normaal zou doen.
+
 ### Via .NET CLI
 
 ```bash
@@ -124,7 +127,7 @@ dotnet test
 dotnet test --filter FullyQualifiedName~RegisterTests
 ```
 
-### Via Visual Studio
+### Via Visual Studio (aanbevolen)
 
 * Open **Test Explorer**
 * Run alle tests of selecteer individuele tests
@@ -144,10 +147,6 @@ dotnet test --filter FullyQualifiedName~RegisterTests
 * Houd de SQLite-verbinding open voor de levensduur van de test-factory
 * Pas migraties toe bij startup (`Database.Migrate()`)
 
-### DbContext
-
-* Verwijder de productie-registratie
-* Registreer een test-DbContext in de test-servicecontainer
 
 ### Richtlijnen
 
@@ -179,26 +178,6 @@ UI-tests verifiëren volledige gebruikersstromen en zijn daarom trager dan ander
 * Methodes zijn semantisch (`FillForm`, `Submit`, `SelectRole`)
 
 ---
-
-## Testdata & factories
-
-Gebruik **factories** om testdata te genereren en duplicatie te voorkomen.
-
-### Voorbeeld
-
-```csharp
-public static class TestUserFactory
-{
-    public static RegisterUserDto ValidPatient() => new()
-    {
-        FirstName = "Jan",
-        LastName = "Jansen",
-        Email = $"test{Guid.NewGuid():N}@test.com",
-        Password = "P@ss12345"
-    };
-}
-```
-
 ### Richtlijnen
 
 * Gebruik `Guid` voor unieke waarden
