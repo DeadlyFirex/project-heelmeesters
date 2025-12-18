@@ -68,6 +68,8 @@ public class DeclarationController : ControllerBase
 
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
+
+                Lines = new List<DeclarationLineResponse>()
             })
             .FirstOrDefaultAsync();
 
@@ -126,9 +128,37 @@ public class DeclarationController : ControllerBase
 
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
+
+                Lines = new List<DeclarationLineResponse>()
             })
             .ToListAsync();
 
         return Ok(declarations);
     }
+
+    [HttpGet("{declarationId:int}/lines")]
+    [Authorize]
+    public async Task<ActionResult<IEnumerable<DeclarationLineResponse>>> GetDeclarationLines(
+        [FromRoute] int declarationId)
+    {
+        var lines = await _context.DeclarationLine
+            .Where(dl => dl.DeclarationId == declarationId)
+            .Join(
+                _context.Treatment,
+                dl => dl.TreatmentId,
+                t => t.Id,
+                (dl, t) => new DeclarationLineResponse
+                {
+                    Id = dl.Id,
+                    TreatmentId = t.Id,
+                    TreatmentDescription = t.Description,
+                    TreatmentDuration = t.Duration,
+                    TreatmentCost = t.Cost
+                }
+            )
+            .ToListAsync();
+
+        return Ok(lines);
+    }
+
 }

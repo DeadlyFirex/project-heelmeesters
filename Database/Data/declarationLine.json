@@ -7,12 +7,6 @@
   },
   {
     "Id": 2,
-    "TreatmentId": 2,
-    "DeclarationId": 1,
-    "Description": "Consult huid"
-  },
-  {
-    "Id": 3,
     "TreatmentId": 3,
     "DeclarationId": 2,
     "Description": "Consult longen"

@@ -8,15 +8,15 @@
     <!-- Content -->
     <div class="declarations-page">
 
-      <h1>Declaraties</h1>
-
-      <p v-if="isLoading">Declaraties worden geladen…</p>
-      <p v-if="error" class="error">{{ error }}</p>
-
       <ButtonNavigation type="button"
                         @click="router.push('/administrative/dashboard')">
         Ga terug
       </ButtonNavigation>
+
+      <h1>Declaraties</h1>
+
+      <p v-if="isLoading">Declaraties worden geladen…</p>
+      <p v-if="error" class="error">{{ error }}</p>
 
       <table v-if="!isLoading && !error && declarations.length"
              class="declarations-table">
@@ -38,23 +38,23 @@
           <tr v-for="d in declarations" :key="d.id">
             <td>{{ d.id }}</td>
 
-            <!-- Patiënt -->
             <td>{{ d.patientFirstName }} {{ d.patientLastName }}</td>
             <td>{{ formatDate(d.patientDateOfBirth) }}</td>
             <td>{{ d.patientEmail }}</td>
 
-            <!-- Afspraak -->
             <td>
               <div>{{ formatDateTime(d.appointmentStartTime) }}</div>
-              <div v-if="d.appointmentRemark" class="remark">
-                Opmerking: {{ d.appointmentRemark }}
+              <div v-if="declarationLines[d.id]?.length"
+                   class="remark">
+                <div v-for="line in declarationLines[d.id]"
+                     :key="line.id">
+                  Behandeling: {{ treatments[line.treatmentId]?.description ?? '-' }}
+                </div>
               </div>
             </td>
 
-            <!-- Specialist -->
             <td>{{ d.specialistName }}</td>
 
-            <!-- Verzekeraar -->
             <td>
               <div>{{ d.insurerName }}</div>
               <div class="insurer-contact">
@@ -63,7 +63,6 @@
               </div>
             </td>
 
-            <!-- Declaratie -->
             <td>{{ formatDateTime(d.createdAt) }}</td>
             <td>
               <span :class="[
@@ -74,6 +73,7 @@
               </span>
 
             </td>
+
           </tr>
         </tbody>
       </table>
@@ -127,26 +127,64 @@
     submittedAt: string | null;
   }
 
+  interface DeclarationLine {
+    id: number
+    declarationId: number
+    treatmentId: number
+    description: string
+  }
+
+  interface Treatment {
+    id: number
+    description: string
+  }
+
   const declarations = ref<Declaration[]>([]);
+  const declarationLines = ref<Record<number, DeclarationLine[]>>({})
+  const treatments = ref<Record<number, Treatment>>({})
   const isLoading = ref(false);
   const error = ref<string | null>(null);
 
   const loadDeclarations = async () => {
-    isLoading.value = true;
-    error.value = null;
+    isLoading.value = true
+    error.value = null
+
+    const loadDeclarationLines = async (declarationId: number) => {
+      try {
+        const response = await http.get<DeclarationLine[]>(
+          `/declaration/${declarationId}/lines`
+        )
+        declarationLines.value[declarationId] = response.data
+      } catch (err) {
+        console.error('Fout bij ophalen declarationLines', err)
+        declarationLines.value[declarationId] = []
+      }
+    }
 
     try {
-      const response = await http.get<Declaration[]>('/declaration/all');
-      declarations.value = response.data;
+      const response = await http.get<Declaration[]>('/declaration/all')
+      declarations.value = response.data
+
+      declarations.value.forEach(d => {
+        loadDeclarationLines(d.id)
+      })
     } catch (err: any) {
-      console.error(err);
+      console.error(err)
       error.value =
         err?.response?.data?.message ??
-        'Er ging iets mis bij het ophalen van de declaraties.';
+        'Er ging iets mis bij het ophalen van de declaraties.'
     } finally {
-      isLoading.value = false;
+      isLoading.value = false
     }
-  };
+  }
+
+  const loadTreatments = async () => {
+    const response = await http.get<Treatment[]>('/treatment/all')
+
+    treatments.value = Object.fromEntries(
+      response.data.map(t => [t.id, t])
+    )
+  }
 
   const formatDateTime = (value: string | null) => {
     if (!value) return '-';
@@ -170,7 +208,10 @@
     });
   };
 
-  onMounted(loadDeclarations);
+  onMounted(async () => {
+    await loadTreatments()
+    await loadDeclarations()
+  })
 </script>
 
 <style scoped>
@@ -188,33 +229,31 @@
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
   }
 
-    /* Header */
-    .declarations-table thead th {
-      background-color: #f9fafb;
-      font-weight: 600;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: #374151;
-      padding: 0.75rem;
-      border-bottom: 1px solid #e5e7eb;
-    }
+  /* Header */
+  .declarations-table thead th {
+    background-color: #f9fafb;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #374151;
+    padding: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+  }
 
-    /* Body */
-    .declarations-table td {
-      padding: 0.75rem;
-      font-size: 0.9rem;
-      vertical-align: top;
-      border-bottom: 1px solid #e5e7eb;
-      text-align: center;
-    }
+  /* Body */
+  .declarations-table td {
+    padding: 0.75rem;
+    font-size: 0.9rem;
+    vertical-align: top;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: center;
+  }
 
-    /* Hover per rij */
-    .declarations-table tbody tr:hover {
-      background-color: #f9fafb;
-    }
+  .declarations-table tbody tr:hover {
+    background-color: #f9fafb;
+  }
 
-  /* Kleine tekstblokken */
   .remark,
   .insurer-contact {
     font-size: 0.8rem;
@@ -246,5 +285,9 @@
   .error {
     color: #b91c1c;
     font-weight: 500;
+  }
+
+  ButtonNavigation {
+      float: inline-end;
   }
 </style>
