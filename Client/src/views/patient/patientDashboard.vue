@@ -4,19 +4,19 @@
       <ButtonNavigation
         type="button"
         @click="$router.push('/patient/dashboard')">
-        Dashboard
+          Dashboard
       </ButtonNavigation>
 
       <ButtonNavigation
         type="button"
         @click="$router.push('/patient/agenda')">
-        Mijn agenda
+          Mijn agenda
       </ButtonNavigation>
 
       <ButtonNavigation
         type="button"
         @click="$router.push('/appointments/create')">
-        Afspraak maken
+          Afspraak maken
       </ButtonNavigation>
     </Header>
     <main class="flex-grow p-6 w-full max-w-auto mx-auto">
@@ -100,110 +100,22 @@
 </template>
 
 <script setup lang="ts">
-import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
-import Header from '@/components/Header.vue';
-import {onMounted, ref} from "vue";
-import axios from "axios";
+import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue'
+import Header from '@/components/Header.vue'
+import { usePatient } from '@/components/composeables/UsePatient'
 
-const appointments = ref<any[]>([])
-const API_BASE_URL = 'http://localhost:8080'
-
-const showConfirm = ref(false)
-const isCancelling = ref(false)
-const appointmentToCancel = ref<any | null>(null)
-const showToast = ref(false)
-const toastMessage = ref('')
-
-function notify(message: string, timeoutMs = 3000) {
-  toastMessage.value = message
-  showToast.value = true
-  setTimeout(() => { showToast.value = false }, timeoutMs)
-}
-onMounted(async () => {
-  try {
-    // Haal alleen afspraken op van de ingelogde patiënt
-    const token = JSON.parse(localStorage.getItem('user') ?? '{}').token
-    const response = await axios.get(`${API_BASE_URL}/appointment/patient/own`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
-    appointments.value = response.data
-  } catch (err) {
-    console.error('Error fetching appointments:', err)
-  }
-})
-
-function openCancelModal(appointment: any) {
-  appointmentToCancel.value = appointment;
-  showConfirm.value = true;
-}
-
-function closeCancelModal() {
-  showConfirm.value = false;
-  appointmentToCancel.value = null;
-}
-
-async function confirmCancel() {
-  if (!appointmentToCancel.value?.id) return;
-  try {
-    isCancelling.value = true;
-    const token = JSON.parse(localStorage.getItem('user') ?? '{}').token;
-    await axios.delete(`${API_BASE_URL}/appointment/${appointmentToCancel.value.id}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    appointments.value = appointments.value.filter(a => a.id !== appointmentToCancel.value!.id);
-    closeCancelModal();
-    notify('Afspraak geannuleerd.')
-  } catch (err) {
-    console.error('Error cancelling appointment:', err);
-    alert('Annuleren is mislukt. Probeer het later opnieuw.');
-  } finally {
-    isCancelling.value = false;
-  }
-}
-
-function formatDate(dateStr: string) {
-  if (!dateStr) return '-'
-  try {
-    const d = new Date(dateStr)
-    return d.toLocaleDateString('nl-NL')
-  } catch {
-    return '-'
-  }
-}
-
-function formatTime(dateStr: string) {
-  if (!dateStr) return '-'
-  try {
-    const d = new Date(dateStr)
-    return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
-  } catch {
-    return '-'
-  }
-}
-
-function formatTimeRange(appointment: any) {
-  if (!appointment.startTime) return '-'
-  const start = appointment.startTime
-  const end = appointment.endTime
-
-  const startTime = formatTime(start)
-  const endTime = end ? formatTime(end) : '?'
-  return `${startTime} - ${endTime}`
-}
-
-function getSpecialistName(appointment: any) {
-  if (appointment.specialist) {
-    return `${appointment.specialist.firstName || ''} ${appointment.specialist.lastName || ''}`.trim()
-  }
-  return '-'
-}
-
-function getTreatmentDescription(appointment: any) {
-  if (appointment.referral?.treatment?.description) {
-    return appointment.referral.treatment.description
-  }
-  return '-'
-}
+const {
+  appointments,
+  showConfirm,
+  isCancelling,
+  showToast,
+  toastMessage,
+  openCancelModal,
+  closeCancelModal,
+  confirmCancel,
+  formatDate,
+  formatTimeRange,
+  getSpecialistName,
+  getTreatmentDescription
+} = usePatient()
 </script>
