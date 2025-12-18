@@ -26,4 +26,16 @@
 
         public required DateTime CreatedAt { get; set; }
         public required DateTime? SubmittedAt { get; set; }
+
+        public required List<DeclarationLineResponse> Lines { get; set; } = [];
 }
+
+public class DeclarationLineResponse
+{
+    public required int Id { get; set; }
+
+    public required int TreatmentId { get; set; }
+    public required string TreatmentDescription{ get; set; }
+    public required int TreatmentDuration { get; set; }
+    public required decimal TreatmentCost { get; set; }
+    }

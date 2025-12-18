@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Response;
 
 namespace project_heelmeesters.Server.Controllers;
