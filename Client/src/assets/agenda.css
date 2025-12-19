@@ -1,0 +1,75 @@
+.fc {
+  font-family: 'Inter', sans-serif;
+  color: #111;
+}
+
+.fc-toolbar-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #111;
+}
+
+.fc-button {
+  background: #8B0000 !important;
+  border: 1px solid #4a0000 !important;
+  color: white !important;
+  padding: 4px 10px !important;
+  border-radius: 6px !important;
+  transition: 150ms ease;
+}
+
+.fc-button:hover {
+  filter: brightness(1.1);
+}
+
+.fc-button.fc-button-active {
+  background: #a40000 !important;
+}
+
+.fc-day-today {
+  background: #fff5f5 !important;
+}
+
+.fc-timegrid-slot {
+  border-color: #ddd !important;
+}
+
+.fc-timegrid-slot-label {
+  color: #444;
+  font-weight: 500;
+}
+
+.fc-event {
+  background: #8B0000 !important;
+  border: 1px solid #4a0000 !important;
+  color: white !important;
+  padding: 4px 6px !important;
+  border-radius: 6px !important;
+  transition: 150ms ease;
+}
+
+.fc-event:hover {
+  filter: brightness(1.1);
+}
+
+.fc-event-title {
+  font-weight: 600 !important;
+}
+
+.fc-event-time {
+  opacity: 0.9 !important;
+}
+
+.fc-scrollgrid, .fc-scrollgrid-section > td {
+  border-color: #ddd !important;
+}
+
+.fc-col-header-cell {
+  background: #fafafa !important;
+  border-color: #ddd !important;
+}
+
+.fc-col-header-cell-cushion {
+  color: #111 !important;
+  font-weight: 600;
+}
