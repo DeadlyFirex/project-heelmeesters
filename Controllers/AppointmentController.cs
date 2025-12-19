@@ -38,9 +38,9 @@ public class AppointmentController : ControllerBase
             return BadRequest(new { error = "Appointment date and time must be in the future." });
         }
 
-        if (dto.StartTime > DateTime.Now.AddYears(2))
+        if (dto.StartTime > DateTime.Now.AddMonths(6))
         {
-            return BadRequest(new { error = "Appointment date cannot be further than 2 years in the future." });
+            return BadRequest(new { error = "Appointment date cannot be further than 6 months in the future." });
         }
 
         // Check for existing specialist
@@ -79,7 +79,33 @@ public class AppointmentController : ControllerBase
             .FirstOrDefaultAsync(t => t.Id == referral.TreatmentId);
         var endTime = dto.StartTime.AddMinutes(treatment!.Duration);
 
-        var appointment = new Appointment
+        // Check for specialist availability
+        var specialistAppointments = await _context.Appointment
+            .Where(a => a.SpecialistId == specialist.Id)
+            .ToListAsync();
+
+        foreach (var existingAppointment in specialistAppointments)
+        {
+            if (dto.StartTime < existingAppointment.EndTime && endTime > existingAppointment.StartTime)
+            {
+                return BadRequest(new { error = "The selected specialist is not available at the chosen time." });
+            }
+        }
+
+        // Check for patient availability
+        var patientAppointments = await _context.Appointment
+            .Where(a => a.PatientId == patient.Id)
+            .ToListAsync();
+
+        foreach (var existingAppointment in patientAppointments)
+        {
+            if (dto.StartTime < existingAppointment.EndTime && endTime > existingAppointment.StartTime)
+            {
+                return BadRequest(new { error = "The patient has another appointment at the chosen time." });
+            }
+        }
+
+            var appointment = new Appointment
         {
             StartTime = dto.StartTime,
             EndTime = endTime,

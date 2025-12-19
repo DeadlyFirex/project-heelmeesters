@@ -33,6 +33,13 @@ public class RegisterPage
     private By SubmitButton => By.CssSelector("button[type='submit']");
     private By ErrorMessage => By.CssSelector("div.bg-red-100");
 
+    private By FieldError(string fieldId) =>
+        By.CssSelector($"[data-testid='{fieldId}-error']");
+
+    private By SelectError(string labelText) =>
+     By.XPath($"//label[contains(text(),'{labelText}')]/following-sibling::p[contains(@class,'text-red-600')]");
+
+
     private By RoleButton(string role) => By.XPath($"//button[text()='{role}']");
 
     // ---- Navigation ----
@@ -108,6 +115,31 @@ public class RegisterPage
         var el = _driver.FindElements(ErrorMessage).FirstOrDefault();
         return el != null && el.Displayed;
     }
+
+    public string GetFieldError(string fieldId)
+    {
+        var el = _driver.FindElements(FieldError(fieldId)).FirstOrDefault();
+        return el?.Text.Trim() ?? string.Empty;
+    }
+
+    public bool HasFieldError(string fieldId)
+    {
+        return _driver.FindElements(FieldError(fieldId)).Any(e => e.Displayed);
+    }
+
+    public string GetSelectError(string labelText)
+    {
+        return _driver.FindElements(SelectError(labelText))
+                      .FirstOrDefault()?.Text.Trim() ?? string.Empty;
+    }
+
+    public bool WaitForFieldError(string fieldId)
+    {
+        return _wait.Until(d =>
+            d.FindElements(FieldError(fieldId)).Any(e => e.Displayed)
+        );
+    }
+
 
     // ---- Private helpers ----
     private void EnterText(By locator, string text)

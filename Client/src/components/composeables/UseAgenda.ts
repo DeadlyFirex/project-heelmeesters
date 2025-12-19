@@ -1,0 +1,91 @@
+import { ref, onMounted, computed } from 'vue'
+
+import timeGridPlugin from '@fullcalendar/timegrid'
+import interactionPlugin from '@fullcalendar/interaction'
+import { type EventInput, type EventClickArg } from '@fullcalendar/core'
+
+import { type Event } from '@/types/event'
+import { type Employee } from '@/types/employee'
+import { type Referral } from '@/types/referral'
+import { type Treatment } from '@/types/treatment'
+import { type Specialism } from '@/types/specialism'
+import { type Appointment } from '@/types/appointment'
+
+export function useAgenda(){
+    const selectedEvent = ref<Event | null>(null)
+
+    const calendarOptions = ref({
+    plugins: [timeGridPlugin, interactionPlugin],
+    initialView: 'timeGridWeek',
+    locale: 'nl',
+    firstDay: 1,
+    events: [] as EventInput[],
+    height: 400,
+    contentHeight: 'auto',
+    titleFormat: {year: 'numeric', month: 'long'} as any,
+    buttonText: { today: 'Vandaag', month: 'maand', week: 'week', day: 'dag', list: 'lijst'},
+    allDaySlot: false,
+    slotMinTime: "08:00:00",
+    slotMaxTime: "20:00:00",
+    nowIndicator: true,
+    eventClick: function(info: EventClickArg){
+        selectedEvent.value = {
+        title: info.event.title,
+        start: info.event.start ?? undefined,
+        end: info.event.end ?? undefined,
+        treatment: info.event.extendedProps.treatment,
+        specialism: info.event.extendedProps.specialism
+        }
+    }
+    })
+
+    const user = JSON.parse(localStorage.getItem("user") ?? "[]")
+
+    const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).length > 0)
+
+    onMounted(async () => {
+        const employees = JSON.parse(localStorage.getItem("employees") ?? "[]")
+        const employeeMap = new Map<number, Employee>()
+        employees.forEach((e: Employee) => employeeMap.set(e.id, e))
+
+        const referrals = JSON.parse(localStorage.getItem("referrals") ?? "[]")
+        const referralMap = new Map<number, Referral>()
+        referrals.forEach((r: Referral) => referralMap.set(r.id, r))
+
+        const treatments = JSON.parse(localStorage.getItem("treatments") ?? "[]")
+        const treatmentMap = new Map<number, Treatment>()
+        treatments.forEach((t: Treatment) => treatmentMap.set(t.id, t))
+
+        const specialisms = JSON.parse(localStorage.getItem("specialisms") ?? "[]")
+        const specialismMap = new Map<number, Specialism>()
+        specialisms.forEach((s: Specialism) => specialismMap.set(s.id, s))
+
+        const appointments = JSON.parse(localStorage.getItem("appointments") ?? "[]")
+
+        const events: EventInput[] = appointments.map((appointment: Appointment) => {
+            const employee = employeeMap.get(appointment.specialistId)
+            const referral = referralMap.get(appointment.referralId)
+            const treatment = referral ? treatmentMap.get(referral?.treatmentId) : undefined
+            const specialism = referral ? specialismMap.get(referral?.specialismId) : undefined
+
+            return {
+                title: employee ? `${employee.firstName} ${employee.lastName}` : undefined,
+                start: appointment.startTime,
+                end: appointment.endTime,
+                extendedProps: {
+                    treatment: treatment?.description,
+                    specialism: specialism?.name
+                }
+            }
+        })
+
+        calendarOptions.value.events = events
+    })
+
+    return{
+        calendarOptions,
+        selectedEvent,
+        hasEvents,
+        user
+    }
+}

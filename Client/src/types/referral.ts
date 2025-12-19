@@ -1,7 +1,13 @@
-﻿import type { Treatment } from './treatment'
+import type { Treatment } from './treatment'
 
-export type Referral = {
-  id: number
+export interface Referral {
+  id: number,
+  description: string,
+  createdAt: Date,
+  patientId: number,
+  generalPractitionerId: number,
+  treatmentId: number,
+  specialismId: number,
+  appointmentId: number
   treatment: Treatment
 }
-

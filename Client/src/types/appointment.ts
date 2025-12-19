@@ -1,7 +1,7 @@
-﻿import type { Specialist } from './specialist'
+import type { Specialist } from './specialist'
 import type { Referral } from './referral'
 
-export type Appointment = {
+export interface Appointment {
   id: number
   patientId: number
   specialistId: number
@@ -13,4 +13,3 @@ export type Appointment = {
   specialist?: Specialist
   referral?: Referral
 }
-
