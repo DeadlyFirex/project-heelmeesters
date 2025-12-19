@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import Button from '@/components/Buttons/Button.vue';
+import ButtonBack from '@/components/Buttons/ButtonBack.vue';
+import ButtonNext from '@/components/Buttons/ButtonNext.vue';
 import DaySlot from '@/components/DaySlot.vue';
 import Header from '@/components/Header.vue';
-import Select from '@/components/Inputs/Select.vue';
-import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
+import AppointmentSelect from '@/components/Inputs/AppointmentSelect.vue';
+import AppointmentFormContainer from '@/components/AppointmentFormContainer.vue';
+import AppointmentFormItem from '@/components/AppointmentFormItem.vue';
 import router from '@/router';
 import { onMounted, ref, computed, watch } from 'vue';
 import axios from 'axios'
@@ -27,9 +30,13 @@ const appointment = ref<{
     slot?: { start: Date, end: Date }
 }>({})
 
-watch(selectedReferralId, (val) => {
+watch(selectedReferralId, async (val) => {
   const r = referrals.value.find(r => r.id === val)
-  if (r) appointment.value.referral = r
+  if (r) {
+    appointment.value.referral = r
+    // Fetch specialists for this referral's specialism
+    await getSpecialist(r.specialism)
+  }
 })
 
 watch(selectedSpecialistId, (val) => {
@@ -38,10 +45,35 @@ watch(selectedSpecialistId, (val) => {
 })
 
 const userJson = localStorage.getItem('user');
-const userId = userJson ? JSON.parse(userJson).id : null;
+const user = userJson ? JSON.parse(userJson) : {};
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
+
+// Date constraints
+const now = new Date();
+const maxDate = new Date();
+maxDate.setFullYear(currentYear + 2);
+
+// Computed properties
+const validReferrals = computed(() => referrals.value);
+
+const specialism = computed(() => {
+  const selected = referrals.value.find(r => r.id === selectedReferralId.value)
+  if (!selected) return null;
+  const specialisms = JSON.parse(localStorage.getItem('specialisms') || '[]')
+  return specialisms.find((s: any) => s.id === selected.specialism)
+})
+
+const duration = computed(() => appointmentDuration.value);
+
+const newAppointment = computed(() => {
+  if (!appointment.value.slot || !appointment.value.date) return null;
+  return {
+    startTime: appointment.value.slot.start,
+    endTime: appointment.value.slot.end
+  }
+})
 
 function getDateWeek() {
     const currentDate = new Date();
@@ -94,14 +126,12 @@ const weekDates = computed(() => getDatesOfWeek(selectedWeek.value, selectedYear
 
 const canGoPrevWeek = computed(() => {
   if (selectedYear.value < minYear) return false;
-  if (selectedYear.value === minYear && selectedWeek.value <= minWeek) return false;
-  return true;
+  return !(selectedYear.value === minYear && selectedWeek.value <= minWeek);
 });
 
 const canGoNextWeek = computed(() => {
   if (selectedYear.value > maxYear) return false;
-  if (selectedYear.value === maxYear && selectedWeek.value >= maxWeek) return false;
-  return true;
+  return !(selectedYear.value === maxYear && selectedWeek.value >= maxWeek);
 });
 
 
@@ -163,56 +193,14 @@ async function getSpecialist(specialismId: number | null){
     }
 }
 
-const specialismId = computed(() => {
-  const selected = referrals.value.find(r => r.id === selectedReferralId.value)
-  return selected ? selected.specialism : null
-})
-
-const treatmentId = computed(() => {
-  const selected = referrals.value.find(r => r.id === selectedReferralId.value)
-  return selected ? selected.treatment : null
-})
-
 async function getDuration(treatmentId: number | null) {
   try {
       const res = await axios.get(`${API_BASE_URL}/treatment/${treatmentId}`, {headers});
-  import Button from '@/components/Buttons/Button.vue';
-  import ButtonBack from '@/components/Buttons/ButtonBack.vue';
-  import DaySlot from '@/components/DaySlot.vue';
-  import Header from '@/components/Header.vue';
-  import ButtonNext from '@/components/Buttons/ButtonNext.vue';
-  import AppointmentSelect from '@/components/Inputs/AppointmentSelect.vue';
-  import AppointmentFormContainer from '@/components/AppointmentFormContainer.vue';
-  import AppointmentFormItem from '@/components/AppointmentFormItem.vue';
-
-  import { useAppointmentCreate } from '@/components/composeables/UseAppointmentCreate';
-
-  const {
-    user,
-    creationStep,
-    validReferrals,
-    selectedReferralId,
-    specialists,
-    selectedSpecialistId,
-    specialism,
-    specialismId,
-    newAppointment,
-    duration,
-    weekDates,
-    selectedMonth,
-    selectedYear,
-    now,
-    maxDate,
-    getScheduleForDate,
-    setSpecialist,
-    nextWeek,
-    prevWeek,
-    canGoNextWeek,
-    canGoPrevWeek,
-    showTimeSlots,
-    handleSlotSelect,
-    submitAppointment
-    } = useAppointmentCreate()
+      appointmentDuration.value = res.data.duration;
+  } catch (e) {
+      console.error(e);
+  }
+}
 async function getSchedule(specialistId: number | null) {
   try {
     const res = await axios.get(`${API_BASE_URL}/appointment/filter-by/specialist/${specialistId}`, {headers});
@@ -241,8 +229,11 @@ function getScheduleForDate(date: Date) {
 }
 
 async function showTimeSlots() {
-  if (selectedSpecialistId.value && treatmentId.value) {
-    await getDuration(treatmentId.value)
+  const selected = referrals.value.find(r => r.id === selectedReferralId.value)
+  const treatmentId = selected ? selected.treatment : null
+
+  if (selectedSpecialistId.value && treatmentId) {
+    await getDuration(treatmentId)
     await getSchedule(selectedSpecialistId.value)
     creationStep.value++
   } else {
@@ -289,6 +280,10 @@ async function submitAppointment() {
 
 onMounted(async () => {
   getReferrals()
+
+  const specialismsResponse = await axios.get(`${API_BASE_URL}/specialism/all`, {headers});
+  const specialisms = specialismsResponse.data;
+  localStorage.setItem('specialisms', JSON.stringify(specialisms));
 
   const treatmentsResponse = await axios.get(`${API_BASE_URL}/treatment/all`, {headers});
   const treatments = treatmentsResponse.data;

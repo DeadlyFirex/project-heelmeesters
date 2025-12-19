@@ -119,61 +119,6 @@ import { type Appointment } from '@/types/appointment';
 
 const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
-
-function notify(message: string, timeoutMs = 3000) {
-  toastMessage.value = message
-  showToast.value = true
-  setTimeout(() => { showToast.value = false }, timeoutMs)
-}
-onMounted(async () => {
-  const employeesResponse = await http.get<Employee[]>('/employee/all');
-  const employees = employeesResponse.data;
-  localStorage.setItem('employees', JSON.stringify(employees));
-  try {
-    // Haal alleen afspraken op van de ingelogde patiënt
-    const token = JSON.parse(localStorage.getItem('user') ?? '{}').token
-    const response = await axios.get(`${API_BASE_URL}/appointment/patient/own`, {
-      headers: {
-        Authorization: `Bearer ${token}`
-      }
-    })
-    appointments.value = response.data
-
-    // Check if we came back from a successful edit
-    const urlParams = new URLSearchParams(window.location.search)
-    if (urlParams.get('updated') === 'true') {
-      notify('Afspraak succesvol gewijzigd.')
-      // Clean up URL
-      window.history.replaceState({}, '', window.location.pathname)
-    }
-  } catch (err) {
-    console.error('Error fetching appointments:', err)
-  }
-})
-
-
-function openCancelModal(appointment: any) {
-  appointmentToCancel.value = appointment;
-  showConfirm.value = true;
-}
-
-  const referralsResponse = await http.get<Referral[]>('/referral/own');
-  const referrals = referralsResponse.data;
-  localStorage.setItem('referrals', JSON.stringify(referrals));
-
-  const treatmentsResponse = await http.get<Treatment[]>('/treatment/all');
-  const treatments = treatmentsResponse.data;
-  localStorage.setItem('treatments', JSON.stringify(treatments));
-
-  const specialismsResponse = await http.get<Specialism[]>('/specialism/all');
-  const specialisms = specialismsResponse.data;
-  localStorage.setItem('specialisms', JSON.stringify(specialisms));
-
-  const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/patient/${user.id}`);
-  const appointments = appointmentsResponse.data;
-  localStorage.setItem('appointments', JSON.stringify(appointments));
-})
-
 const {
   appointments,
   showConfirm,
@@ -188,4 +133,40 @@ const {
   getSpecialistName,
   getTreatmentDescription
 } = usePatient()
+
+function notify(message: string, timeoutMs = 3000) {
+  toastMessage.value = message
+  showToast.value = true
+  setTimeout(() => { showToast.value = false }, timeoutMs)
+}
+
+onMounted(async () => {
+  const employeesResponse = await http.get<Employee[]>('/employee/all');
+  const employees = employeesResponse.data;
+  localStorage.setItem('employees', JSON.stringify(employees));
+
+  const referralsResponse = await http.get<Referral[]>('/referral/own');
+  const referrals = referralsResponse.data;
+  localStorage.setItem('referrals', JSON.stringify(referrals));
+
+  const treatmentsResponse = await http.get<Treatment[]>('/treatment/all');
+  const treatments = treatmentsResponse.data;
+  localStorage.setItem('treatments', JSON.stringify(treatments));
+
+  const specialismsResponse = await http.get<Specialism[]>('/specialism/all');
+  const specialisms = specialismsResponse.data;
+  localStorage.setItem('specialisms', JSON.stringify(specialisms));
+
+  const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/patient/${user.id}`);
+  appointments.value = appointmentsResponse.data;
+  localStorage.setItem('appointments', JSON.stringify(appointmentsResponse.data));
+
+  // Check if we came back from a successful edit
+  const urlParams = new URLSearchParams(window.location.search)
+  if (urlParams.get('updated') === 'true') {
+    notify('Afspraak succesvol gewijzigd.')
+    // Clean up URL
+    window.history.replaceState({}, '', window.location.pathname)
+  }
+})
 </script>

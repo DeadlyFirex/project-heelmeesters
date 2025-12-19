@@ -1,19 +1,18 @@
-﻿<script lang="ts" setup>
+﻿﻿<script lang="ts" setup>
 import Button from '@/components/Buttons/Button.vue';
 import DaySlot from '@/components/DaySlot.vue';
 import Header from '@/components/Header.vue';
 import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
 import router from '@/router';
 import { onMounted, ref, computed } from 'vue';
-import axios from 'axios';
+import http from '@/services/http';
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
 const appointmentId = Number(route.params.id);
 
-const token = JSON.parse(localStorage.getItem('user') ?? '').token;
-const headers = { Authorization: `Bearer ${token}` };
-const API_BASE_URL = 'http://localhost:8080';
+const userJson = localStorage.getItem('user');
+const user = userJson ? JSON.parse(userJson) : {};
 
 const existingAppointment = ref<any>(null);
 const specialistSchedule = ref<{ start: Date, end: Date }[]>([]);
@@ -29,6 +28,11 @@ const appointment = ref<{
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
+
+// Date constraints for DaySlot
+const now = new Date();
+const maxDateConstraint = new Date();
+maxDateConstraint.setFullYear(currentYear + 2);
 
 function getDateWeek() {
   const currentDate = new Date();
@@ -76,14 +80,12 @@ const weekDates = computed(() => getDatesOfWeek(selectedWeek.value, selectedYear
 
 const canGoPrevWeek = computed(() => {
   if (selectedYear.value < minYear) return false;
-  if (selectedYear.value === minYear && selectedWeek.value <= minWeek) return false;
-  return true;
+  return !(selectedYear.value === minYear && selectedWeek.value <= minWeek);
 });
 
 const canGoNextWeek = computed(() => {
   if (selectedYear.value > maxYear) return false;
-  if (selectedYear.value === maxYear && selectedWeek.value >= maxWeek) return false;
-  return true;
+  return !(selectedYear.value === maxYear && selectedWeek.value >= maxWeek);
 });
 
 const monthNames = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
@@ -116,7 +118,7 @@ function prevWeek() {
 
 async function loadAppointment() {
   try {
-    const res = await axios.get(`${API_BASE_URL}/appointment/patient/own`, { headers });
+    const res = await http.get<any[]>('/appointment/own');
     const appointments = res.data;
     existingAppointment.value = appointments.find((a: any) => a.id === appointmentId);
 
@@ -155,7 +157,7 @@ async function loadAppointment() {
 
 async function getDuration(treatmentId: number) {
   try {
-    const res = await axios.get(`${API_BASE_URL}/treatment/${treatmentId}`, { headers });
+    const res = await http.get<any>(`/treatment/${treatmentId}`);
     appointmentDuration.value = res.data.duration;
   } catch (e) {
     console.error(e);
@@ -164,7 +166,7 @@ async function getDuration(treatmentId: number) {
 
 async function getSchedule(specialistId: number) {
   try {
-    const res = await axios.get(`${API_BASE_URL}/appointment/filter-by/specialist/${specialistId}`, { headers });
+    const res = await http.get<any[]>(`/appointment/filter-by/specialist/${specialistId}`);
 
     // Include ALL appointments (including the current one being edited)
     // This ensures the current time slot remains blocked and cannot be selected
@@ -207,7 +209,7 @@ async function submitUpdate() {
   };
 
   try {
-    const res = await axios.put(`${API_BASE_URL}/appointment/${appointmentId}`, dto, { headers });
+    const res = await http.put<any>(`/appointment/${appointmentId}`, dto);
 
     if (res.status !== 200) {
       const err = res.data;
@@ -230,7 +232,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <Header title="Patiënt">
+  <Header title="Patiënt" :roles="user.roles">
     <ButtonNavigation type="button" @click="$router.push('/patient/dashboard')">
       Dashboard
     </ButtonNavigation>
@@ -296,6 +298,8 @@ onMounted(async () => {
             v-for="day in weekDates"
             :key="day.toISOString()"
             :date="day"
+            :minDate="now"
+            :maxDate="maxDateConstraint"
             :schedule="getScheduleForDate(day)"
             :duration="appointmentDuration"
             @select="(slot) => { handleSlotSelect(slot) }"
