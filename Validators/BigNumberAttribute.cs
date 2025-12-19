@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+namespace project_heelmeesters.Validators;
+
 public class BigNumberAttribute : ValidationAttribute
 {
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
@@ -9,13 +11,11 @@ public class BigNumberAttribute : ValidationAttribute
             return new ValidationResult("Bignummer is ongeldig.");
         }
 
-        // 1️⃣ Alleen cijfers + exact 11
         if (!System.Text.RegularExpressions.Regex.IsMatch(bigNumber, @"^\d{11}$"))
         {
             return new ValidationResult("Bignummer moet uit precies 11 cijfers bestaan.");
         }
 
-        // 2️⃣ 11-proef
         int sum = 0;
         for (int i = 0; i < 11; i++)
         {

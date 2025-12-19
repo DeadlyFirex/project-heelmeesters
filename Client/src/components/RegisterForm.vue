@@ -110,8 +110,7 @@
         <label class="block text-sm mb-1 font-medium">Geslacht</label>
         <select
           v-model="form.gender"
-          class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900"
-        >
+          :class="['w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-red-900', errors.gender ? 'border-red-600' : 'border-gray-300']">
           <option disabled value="">Selecteer</option>
           <option>Man</option>
           <option>Vrouw</option>
