@@ -1,20 +1,9 @@
 ﻿import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '@/services/http'
+import type {Patient} from '@/types/patient'
+import type {Insurer} from '@/types/insurer'
 
-export type Patient = {
-  id: number
-  firstName: string
-  lastName: string
-  dateOfBirth?: string
-  insurerId?: number
-  gender?: number
-}
-
-export type Insurer = {
-  id: number
-  name: string
-}
 
 export function useGp() {
   const router = useRouter()
@@ -56,11 +45,23 @@ export function useGp() {
     }
   }
 
+  const normalizeDateSearch = (dateStr: string) => {
+    // Remove all whitespace and separators
+    const cleaned = dateStr.replace(/\s+/g, '').replace(/[\-/]/g, '')
+    // Split into parts (day, month, year)
+    // Try to parse the cleaned string as date parts
+    const parts = dateStr.split(/[\-/]/).filter(p => p.trim())
+    if (parts.length > 0) {
+      // Pad each part with leading zeros to normalize
+      return parts.map(p => p.padStart(2, '0')).join('')
+    }
+    return cleaned
+  }
+
   const filteredPatients = computed(() => {
     const qNameId = searchQueryNameId.value.trim()
     const qNameIdLower = qNameId.toLowerCase()
     const qDobRaw = searchQueryDob.value.trim()
-    const qDobNorm = qDobRaw.replace(/\s+/g, '').replace(/[\-/]/g, '').toLowerCase()
 
     return patients.value.filter(p => {
       const matchesInsurer = filterInsurer.value ? p.insurerId === Number(filterInsurer.value) : true
@@ -87,7 +88,8 @@ export function useGp() {
         if (!dobLabel) {
           matchesDob = false
         } else {
-          const dobNorm = dobLabel.replace(/[\-/]/g, '').toLowerCase()
+          const dobNorm = dobLabel.replace(/[\-/]/g, '')
+          const qDobNorm = normalizeDateSearch(qDobRaw)
           matchesDob = dobNorm.includes(qDobNorm)
         }
       }
@@ -101,8 +103,8 @@ export function useGp() {
     if (!searchQueryDob.value) return false
     const dobLabel = formatDateForFilter(p.dateOfBirth)
     if (!dobLabel) return false
-    const dobNorm = dobLabel.replace(/[\-/]/g, '').toLowerCase()
-    const qNorm = searchQueryDob.value.trim().replace(/\s+/g, '').replace(/[\-/]/g, '').toLowerCase()
+    const dobNorm = dobLabel.replace(/[\-/]/g, '')
+    const qNorm = normalizeDateSearch(searchQueryDob.value.trim())
     return dobNorm.includes(qNorm)
   }
 

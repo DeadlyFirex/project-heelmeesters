@@ -95,7 +95,7 @@ public class AppointmentController : ControllerBase
             await _context.SaveChangesAsync();
             await _auditService.LogAsync(AuditTypeEnum.UserCreate, $"Appointment created: ID {appointment.Id}, Patient {patient.Id}, Specialist {specialist.Id}");
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return StatusCode(500, new { error = "Internal server error during attempt to save the appointment." });
         }

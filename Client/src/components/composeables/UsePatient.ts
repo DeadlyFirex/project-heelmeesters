@@ -1,34 +1,6 @@
 ﻿import { ref, onMounted } from 'vue'
 import http from '@/services/http'
-
-export type Specialist = {
-  id: number
-  firstName?: string
-  lastName?: string
-}
-
-export type Treatment = {
-  id: number
-  description?: string
-}
-
-export type Referral = {
-  id: number
-  treatment?: Treatment | null
-}
-
-export type Appointment = {
-  id: number
-  patientId?: number
-  specialistId?: number
-  referralId?: number
-  startTime?: string
-  endTime?: string
-  remark?: string
-  result?: string
-  specialist?: Specialist | null
-  referral?: Referral | null
-}
+import type { Appointment } from '@/types/appointment'
 
 export function usePatient() {
   const appointments = ref<Appointment[]>([])
@@ -47,7 +19,7 @@ export function usePatient() {
 
   const fetchAppointments = async () => {
     try {
-      const response = await http.get<Appointment[]>('/appointment/patient/own')
+      const response = await http.get<Appointment[]>('/appointment/own')
       appointments.value = response.data ?? []
     } catch (err) {
       console.error('Error fetching appointments:', err)

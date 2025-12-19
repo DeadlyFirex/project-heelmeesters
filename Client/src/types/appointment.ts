@@ -1,0 +1,16 @@
+﻿import type { Specialist } from './specialist'
+import type { Referral } from './referral'
+
+export type Appointment = {
+  id: number
+  patientId: number
+  specialistId: number
+  referralId: number
+  startTime: string
+  endTime: string
+  remark?: string
+  result?: string
+  specialist?: Specialist
+  referral?: Referral
+}
+
