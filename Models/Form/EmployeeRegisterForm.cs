@@ -16,5 +16,6 @@ public class EmployeeRegisterForm
     [Required(ErrorMessage = "Password is required.")]
     public required string Password { get; set; }
     [Required(ErrorMessage = "BigNumber is required for employees.")]
+    [BigNumber] 
     public required string BigNumber { get; set; }
 }

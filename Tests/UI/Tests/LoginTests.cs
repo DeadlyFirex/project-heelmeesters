@@ -1,6 +1,7 @@
-﻿using System.Threading;
+﻿using OpenQA.Selenium.Support.UI;
 using project_heelmeesters.Tests.Integration.Base;
 using project_heelmeesters.Tests.UI.Pages;
+using System.Threading;
 using Xunit;
 
 namespace project_heelmeesters.Tests.Integration.Tests;
@@ -29,6 +30,9 @@ public class LoginTests : BaseTest
               .EnterEmail("patient1@patient.com")
               .EnterPassword("patient")
               .Submit();
+
+        var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
+        wait.Until(d => d.Url.Contains("/dashboard"));
 
         // De PageObject zorgt zelf dat het element clickable is
         // Check dat we op dashboard zijn
