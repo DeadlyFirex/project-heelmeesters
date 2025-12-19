@@ -48,6 +48,20 @@ function mapGender(gender: string): number {
 }
 
 export function useRegister() {
+  function resetForm() {
+    form.firstName = ''
+    form.lastName = ''
+    form.email = ''
+    form.password = ''
+    form.confirm_password = ''
+    form.dateOfBirth = ''
+    form.gender = ''
+    form.bigNumber = ''
+    selectedDoctor.value = null
+    selectedInsurer.value = null
+  }
+
+
   const router = useRouter()
   const form = reactive<RegisterForm>({
     firstName: '',
@@ -65,6 +79,7 @@ export function useRegister() {
 
   const loading = ref(false)
   const errorMessage = ref<string | null>(null)
+  const errors = reactive<{ [key: string]: string }>({})
 
   const doctors = ref<Doctor[]>([])
   const selectedDoctor = ref<number | null>(null)
@@ -88,19 +103,21 @@ export function useRegister() {
   })
 
   async function register() {
+    Object.keys(errors).forEach(key => delete errors[key])
     errorMessage.value = null
 
-    const validationError = validateRegister(
-    form,
-    role.value,
-    selectedDoctor.value,
-    selectedInsurer.value
-  )
+    // Field-specific validation
+    const validationErrors = validateRegister(
+      form,
+      role.value,
+      selectedDoctor.value,
+      selectedInsurer.value
+    )
 
-  if (validationError) {
-    errorMessage.value = validationError
-    return
-  }
+    if (validationErrors) {
+      Object.assign(errors, validationErrors)
+      return
+    }
 
     loading.value = true
 
@@ -128,6 +145,7 @@ export function useRegister() {
         })
       )
 
+    resetForm()
     redirectByRole(role.value, router)
 
     } catch (err: any) {
@@ -145,6 +163,7 @@ export function useRegister() {
     roles,
     loading,
     errorMessage,
+    errors,
     register,
     doctors,
     selectedDoctor,

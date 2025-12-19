@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Patiënt">
+    <Header title="Patiënt"  :roles="user.roles">
       <ButtonNavigation
         type="button"
         @click="$router.push('/patient/dashboard')">
@@ -60,7 +60,7 @@
                 class="px-3 py-1 text-sm font-medium text-black border-2 border-red-800 rounded-full hover:bg-red-100 transition-colors duration-200"
                 @click="$router.push(`/appointments/edit/${appointment.id}`)"
               >
-                Afspraak <verzetten></verzetten>
+                Afspraak verzetten
               </button>
             </td>
           </tr>
@@ -71,6 +71,7 @@
         </table>
       </div>
     </main>
+
     <div
       v-if="showConfirm"
       class="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
@@ -106,17 +107,17 @@
 <script setup lang="ts">
 import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
 import Header from '@/components/Header.vue';
-import {onMounted, ref} from "vue";
-import axios from "axios";
+import { usePatient } from '@/components/composeables/UsePatient'
+import { onMounted } from 'vue';
+import http from '@/services/http';
 
-const appointments = ref<any[]>([])
-const API_BASE_URL = 'http://localhost:8080'
+import { type Employee } from '@/types/employee';
+import { type Referral } from '@/types/referral';
+import { type Treatment } from '@/types/treatment';
+import { type Specialism } from '@/types/specialism';
+import { type Appointment } from '@/types/appointment';
 
-const showConfirm = ref(false)
-const isCancelling = ref(false)
-const appointmentToCancel = ref<any | null>(null)
-const showToast = ref(false)
-const toastMessage = ref('')
+const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
 
 function notify(message: string, timeoutMs = 3000) {
@@ -125,6 +126,9 @@ function notify(message: string, timeoutMs = 3000) {
   setTimeout(() => { showToast.value = false }, timeoutMs)
 }
 onMounted(async () => {
+  const employeesResponse = await http.get<Employee[]>('/employee/all');
+  const employees = employeesResponse.data;
+  localStorage.setItem('employees', JSON.stringify(employees));
   try {
     // Haal alleen afspraken op van de ingelogde patiënt
     const token = JSON.parse(localStorage.getItem('user') ?? '{}').token
@@ -153,71 +157,35 @@ function openCancelModal(appointment: any) {
   showConfirm.value = true;
 }
 
-function closeCancelModal() {
-  showConfirm.value = false;
-  appointmentToCancel.value = null;
-}
+  const referralsResponse = await http.get<Referral[]>('/referral/own');
+  const referrals = referralsResponse.data;
+  localStorage.setItem('referrals', JSON.stringify(referrals));
 
-async function confirmCancel() {
-  if (!appointmentToCancel.value?.id) return;
-  try {
-    isCancelling.value = true;
-    const token = JSON.parse(localStorage.getItem('user') ?? '{}').token;
-    await axios.delete(`${API_BASE_URL}/appointment/${appointmentToCancel.value.id}`, {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    appointments.value = appointments.value.filter(a => a.id !== appointmentToCancel.value!.id);
-    closeCancelModal();
-    notify('Afspraak geannuleerd.')
-  } catch (err) {
-    console.error('Error cancelling appointment:', err);
-    alert('Annuleren is mislukt. Probeer het later opnieuw.');
-  } finally {
-    isCancelling.value = false;
-  }
-}
+  const treatmentsResponse = await http.get<Treatment[]>('/treatment/all');
+  const treatments = treatmentsResponse.data;
+  localStorage.setItem('treatments', JSON.stringify(treatments));
 
-function formatDate(dateStr: string) {
-  if (!dateStr) return '-'
-  try {
-    const d = new Date(dateStr)
-    return d.toLocaleDateString('nl-NL')
-  } catch {
-    return '-'
-  }
-}
+  const specialismsResponse = await http.get<Specialism[]>('/specialism/all');
+  const specialisms = specialismsResponse.data;
+  localStorage.setItem('specialisms', JSON.stringify(specialisms));
 
-function formatTime(dateStr: string) {
-  if (!dateStr) return '-'
-  try {
-    const d = new Date(dateStr)
-    return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
-  } catch {
-    return '-'
-  }
-}
+  const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/patient/${user.id}`);
+  const appointments = appointmentsResponse.data;
+  localStorage.setItem('appointments', JSON.stringify(appointments));
+})
 
-function formatTimeRange(appointment: any) {
-  if (!appointment.startTime) return '-'
-  const start = appointment.startTime
-  const end = appointment.endTime
-
-  const startTime = formatTime(start)
-  const endTime = end ? formatTime(end) : '?'
-  return `${startTime} - ${endTime}`
-}
-
-function getSpecialistName(appointment: any) {
-  if (appointment.specialist) {
-    return `${appointment.specialist.firstName || ''} ${appointment.specialist.lastName || ''}`.trim()
-  }
-  return '-'
-}
-
-function getTreatmentDescription(appointment: any) {
-  if (appointment.referral?.treatment?.description) {
-    return appointment.referral.treatment.description
-  }
-  return '-'
-}
+const {
+  appointments,
+  showConfirm,
+  isCancelling,
+  showToast,
+  toastMessage,
+  openCancelModal,
+  closeCancelModal,
+  confirmCancel,
+  formatDate,
+  formatTimeRange,
+  getSpecialistName,
+  getTreatmentDescription
+} = usePatient()
 </script>

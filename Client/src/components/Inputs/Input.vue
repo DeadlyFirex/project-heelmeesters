@@ -7,9 +7,13 @@
       :value="modelValue"
       @input="updateValue"
       :placeholder="placeholder"
-      class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900"
+      :class="[
+        'w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-red-900',
+        error ? 'border-red-600' : 'border-gray-300'
+      ]"
     />
-    <p v-if="helperText" class="text-xs text-gray-500 mt-1">{{ helperText }}</p>
+    <p v-if="error" class="text-red-600 text-sm mt-1" :data-testid="`${id}-error`">{{ error }}</p>
+    <p v-else-if="helperText" class="text-xs text-gray-500 mt-1">{{ helperText }}</p>
   </div>
 </template>
 
@@ -21,6 +25,7 @@ const props = defineProps<{
   placeholder?: string
   helperText?: string
   modelValue: string
+  error?: string  // optioneel, nu safe
 }>()
 
 const emits = defineEmits<{
@@ -29,7 +34,7 @@ const emits = defineEmits<{
 
 function updateValue(event: Event) {
   const target = event.target as HTMLInputElement
-  emits('update:modelValue', target.value)  // emit voor v-model ondersteuning
+  emits('update:modelValue', target.value)
 }
 </script>
 
