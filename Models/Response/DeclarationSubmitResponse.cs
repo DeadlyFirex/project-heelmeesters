@@ -13,4 +13,3 @@ public class DeclarationSubmitLineResponse
     public required string TreatmentCode { get; set; }
     public required decimal Cost { get; set; }
 }
-
