@@ -216,6 +216,19 @@
 
   const submitDeclaration = async (id: number) => {
     try {
+      //Polisnummer iets verzinnen
+
+      //Treatment code 
+
+      //cost
+
+      const dto = {
+        PolicyNumber: //polisnummer,
+        TreatmentCode: //code,
+        Cost: //cost
+      }
+
+      //const res = await axios.post(`Downstream URL/insurer/declaration/submit`, dto, {headers})
       await http.post(`/declaration/${id}/submit`)
       await loadDeclarations()
     } catch (err: any) {
