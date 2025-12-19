@@ -3,18 +3,18 @@
     "Id": 1,
     "PatientId": 1,
     "AppointmentId": 1,
-    "SpecialistId": 5,
+    "SpecialistId": 37,
     "InsurerId": 1,
-    "CreatedAt": "2025-01-01T00:00:00Z",
-    "SubmittedAt": null
+    "CreatedAt": "2025-11-10T09:00:00",
+    "SubmittedAt": "2025-11-11T09:00:00Z"
   },
   {
     "Id": 2,
     "PatientId": 2,
     "AppointmentId": 2,
-    "SpecialistId": 6,
+    "SpecialistId": 46,
     "InsurerId": 2,
-    "CreatedAt": "2025-01-10T00:00:00Z",
-    "SubmittedAt": "2025-01-11T00:00:00Z"
+    "CreatedAt": "2025-11-12T14:00:00",
+    "SubmittedAt": null
   }
 ]
