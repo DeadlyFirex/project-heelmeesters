@@ -37,7 +37,7 @@
             <th class="px-4 py-2 text-left">Specialist</th>
             <th class="px-4 py-2 text-left">Datum</th>
             <th class="px-4 py-2 text-left">Tijd</th>
-            <th class="px-4 py-2 text-left">Acties</th>
+            <th class="px-4 py-2 text-left"></th>
           </tr>
           </thead>
           <tbody>
@@ -60,7 +60,7 @@
                 class="px-3 py-1 text-sm font-medium text-black border-2 border-red-800 rounded-full hover:bg-red-100 transition-colors duration-200"
                 @click="$router.push(`/appointments/edit/${appointment.id}`)"
               >
-                Wijzigen
+                Afspraak <verzetten></verzetten>
               </button>
             </td>
           </tr>
