@@ -215,8 +215,15 @@
   };
 
   const submitDeclaration = async (id: number) => {
-    await http.post(`/declaration/${id}/submit`)
-    await loadDeclarations()
+    try {
+      await http.post(`/declaration/${id}/submit`)
+      await loadDeclarations()
+    } catch (err: any) {
+      if (err.response?.status === 400) {
+        console.warn('Declaratie was al ingediend')
+        await loadDeclarations()
+      }
+    }
   }
 
   onMounted(async () => {
