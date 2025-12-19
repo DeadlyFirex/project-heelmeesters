@@ -5,6 +5,8 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Response;
+using project_heelmeesters.Downstream.Models.DTO;
+using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -13,10 +15,12 @@ namespace project_heelmeesters.Server.Controllers;
 public class DeclarationController : ControllerBase
 {
     private readonly SchemaDbContext _context;
+    private readonly IInsurerDeclarationService _insurerService;
 
-    public DeclarationController(SchemaDbContext schemaDbContext)
+    public DeclarationController(SchemaDbContext schemaDbContext, IInsurerDeclarationService insurerService)
     {
         _context = schemaDbContext;
+        _insurerService = insurerService;
     }
 
     // GET /declaration/{id}
@@ -141,12 +145,13 @@ public class DeclarationController : ControllerBase
 
     // POST /declaration/{id}/submit
     [HttpPost("{id:int}/submit")]
-    [Authorize]
+    //[Authorize]
     public async Task<IActionResult> SubmitDeclaration(int id)
     {
         var declaration = await _context.Declaration
-            .Include(d => d.Lines)       
-            .Include(d => d.Patient)
+            .Include(d => d.Lines)
+                .ThenInclude(l => l.Treatment)
+            .Include(d => d.Insurer)
             .FirstOrDefaultAsync(d => d.Id == id);
 
         if (declaration == null)
@@ -154,6 +159,28 @@ public class DeclarationController : ControllerBase
 
         if (declaration.SubmittedAt != null)
             return BadRequest("Declaration already submitted.");
+
+        var submittedLines = new List<object>();
+
+        foreach (var line in declaration.Lines)
+        {
+            var dto = new InsurerDeclarationRequestDto
+            {
+                PolicyNumber = $"{declaration.InsurerId}-{line.Treatment.Code}",
+                TreatmentCode = line.Treatment.Code,
+                Cost = line.Treatment.Cost
+            };
+
+            // downstream call
+            await _insurerService.SubmitAsync(dto);
+
+            submittedLines.Add(new
+            {
+                dto.PolicyNumber,
+                dto.TreatmentCode,
+                dto.Cost
+            });
+        }
 
         declaration.SubmittedAt = DateTime.UtcNow;
 
@@ -169,7 +196,8 @@ public class DeclarationController : ControllerBase
         return Ok(new
         {
             DeclarationId = id,
-            Status = "Submitted"
+            Status = "Submitted",
+            Lines = submittedLines
         });
     }
 }

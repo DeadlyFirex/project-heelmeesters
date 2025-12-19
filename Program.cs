@@ -44,6 +44,12 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
 }
 
+builder.Services.AddHttpClient<IInsurerDeclarationService, InsurerDeclarationService>(
+    client =>
+    {
+        client.BaseAddress = new Uri("http://localhost:57748");
+    }
+);
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");

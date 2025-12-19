@@ -1,43 +1,22 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using project_heelmeesters.Downstream.Models.DTO;
 using project_heelmeesters.Downstream.Models.Response;
-
-namespace project_heelmeesters.Server.Controllers;
 
 [ApiController]
 [Route("insurer/declaration")]
 public class InsurerDeclarationController : ControllerBase
 {
-    private readonly HttpClient _httpClient;
-
-    public InsurerDeclarationController(HttpClient httpClient)
-    {
-        _httpClient = httpClient;
-    }
-
-    // POST /insurer/declaration/submit
     [HttpPost("submit")]
-    [Authorize]
-    public async Task<ActionResult<InsurerDeclarationResponse>> SubmitToInsurer(
-        [FromBody] InsurerDeclarationRequestDto dto)
+    public ActionResult<InsurerDeclarationResponse> Submit(
+        InsurerDeclarationRequestDto dto)
     {
-        var response = await _httpClient.PostAsJsonAsync(
-            "/declaraties",
-            dto
-        );
-
-        if (!response.IsSuccessStatusCode)
+        return Ok(new InsurerDeclarationResponse
         {
-            return StatusCode(
-                (int)response.StatusCode,
-                "Insurer rejected the declaration"
-            );
-        }
-
-        var insurerResponse =
-            await response.Content.ReadFromJsonAsync<InsurerDeclarationResponse>();
-
-        return Ok(insurerResponse);
+            PolicyNumber = dto.PolicyNumber,
+            TreatmentCode = dto.TreatmentCode,
+            PaidCost = dto.Cost,
+            ReimbursedCost = dto.Cost,
+            Reason = "Accepted"
+        });
     }
 }
