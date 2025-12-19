@@ -160,7 +160,7 @@ public class DeclarationController : ControllerBase
         if (declaration.SubmittedAt != null)
             return BadRequest("Declaration already submitted.");
 
-        var submittedLines = new List<object>();
+        var submittedLines = new List<DeclarationSubmitLineResponse>();
 
         foreach (var line in declaration.Lines)
         {
@@ -174,11 +174,11 @@ public class DeclarationController : ControllerBase
             // downstream call
             await _insurerService.SubmitAsync(dto);
 
-            submittedLines.Add(new
+            submittedLines.Add(new DeclarationSubmitLineResponse
             {
-                dto.PolicyNumber,
-                dto.TreatmentCode,
-                dto.Cost
+                PolicyNumber = dto.PolicyNumber,
+                TreatmentCode = dto.TreatmentCode,
+                Cost = dto.Cost
             });
         }
 
@@ -193,7 +193,7 @@ public class DeclarationController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return Ok(new
+        return Ok(new DeclarationSubmitResponse
         {
             DeclarationId = id,
             Status = "Submitted",
