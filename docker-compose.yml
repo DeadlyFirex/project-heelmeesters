@@ -14,7 +14,7 @@ services:
       dockerfile: Dockerfile
     depends_on:
       - backend
-    network:
+    networks:
       - my-project-network
     restart: unless-stopped
   proxy:
@@ -35,9 +35,9 @@ services:
     networks:
       - my-project-network
       - proxy
-  networks:
+networks:
     my-project-network:
-      name: ${Team_name}-network
+      name: team-h-network
       external: true
     proxy:
       external: true
