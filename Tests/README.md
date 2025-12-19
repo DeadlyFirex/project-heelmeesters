@@ -36,24 +36,15 @@ voor de teststructuur bekijk de bronnen en de bestaande code in de tests map.
 ```text
 Tests/
 ├── Unit/
-│   ├── Domain/
-│   ├── Application/
-│   └── Infrastructure/
-│
-├── Integration/
-│   ├── Api/
-│   ├── Database/
-│   └── Web/
+│   ├── Tests/
+│   ├── Helper
+│ 
 │
 ├── UI/
 │   ├── Pages/        # Page Object Models
 │   ├── Tests/        # Selenium tests
-│   └── Fixtures/     # WebDriver & setup
+│   └── Base/     # WebDriver & setup
 │
-├── Shared/
-│   ├── TestFactories/
-│   ├── TestData/
-│   └── Assertions/
 │
 └── README.md
 ````
