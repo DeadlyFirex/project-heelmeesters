@@ -46,7 +46,7 @@ builder.Services.AddHttpLogging(o => { });
 
 
 // Retrieve the connection string from environment variable
-var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
+var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
 // TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
 Console.WriteLine($"Connection string: {connectionString}");
 
