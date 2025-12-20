@@ -46,7 +46,7 @@ public class PatientController : ControllerBase
                 Email = u.User!.Email,
                 Gender = (int) u.User!.Gender,
                 DateOfBirth = u.DateOfBirth,
-                UserId = u.UserId,
+                userId = u.userId,
                 InsurerId = u.InsurerId,
                 GeneralPractitionerId = u.GeneralPractitionerId,
             }).FirstOrDefaultAsync();
@@ -82,7 +82,7 @@ public class PatientController : ControllerBase
                 Email = u.User!.Email,
                 Gender = (int)u.User!.Gender,
                 DateOfBirth = u.DateOfBirth,
-                UserId = u.UserId,
+                userId = u.userId,
                 InsurerId = u.InsurerId,
                 GeneralPractitionerId = u.GeneralPractitionerId,
             }).ToListAsync());
@@ -114,7 +114,7 @@ public class PatientController : ControllerBase
             Email = user.Email,
             Gender = (int) user.Gender,
             DateOfBirth = patient.DateOfBirth,
-            UserId = patient.UserId,
+            userId = patient.userId,
             InsurerId = patient.InsurerId,
             GeneralPractitionerId = patient.GeneralPractitionerId,
         });

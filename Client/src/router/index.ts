@@ -24,6 +24,10 @@ import GpDashboard from '@/views/generalpractitioner/GPDashboard.vue'
 import ReferralPage from '@/views/generalpractitioner/referralpage.vue'
 import GeneralPractitionerPatientsPage from '@/views/generalpractitioner/GPPatientsPage.vue'
 
+// Admin
+import AdminDashboard from '@/views/admin/AdminDashboard.vue'
+import AdminAudittrail from '@/views/admin/AdminAudittrail.vue'
+
 const routes: Array<RouteRecordRaw> = [
   /* ---------- Public ---------- */
   {
@@ -119,6 +123,20 @@ const routes: Array<RouteRecordRaw> = [
     path: '/patient/dashboard',
     name: 'patient-dashboard',
     component: PatientDashboard
+  },
+
+  /* ---------- Admin ---------- */
+  {
+    path: '/admin/AdminDashboard',
+    name: 'admin-dashboard',
+    component: AdminDashboard,
+    meta: { requiresAuth: true, requiredRole: 'ADM' }
+  },
+  {
+    path: '/admin/AdminAudittrail',
+    name: 'admin-audittrail',
+    component: AdminAudittrail,
+    meta: { requiresAuth: true, requiredRole: 'ADM' }
   }
 ]
 

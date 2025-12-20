@@ -4,7 +4,7 @@ public class EmployeeDto
 {
     public required int Id { get; set; }
     public required string BigNumber { get; set; }
-    public required int UserId { get; set; }
+    public required int userId { get; set; }
     // ReSharper disable once CollectionNeverUpdated.Global
     public List<int> Roles { get; set; } = new();
     // ReSharper disable once CollectionNeverUpdated.Global

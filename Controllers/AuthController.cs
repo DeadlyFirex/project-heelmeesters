@@ -55,7 +55,12 @@ public class AuthController : ControllerBase
         // Check if email already exists in ANY user (not just patient)
         if (await _context.User.AnyAsync(u => u.Email == email))
         {
-            await _auditService.LogAsync(AuditTypeEnum.FailedRegister, $"{email} was already in use");
+            await _auditService.LogAsync(
+                AuditTypeEnum.FailedRegister,
+                $"{email} was already in use",
+                0
+            );
+
             return Conflict(new { error = "Email already in use." });
         }
 
@@ -95,7 +100,7 @@ public class AuthController : ControllerBase
             var patient = new Patient
             {
                 DateOfBirth = dto.DateOfBirth,
-                UserId = user.Id,
+                userId = user.Id,
                 GeneralPractitionerId = generalPractitioner.Id,
                 InsurerId = insurer.Id
             };
@@ -103,7 +108,11 @@ public class AuthController : ControllerBase
             _context.Patient.Add(patient);
             await _context.SaveChangesAsync();
 
-            await _auditService.LogAsync(AuditTypeEnum.Register, $"{email} registered successfully.");
+            await _auditService.LogAsync(
+                AuditTypeEnum.Register,
+                $"{email} registered successfully",
+                user.Id
+            );
 
             var token = _jwtService.GenerateToken(user);
 
@@ -117,7 +126,12 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
-            await _auditService.LogAsync(AuditTypeEnum.FailedRegister, $"Internal server error: {ex.Message}");
+            await _auditService.LogAsync(
+                AuditTypeEnum.FailedRegister,
+                $"Internal server error: {ex.Message}",
+                0
+            );
+
             return StatusCode(500, new { error = "Internal server error during registration attempt." });
         }
     }
@@ -145,7 +159,12 @@ public class AuthController : ControllerBase
 
         if (await _context.User.AnyAsync(u => u.Email == email))
         {
-            await _auditService.LogAsync(AuditTypeEnum.FailedRegister, $"{email} was already in use");
+            await _auditService.LogAsync(
+                AuditTypeEnum.FailedRegister,
+                $"{email} was already in use",
+                0
+            );
+
             return Conflict(new { error = "Email already in use." });
         }
 
@@ -172,7 +191,7 @@ public class AuthController : ControllerBase
             
             var employee = new Employee
             {
-                UserId = user.Id,
+                userId = user.Id,
                 BigNumber = dto.BigNumber,
                 Specializations = new HashSet<EmployeeSpecialism> { spec }
             };
@@ -180,11 +199,20 @@ public class AuthController : ControllerBase
             _context.Employee.Add(employee);
             await _context.SaveChangesAsync();
 
-            await _auditService.LogAsync(AuditTypeEnum.Register, $"{email} registered successfully.");
+            await _auditService.LogAsync(
+               AuditTypeEnum.Register,
+               $"{email} registered successfully",
+               user.Id
+           );
         }
         catch (Exception ex)
         {
-            await _auditService.LogAsync(AuditTypeEnum.FailedRegister, ex.Message);
+            await _auditService.LogAsync(
+                AuditTypeEnum.FailedRegister,
+                ex.Message,
+                0
+            );
+
             return StatusCode(500, new { error = "Internal server error during attempt to save user/employee." });
         }
 
@@ -221,13 +249,22 @@ public class AuthController : ControllerBase
     
         if (user == null || !_passwordService.Verify(form.Password, user.PasswordHash))
         {
-            await _auditService.LogAsync(AuditTypeEnum.FailedLogin, $"{email} has failed to login.");
+            await _auditService.LogAsync(
+                AuditTypeEnum.FailedLogin,
+                $"{email} has failed to login",
+                0
+            ); 
+          
             return Unauthorized(new { error = "Invalid login details." });
         }
 
         var token = _jwtService.GenerateToken(user);
-        await _auditService.LogAsync(AuditTypeEnum.Login, $"{email} has successfully logged in.");
-    
+        await _auditService.LogAsync(
+            AuditTypeEnum.Login,
+            $"{email} has successfully logged in",
+            user.Id
+        );
+
         return Ok(new UserAuthenticationResponse
         {
             Id = user.Id,

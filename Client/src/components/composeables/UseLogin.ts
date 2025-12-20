@@ -19,6 +19,8 @@ export function useLogin() {
       router.push('/generalpractitioner/dashboard')
     } else if (roles.includes('PAT')) {
       router.push('/patient/dashboard')
+    } else if (roles.includes('ADM')) {
+      router.push('/admin/AdminDashboard')
     } else {
       router.push('/dashboard')
     }

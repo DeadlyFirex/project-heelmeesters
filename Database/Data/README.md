@@ -18,11 +18,10 @@ Each file corresponds to a specific table or collection in the database.
 For security reasons, all passwords in the `users.json` file are hashed, so they cannot be read in plain text. \
 For local usage, the following default passwords are setup
 
-| Email                     | Password   |
-|---------------------------|------------|
-| patient@patient.com       | patient    |
-| gp@gp.com                 | gp         |
-| specialist@specialist.com | specialist |
-| admin@admin.com           | admin      |
-
-
+| Email                               | Password   |
+|-------------------------------------|------------|
+| patient@patient.com                 | patient    |
+| gp@gp.com                           | gp         |
+| specialist@specialist.com           | specialist |
+| admin@admin.com                     | admin      |
+| administration@administration.com   | admin      |

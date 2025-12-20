@@ -11,7 +11,7 @@ public class Patient
     public required DateTime DateOfBirth { get; set; }
     
     [Required]
-    public required int UserId { get; set; }
+    public required int userId { get; set; }
     public User? User { get; set; }
 
     [Required]
