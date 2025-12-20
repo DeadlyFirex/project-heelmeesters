@@ -43,11 +43,11 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
 }
-
-builder.Services.AddHttpClient<IInsurerDeclarationService, InsurerDeclarationService>(
+var URL_INSURER_SERVICE = "http://localhost:57748";
+builder.Services.AddHttpClient<IDeclarationService, InsurerDeclarationService>(
     client =>
     {
-        client.BaseAddress = new Uri("http://localhost:57748");
+        client.BaseAddress = new Uri(URL_INSURER_SERVICE);
     }
 );
 

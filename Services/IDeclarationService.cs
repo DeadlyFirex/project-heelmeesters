@@ -3,8 +3,8 @@ using project_heelmeesters.Downstream.Models.Response;
 
 namespace project_heelmeesters.Server.Services;
 
-public interface IInsurerDeclarationService
+public interface IDeclarationService
 {
-    Task<InsurerDeclarationResponse> SubmitAsync(
-        InsurerDeclarationRequestDto dto);
+    Task<DeclarationResponse> SubmitAsync(
+        DeclarationRequestDto dto);
 }

@@ -65,8 +65,3 @@ postman/
 *.db
 *.db-wal
 *.db-shm
-/node_modules
-/package-lock.json
-/package.json
-/project_heelmeesters.Server.csproj.user
-/Downstream/Properties

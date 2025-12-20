@@ -1,6 +1,6 @@
 ﻿namespace project_heelmeesters.Downstream.Models.DTO;
 
-public class InsurerDeclarationRequestDto
+public class DeclarationSubmissionForm
 {
     public string PolicyNumber { get; set; } = default!;
     public string TreatmentCode { get; set; } = default!;

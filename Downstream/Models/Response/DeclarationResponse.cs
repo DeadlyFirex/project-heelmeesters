@@ -1,6 +1,6 @@
 ﻿namespace project_heelmeesters.Downstream.Models.Response;
 
-public class InsurerDeclarationResponse
+public class DeclarationResponse
 {
     public string PolicyNumber { get; set; } = default!;
     public string TreatmentCode { get; set; } = default!;

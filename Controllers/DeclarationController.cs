@@ -15,50 +15,33 @@ namespace project_heelmeesters.Server.Controllers;
 public class DeclarationController : ControllerBase
 {
     private readonly SchemaDbContext _context;
-    private readonly IInsurerDeclarationService _insurerService;
+    private readonly IDeclarationService _DeclarationService;
 
-    public DeclarationController(SchemaDbContext schemaDbContext, IInsurerDeclarationService insurerService)
+    public DeclarationController(SchemaDbContext schemaDbContext, IDeclarationService insurerService)
     {
         _context = schemaDbContext;
-        _insurerService = insurerService;
+        _DeclarationService = insurerService;
     }
 
-    // GET /declaration/{id}
-    [HttpGet("{id:int}")]
+    /// <summary>
+    /// Retrieves a specific declaration by its unique identifier.
+    /// </summary>
+    /// <param name="id">The ID of the declaration to retrieve.</param>
+    /// <returns>A declaration object if found.</returns>
+    [HttpGet]
+    [Route("{id:int}")]
     [Authorize]
-    public async Task<ActionResult<DeclarationFetchResponse>> GetById(int id)
+    public async Task<ActionResult<DeclarationFetchResponse>> GeGetDeclarationByIdtById([FromRoute] int id)
     {
         var declaration = await _context.Declaration
-            .Include(d => d.Patient)!.ThenInclude(p => p.User)
-            .Include(d => d.Appointment)
-            .Include(d => d.Specialist)!.ThenInclude(e => e.User)
-            .Include(d => d.Insurer)
             .Where(d => d.Id == id)
             .Select(d => new DeclarationFetchResponse
             {
                 Id = d.Id,
-
                 PatientId = d.PatientId,
-                PatientFirstName = d.Patient!.User!.FirstName,
-                PatientLastName = d.Patient!.User!.LastName,
-                PatientEmail = d.Patient!.User!.Email,
-                PatientGender = (int)d.Patient!.User!.Gender,
-                PatientDateOfBirth = d.Patient!.DateOfBirth,
-
                 AppointmentId = d.AppointmentId,
-                AppointmentStartTime = d.Appointment!.StartTime,
-                AppointmentEndTime = d.Appointment!.EndTime,
-                AppointmentRemark = d.Appointment!.Remark,
-
                 SpecialistId = d.SpecialistId,
-                SpecialistName = d.Specialist!.User!.FirstName + " " +
-                                 d.Specialist!.User!.LastName,
-
                 InsurerId = d.InsurerId,
-                InsurerName = d.Insurer!.Name,
-                InsurerPhoneNumber = d.Insurer!.PhoneNumber,
-                InsurerEmail = d.Insurer!.Email,
-
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
 
@@ -72,10 +55,14 @@ public class DeclarationController : ControllerBase
         return Ok(declaration);
     }
 
-    // GET /declaration/all
-    [HttpGet("all")]
+    /// <summary>
+    /// Retrieves a list of all available declarations.
+    /// </summary>
+    /// <returns>A collection of all declaration records.</returns>
+    [HttpGet]
+    [Route("all")]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<DeclarationFetchResponse>>> GetAll()
+    public async Task<ActionResult<IEnumerable<DeclarationFetchResponse>>> GetDeclarations()
     {
         var declarations = await _context.Declaration
             .Include(d => d.Patient)!.ThenInclude(p => p.User)
@@ -87,25 +74,9 @@ public class DeclarationController : ControllerBase
                 Id = d.Id,
 
                 PatientId = d.PatientId,
-                PatientFirstName = d.Patient!.User!.FirstName,
-                PatientLastName = d.Patient!.User!.LastName,
-                PatientEmail = d.Patient!.User!.Email,
-                PatientGender = (int)d.Patient!.User!.Gender,
-                PatientDateOfBirth = d.Patient!.DateOfBirth,
-
                 AppointmentId = d.AppointmentId,
-                AppointmentStartTime = d.Appointment!.StartTime,
-                AppointmentEndTime = d.Appointment!.EndTime,
-                AppointmentRemark = d.Appointment!.Remark,
-
                 SpecialistId = d.SpecialistId,
-                SpecialistName = d.Specialist!.User!.FirstName + " " +
-                                 d.Specialist!.User!.LastName,
-
                 InsurerId = d.InsurerId,
-                InsurerName = d.Insurer!.Name,
-                InsurerPhoneNumber = d.Insurer!.PhoneNumber,
-                InsurerEmail = d.Insurer!.Email,
 
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
@@ -117,8 +88,13 @@ public class DeclarationController : ControllerBase
         return Ok(declarations);
     }
 
-    // GET /declaration/{id}/lines
-    [HttpGet("{declarationId:int}/lines")]
+    /// <summary>
+    /// Retrieves all individual lines (treatments) associated with a specific declaration.
+    /// </summary>
+    /// <param name="declarationId">The ID of the declaration for which lines are requested.</param>
+    /// <returns>A list of declaration lines with treatment details.</returns>
+    [HttpGet]
+    [Route("{declarationId:int}/lines")]
     [Authorize]
     public async Task<ActionResult<IEnumerable<DeclarationLineResponse>>> GetDeclarationLines(
         int declarationId)
@@ -143,10 +119,19 @@ public class DeclarationController : ControllerBase
         return Ok(lines);
     }
 
-    // POST /declaration/{id}/submit
-    [HttpPost("{id:int}/submit")]
+    /// <summary>
+    /// Submits a pending declaration to the external insurer service and updates its status.
+    /// </summary>
+    /// <remarks>
+    /// This process iterates through all lines in the declaration, performs a downstream call 
+    /// for each treatment, and creates an audit log upon completion.
+    /// </remarks>
+    /// <param name="id">The ID of the declaration to be submitted.</param>
+    /// <returns>A summary of the submission status and processed lines.</returns>
+    [HttpPost]
+    [Route("{id:int}/submit")]
     //[Authorize]
-    public async Task<IActionResult> SubmitDeclaration(int id)
+    public async Task<IActionResult> SubmitDeclaration([FromRoute] int id)
     {
         var declaration = await _context.Declaration
             .Include(d => d.Lines)
@@ -164,7 +149,10 @@ public class DeclarationController : ControllerBase
 
         foreach (var line in declaration.Lines)
         {
-            var dto = new InsurerDeclarationRequestDto
+            if (line.Treatment == null)
+                return BadRequest($"Treatment for DeclarationLine {line.Id} is missing.");
+
+            var dto = new DeclarationSubmissionForm
             {
                 PolicyNumber = $"{declaration.InsurerId}-{line.Treatment.Code}",
                 TreatmentCode = line.Treatment.Code,
@@ -172,7 +160,7 @@ public class DeclarationController : ControllerBase
             };
 
             // downstream call
-            await _insurerService.SubmitAsync(dto);
+            await _DeclarationService.SubmitAsync(dto);
 
             submittedLines.Add(new DeclarationSubmitLineResponse
             {

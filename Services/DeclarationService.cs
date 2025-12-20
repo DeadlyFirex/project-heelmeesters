@@ -5,17 +5,17 @@ using project_heelmeesters.Downstream.Models.Response;
 
 namespace project_heelmeesters.Server.Services;
 
-public class InsurerDeclarationService : IInsurerDeclarationService
+public class DeclarationService : IDeclarationService
 {
     private readonly HttpClient _http;
 
-    public InsurerDeclarationService(HttpClient http)
+    public DeclarationService(HttpClient http)
     {
         _http = http;
     }
 
-    public async Task<InsurerDeclarationResponse> SubmitAsync(
-        InsurerDeclarationRequestDto dto)
+    public async Task<DeclarationResponse> SubmitAsync(
+        DeclarationSubmissionForm dto)
     {
         var response = await _http.PostAsJsonAsync(
             "/insurer/declaration/submit",
@@ -25,6 +25,6 @@ public class InsurerDeclarationService : IInsurerDeclarationService
         response.EnsureSuccessStatusCode();
 
         return (await response.Content
-            .ReadFromJsonAsync<InsurerDeclarationResponse>())!;
+            .ReadFromJsonAsync<DeclarationResponse>())!;
     }
 }
