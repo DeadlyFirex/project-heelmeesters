@@ -8,6 +8,8 @@ services:
       # - ASPNETCORE_HTTP_PORTS=8080
       # - ASPNETCORE_URLS=http://+:8080
       - ConnectionStrings__MyConnection=${ConnectionStrings__MyConnection}
+    networks:
+    - my-project-network
   client:
     build:
       context: ./Client
