@@ -11,7 +11,7 @@ using project_heelmeesters.Server.Database.Contexts;
 namespace project_heelmeesters.Server.Migrations
 {
     [DbContext(typeof(SchemaDbContext))]
-    [Migration("20251221102511_InitCreate")]
+    [Migration("20251221144118_InitCreate")]
     partial class InitCreate
     {
         /// <inheritdoc />
