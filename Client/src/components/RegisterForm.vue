@@ -65,7 +65,7 @@
         v-model="form.confirmPassword"
         label="Wachtwoord Bevestigen"
         type="password"
-        :error="errors.confirm_password"
+        :error="errors.confirmPassword"
       />
 
       <!-- Patiënt Specifiek -->

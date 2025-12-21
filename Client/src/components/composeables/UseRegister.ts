@@ -14,6 +14,7 @@ function buildPayload(form: RegisterForm, role: RegisterRole, selectedDoctor: nu
     lastName: form.lastName,
     email: form.email,
     password: form.password,
+    confirmPassword: form.confirmPassword,
     gender: mapGender(form.gender)
   }
 
