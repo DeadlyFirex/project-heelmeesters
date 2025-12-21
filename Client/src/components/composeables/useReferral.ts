@@ -1,13 +1,13 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import axios from 'axios'
 
-interface PatientData {
+interface patientsData {
   id: number
   firstName: string
   lastName: string
 }
 
-interface Patient {
+interface patients {
   id: number
   name: string
 }
@@ -23,7 +23,7 @@ interface Treatment {
 }
 
 interface ReferralRequest {
-  patientId: number;
+  patientsId: number;
   treatmentId: number;
   description: string;
 }
@@ -32,8 +32,8 @@ export function useReferral() {
   const API_BASE_URL = 'http://localhost:8080'
   const token = JSON.parse(localStorage.getItem('user') ?? '').token
   const headers = {Authorization: `Bearer ${token}`,}
-  const patients = ref<Patient[]>([])
-  const selectedPatient = ref<number | null>(null)
+  const patientss = ref<patients[]>([])
+  const selectedpatients = ref<number | null>(null)
   const loading = ref(false)
   const errorMessage = ref<string | null>(null)
 
@@ -54,7 +54,7 @@ export function useReferral() {
 
   // form validation
   const isFormValid = computed(() => {
-    return selectedPatient.value !== null &&
+    return selectedpatients.value !== null &&
       selectedTreatment.value !== null &&
       referralReason.value.trim() !== ''
   })
@@ -100,7 +100,7 @@ export function useReferral() {
     submitMessage.value = null
 
     const body: ReferralRequest = {
-      patientId: selectedPatient.value!,
+      patientsId: selectedpatients.value!,
       treatmentId: selectedTreatment.value!,
       description: referralReason.value.trim()
     }
@@ -112,7 +112,7 @@ export function useReferral() {
       submitMessage.value = 'Verwijzing succesvol opgeslagen!'
 
       // reset form
-      selectedPatient.value = null
+      selectedpatients.value = null
       selectedSpecialism.value = null
       selectedTreatment.value = null
       referralReason.value = ''
@@ -139,29 +139,29 @@ export function useReferral() {
         errorMessage.value = 'Kon specialismen niet ophalen.'
         specialisms.value = []
       }
-      // fetch patients (protected endpoint) - include token if present
+      // fetch patientss (protected endpoint) - include token if present
       try {
-        const patientsRes = await axios.get(`${API_BASE_URL}/employee/own/patients`, { headers })
+        const patientssRes = await axios.get(`${API_BASE_URL}/employee/own/patientss`, { headers })
 
-        if (!Array.isArray(patientsRes.data)) {
-          console.warn('/employee/own/patients returned unexpected body:', patientsRes.data)
-          patients.value = []
+        if (!Array.isArray(patientssRes.data)) {
+          console.warn('/employee/own/patientss returned unexpected body:', patientssRes.data)
+          patientss.value = []
         } else {
-          patients.value = patientsRes.data.map((p: PatientData) => ({
+          patientss.value = patientssRes.data.map((p: patientsData) => ({
             id: p.id,
             name: `${p.firstName} ${p.lastName}`
           }))
         }
       } catch (err: any) {
-        // Detailed logging to debug why patients fetch fails
-        console.error('Failed to fetch patients:', err?.response ?? err)
+        // Detailed logging to debug why patientss fetch fails
+        console.error('Failed to fetch patientss:', err?.response ?? err)
         const status = err?.response?.status
         if (status === 401 || status === 403) {
           errorMessage.value = 'U bent niet aangemeld of uw sessie is verlopen. Log in en probeer opnieuw.'
         } else {
           errorMessage.value = 'Kon patiënten niet ophalen. Controleer de API of netwerkverbinding.'
         }
-        patients.value = []
+        patientss.value = []
       }
     } finally {
       loading.value = false
@@ -174,8 +174,8 @@ export function useReferral() {
   })
 
   return {
-    patients,
-    selectedPatient,
+    patientss,
+    selectedpatients,
     loading,
     errorMessage,
     specialisms,

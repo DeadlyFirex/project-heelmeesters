@@ -1,99 +1,107 @@
 import http from '@/services/http'
-import type { Declaration }  from '@/types/Declaration'
+import type { Declaration } from '@/types/Declaration'
 import type { DeclarationLine } from '@/types/DeclarationLine'
 import type { Treatment } from '@/types/Treatment'
+import type { patient } from '@/types/Patient'
+import type { Employee } from '@/types/employee'
+import type { Insurer } from '@/types/insurer'
+import type { Appointment } from '@/types/appointment'
 import { ref, onMounted } from 'vue'
 
 export function useDeclaration() {
-const declarations = ref<Declaration[]>([]);
-const declarationLines = ref<Record<number, DeclarationLine[]>>({})
-const treatments = ref<Record<number, Treatment>>({})
-const isLoading = ref(false);
-const error = ref<string | null>(null);
+  const declarations = ref<Declaration[]>([])
+  const declarationLines = ref<Record<number, DeclarationLine[]>>({})
+  const treatments = ref<Record<number, Treatment>>({})
+  const patient = ref<Record<number, patient>>({})
+  const specialist = ref<Record<number, Employee>>({})
+  const insurers = ref<Record<number, Insurer>>({})
+  const Appointments = ref<Record<number, Appointment>>({})
 
-const loadDeclarations = async () => {
-  isLoading.value = true
-  error.value = null
+  const isLoading = ref(false)
+  const error = ref<string | null>(null)
 
   const loadDeclarationLines = async (declarationId: number) => {
     try {
-      const response = await http.get<DeclarationLine[]>(
-        `/declaration/${declarationId}/lines`
-      )
-      declarationLines.value[declarationId] = response.data
-    } catch (err) {
-      console.error('Fout bij ophalen declarationLines', err)
+      const res = await http.get<DeclarationLine[]>(`/declaration/${declarationId}/lines`)
+      declarationLines.value[declarationId] = res.data
+    } catch {
       declarationLines.value[declarationId] = []
     }
   }
 
-  try {
-    const response = await http.get<Declaration[]>('/declaration/all')
-    declarations.value = response.data
+  const loadDeclarations = async () => {
+    isLoading.value = true
+    error.value = null
 
-    declarations.value.forEach(d => { loadDeclarationLines(d.id) })
-  } catch (err: any) {
-    console.error(err)
-    error.value =
-      err?.response?.data?.message ??
-      'Er ging iets mis bij het ophalen van de declaraties.'
-  } finally {
-    isLoading.value = false
+    try {
+      const res = await http.get<Declaration[]>('/declaration/all')
+      declarations.value = res.data
+
+      for (const d of declarations.value) {
+        loadDeclarationLines(d.id)
+
+        if (!patient.value[d.patientId]) {
+          const res = await http.get<patient>(`/patient/${d.patientId}`)
+          patient.value[d.patientId] = res.data
+        }
+
+        if (!specialist.value[d.specialistId]) {
+          const res = await http.get<Employee>(`/employee/${d.specialistId}`)
+          specialist.value[d.specialistId] = res.data
+        }
+
+        if (!insurers.value[d.insurerId]) {
+          const res = await http.get<Insurer>(`/insurer/${d.insurerId}`)
+          insurers.value[d.insurerId] = res.data
+        }
+
+        if (!Appointments.value[d.appointmentId]) {
+          const res = await http.get<Appointment>(`/appointment/${d.appointmentId}`)
+          Appointments.value[d.appointmentId] = res.data
+        }
+      }
+    } catch (err: any) {
+      error.value =
+        err?.response?.data?.message ??
+        'Er ging iets mis bij het ophalen van de declaraties.'
+    } finally {
+      isLoading.value = false
+    }
   }
-}
 
-const loadTreatments = async () => {
-  const response = await http.get<Treatment[]>('/treatment/all')
+  const loadTreatments = async () => {
+    const res = await http.get<Treatment[]>('/treatment/all')
+    treatments.value = Object.fromEntries(res.data.map(t => [t.id, t]))
+  }
 
-  treatments.value = Object.fromEntries(
-    response.data.map(t => [t.id, t])
-  )
-}
-
-const formatDateTime = (value: string | null) => {
-  if (!value) return '-';
-  const date = new Date(value);
-  return date.toLocaleString('nl-NL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-};
-
-const formatDate = (value: string | null) => {
-  if (!value) return '-';
-  const date = new Date(value);
-  return date.toLocaleDateString('nl-NL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  });
-};
-
-const submitDeclaration = async (id: number) => {
-  try {
+  const submitDeclaration = async (id: number) => {
     await http.post(`/declaration/${id}/submit`)
     await loadDeclarations()
-  } catch (err: any) {
-    console.error(err)
   }
-}
 
-onMounted(async () => {
-  await loadTreatments()
-  await loadDeclarations()
-})
+  const formatDateTime = (v: string | null) =>
+    v ? new Date(v).toLocaleString('nl-NL') : '-'
 
-return {
-  declarations,
-  declarationLines,
-  treatments,
-  isLoading,
-  error,
-  submitDeclaration,
-  formatDate,
-  formatDateTime
-}
+  const formatDate = (v: string | null) =>
+    v ? new Date(v).toLocaleDateString('nl-NL') : '-'
+
+  onMounted(async () => {
+    await loadTreatments()
+    await loadDeclarations()
+  })
+
+  return {
+    declarations,
+    declarationLines,
+    Appointments,
+    treatments,
+    patient,
+    specialist,
+    insurers,
+    isLoading,
+    error,
+    submitDeclaration,
+    formatDate,
+    formatDateTime
+  }
 }

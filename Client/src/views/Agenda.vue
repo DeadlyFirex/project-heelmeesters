@@ -50,9 +50,9 @@ const calendarOptions = ref({
 const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).length > 0)
 
 onMounted(async () => {
-  const specialistsResponse = await axios.get(`${API_BASE_URL}/employee/all`, {headers});
-  const specialists = specialistsResponse.data;
-  localStorage.setItem('specialists', JSON.stringify(specialists));
+  const specialistResponse = await axios.get(`${API_BASE_URL}/employee/all`, {headers});
+  const specialist = specialistResponse.data;
+  localStorage.setItem('specialist', JSON.stringify(specialist));
 
   const user = localStorage.getItem('user')!;
   const appointments = await axios.get(`${API_BASE_URL}/appointment/filter-by/patient/${JSON.parse(user).id}`, {headers});

@@ -23,7 +23,7 @@
         <table class="w-full border-collapse text-left">
           <thead>
             <tr class="bg-gray-50 border-bottom border-gray-200">
-              <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">#</th>
+              <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">DeclarationId</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Patiënt</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Geboortedatum</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Email</th>
@@ -39,25 +39,27 @@
           <tbody class="divide-y divide-gray-200">
             <tr v-for="d in declarations" :key="d.id" class="hover:bg-gray-50 transition-colors text-sm align-top">
               <td class="p-3 text-gray-500  text-center">{{ d.id }}</td>
-              <td class="p-3 font-medium text-gray-900 text-center">{{ d.patientFirstName }} {{ d.patientLastName }}</td>
-              <td class="p-3 text-gray-600 text-center">{{ formatDate(d.patientDateOfBirth) }}</td>
-              <td class="p-3 text-gray-600 text-center">{{ d.patientEmail }}</td>
+              <td>{{ patient[d.patientId]?.firstName }} {{ patient[d.patientId]?.lastName }}</td>
+              <td>{{ formatDate(patient[d.patientId]?.dateOfBirth ?? null) }}</td>
+              <td>{{ patient[d.patientId]?.email }}</td>
+
               <td class="p-3 text-gray-600 text-center">
-                <div>{{ formatDateTime(d.appointmentStartTime) }}</div>
+                <div>{{ formatDateTime(Appointments[d.appointmentId]?.startTime) }}</div>
                 <div v-if="declarationLines[d.id]?.length" class="text-xs text-gray-400 mt-1">
                   <div v-for="line in declarationLines[d.id]" :key="line.id">
                     Behandeling: {{ treatments[line.treatmentId]?.description ?? '-' }}
                   </div>
                 </div>
               </td>
-              <td class="p-3 text-gray-600 text-center">{{ d.specialistName }}</td>
-              <td class="p-3 text-gray-600 text-center">
-                <div class="font-medium text-gray-800 text-center">{{ d.insurerName }}</div>
-                <div class="text-xs text-gray-400 text-center">
-                  <div>{{ d.insurerPhoneNumber }}</div>
-                  <div>{{ d.insurerEmail }}</div>
-                </div>
+
+              <td>{{ specialist[d.specialistId]?.firstName }} {{ specialist[d.specialistId]?.lastName }}</td>
+
+              <td>
+                <div>{{ insurers[d.insurerId]?.name }}</div>
+                <div class="text-xs">{{ insurers[d.insurerId]?.phoneNumber }}</div>
+                <div class="text-xs">{{ insurers[d.insurerId]?.email }}</div>
               </td>
+
               <td class="p-3 text-gray-600 text-center">{{ formatDateTime(d.createdAt) }}</td>
               <td class="p-3 text-center">
                 <span class="inline-block px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide whitespace-nowrap"
@@ -65,12 +67,14 @@
                   {{ d.submittedAt ? 'Ingediend' : 'Niet ingediend' }}
                 </span>
               </td>
+
               <td class="p-3 text-center">
                 <ButtonNavigation v-if="!d.submittedAt"
-                        @click="submitDeclaration(d.id)">
+                                  @click="submitDeclaration(d.id)">
                   Versturen
                 </ButtonNavigation>
               </td>
+
             </tr>
           </tbody>
         </table>
@@ -94,11 +98,23 @@
   const {
     declarations,
     declarationLines,
+    Appointments,
     treatments,
+    patient,
+    specialist,
+    insurers,
     isLoading,
     error,
     submitDeclaration,
     formatDate,
     formatDateTime
   } = useDeclaration()
+
 </script>
+
+<style scoped>
+
+  td {
+    text-align:center;
+  }
+</style>

@@ -43,6 +43,7 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
 }
+
 var URL_INSURER_SERVICE = "http://localhost:57748";
 builder.Services.AddHttpClient<IDeclarationService, DeclarationService>(
     client =>

@@ -15,9 +15,9 @@ const API_BASE_URL = 'http://localhost:8080'
 
 const referrals = ref<{ id: number, value: string, specialism: number, treatment: number}[]>([]);
 const selectedReferralId = ref<number | null>(null);
-const specialists = ref<{ id: number, value: string }[]>([]);
+const specialist = ref<{ id: number, value: string }[]>([]);
 const selectedSpecialistId = ref<number | null>(null);
-const specialistSchedule = ref<{ start: Date, end: Date }[]>([]);
+const specialistchedule = ref<{ start: Date, end: Date }[]>([]);
 const upcommingSchedule = ref<{ start: Date, end: Date }[]>([]);
 const appointmentDuration = ref<number | null>(null)
 
@@ -34,7 +34,7 @@ watch(selectedReferralId, (val) => {
 })
 
 watch(selectedSpecialistId, (val) => {
-  const s = specialists.value.find(s => s.id === val)
+  const s = specialist.value.find(s => s.id === val)
   if (s) appointment.value.specialist = s
 })
 
@@ -154,7 +154,7 @@ async function getSpecialist(specialismId: number | null){
     try {
       const res = await axios.get(`${API_BASE_URL}/employee/filter-by/specialism/${specialismId}`, {headers});
 
-      specialists.value = res.data.map((s: any) => ({
+      specialist.value = res.data.map((s: any) => ({
           id: s.id,
           value: `${s.firstName} ${s.lastName}`
       }));
@@ -189,7 +189,7 @@ async function getSchedule(specialistId: number | null) {
   try {
     const res = await axios.get(`${API_BASE_URL}/appointment/filter-by/specialist/${specialistId}`, {headers});
 
-    specialistSchedule.value = res.data.map((appointment: any) => {
+    specialistchedule.value = res.data.map((appointment: any) => {
         return {
             start: appointment.start,
             end: appointment.end,
@@ -318,7 +318,7 @@ onMounted(async () => {
 
       <div class="w-full max-w-md flex flex-col gap-4">
         <label for="Specialist" class="text-gray-700 font-medium">Selecteer een specialist voor uw afspraak</label>
-        <Select id="Specialist" :data="specialists" v-model="selectedSpecialistId" noLabel></Select>
+        <Select id="Specialist" :data="specialist" v-model="selectedSpecialistId" noLabel></Select>
 
         <Button
           @click="showTimeSlots()"
