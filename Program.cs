@@ -53,6 +53,7 @@ Console.WriteLine($"Connection string: {connectionString}");
 // Decide whether to use a remote SQL Server or local SQLite
 var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
+
 // Register DbContexts
 Console.WriteLine(useSqlServer ? "Using SQL Server database" : "Using SQLite database");
 DatabaseUtilities.RegisterDbContext<SchemaDbContext>(builder, connectionString);
@@ -122,22 +123,22 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Run seeders at startup
-using (var scope = app.Services.CreateScope())
-{
-    var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
+//using (var scope = app.Services.CreateScope())
+//{
+//    var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
 
-    foreach (var seeder in seeders)
-    {
-        try
-        {
-            await seeder.SeedAsync();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error running seeder {seeder.GetType().Name}: {ex.Message}");
-        }
-    }
-}
+//    foreach (var seeder in seeders)
+//    {
+//        try
+//        {
+//            await seeder.SeedAsync();
+//        }
+//        catch (Exception ex)
+//        {
+//            Console.WriteLine($"Error running seeder {seeder.GetType().Name}: {ex.Message}");
+//        }
+//    }
+//}
 
 
 // Configure the HTTP request pipeline.
