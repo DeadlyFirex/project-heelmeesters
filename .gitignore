@@ -22,7 +22,6 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
-[Mm]igrations/
 
 # .NET Core
 project.lock.json
