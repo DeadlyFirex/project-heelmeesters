@@ -62,7 +62,7 @@
       />
       <InputField
         id="confirm_password"
-        v-model="form.confirm_password"
+        v-model="form.confirmPassword"
         label="Wachtwoord Bevestigen"
         type="password"
         :error="errors.confirm_password"
