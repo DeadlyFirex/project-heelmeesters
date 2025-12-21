@@ -21,7 +21,7 @@ public class SchemaDbContextFactory : IDesignTimeDbContextFactory<SchemaDbContex
         var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
         optionsBuilder.UseSqlServer(connectionString,
                 sql => sql.MigrationsAssembly("project_heelmeesters.Server")
-                );
+        );
 
         return new SchemaDbContext(optionsBuilder.Options);
     }
