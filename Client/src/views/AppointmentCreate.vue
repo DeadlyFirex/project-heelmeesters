@@ -34,7 +34,6 @@ watch(selectedReferralId, async (val) => {
   const r = referrals.value.find(r => r.id === val)
   if (r) {
     appointment.value.referral = r
-    // Fetch specialists for this referral's specialism
     await getSpecialist(r.specialism)
   }
 })
@@ -50,12 +49,10 @@ const user = userJson ? JSON.parse(userJson) : {};
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
 
-// Date constraints
 const now = new Date();
 const maxDate = new Date();
 maxDate.setFullYear(currentYear + 2);
 
-// Computed properties
 const validReferrals = computed(() => referrals.value);
 
 const specialism = computed(() => {
@@ -137,7 +134,7 @@ const canGoNextWeek = computed(() => {
 
 const monthNames = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const selectedMonth = computed(() => {
-    const mon = weekDates.value[0]; // maandag
+    const mon = weekDates.value[0];
     return mon ? monthNames[mon.getMonth()] : '';
 });
 
@@ -295,7 +292,6 @@ onMounted(async () => {
   <Header title="Patiënt"  :roles="user.roles"></Header>
 
   <main class="flex w-screen">
-    <!-- Select referral and specialist for appointment -->
     <AppointmentFormContainer v-if="creationStep == 1">
       <div class="flex flex-col gap-4">
         <ButtonBack @click="$router.go(-1)"></ButtonBack>
@@ -319,7 +315,6 @@ onMounted(async () => {
       </div>
     </AppointmentFormContainer>
 
-    <!-- Select date and time for appointment -->
     <AppointmentFormContainer v-if="creationStep == 2">
       <ButtonBack @click="creationStep--"></ButtonBack>
 
@@ -359,7 +354,6 @@ onMounted(async () => {
       </div>
     </AppointmentFormContainer>
 
-    <!-- Review selection and confirm appointment -->
     <AppointmentFormContainer v-if="creationStep == 3">
       <ButtonBack @click="creationStep--"></ButtonBack>
 

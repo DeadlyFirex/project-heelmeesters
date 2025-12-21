@@ -157,7 +157,8 @@ onMounted(async () => {
   const specialisms = specialismsResponse.data;
   localStorage.setItem('specialisms', JSON.stringify(specialisms));
 
-  const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/patient/${user.id}`);
+  // Use /appointment/own to get appointments with nested specialist and referral data
+  const appointmentsResponse = await http.get<Appointment[]>('/appointment/own');
   appointments.value = appointmentsResponse.data;
   localStorage.setItem('appointments', JSON.stringify(appointmentsResponse.data));
 
