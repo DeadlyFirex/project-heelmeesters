@@ -250,6 +250,7 @@ public class AppointmentController : ControllerBase
     public async Task<ActionResult> DeleteAppointment([FromRoute] int appointmentId)
     {
         var appointment = await _context.Appointment
+            .Include(a => a.Referral)
             .FirstOrDefaultAsync(a => a.Id == appointmentId);
 
         if (appointment == null)
@@ -259,6 +260,10 @@ public class AppointmentController : ControllerBase
 
         try
         {
+            if (appointment.Referral != null)
+            {
+                appointment.Referral.Appointment = null;
+            }
             _context.Appointment.Remove(appointment);
             await _context.SaveChangesAsync();
             await _auditService.LogAsync(AuditTypeEnum.UserDelete, $"Appointment deleted: ID {appointmentId}");
