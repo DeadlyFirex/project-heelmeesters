@@ -123,22 +123,22 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Run seeders at startup
-//using (var scope = app.Services.CreateScope())
-//{
-//    var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
+using (var scope = app.Services.CreateScope())
+{
+    var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
 
-//    foreach (var seeder in seeders)
-//    {
-//        try
-//        {
-//            await seeder.SeedAsync();
-//        }
-//        catch (Exception ex)
-//        {
-//            Console.WriteLine($"Error running seeder {seeder.GetType().Name}: {ex.Message}");
-//        }
-//    }
-//}
+    foreach (var seeder in seeders)
+    {
+        try
+        {
+            await seeder.SeedAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error running seeder {seeder.GetType().Name}: {ex.Message}");
+        }
+    }
+}
 
 
 // Configure the HTTP request pipeline.
