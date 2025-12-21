@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-PROJECT_NAME="project-heelmeesters"
+PROJECT_NAME="Acceptance"
 PROJECT_CSPROJ="project_heelmeesters.Server.csproj"
 DOCKER_PROJECT_NAME="app"
 SOLUTION_FILE="project_heelmeesters.sln"
