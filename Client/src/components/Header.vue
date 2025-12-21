@@ -13,7 +13,7 @@
     <div class="flex items-center justify-between w-full">
       <div class="flex items-center gap-6">
         <img 
-          src="@/assets/logoheelmeesters.png" 
+          src="/logoheelmeesters.png" 
           class="h-16 w-auto object-contain"
           alt="Heelmeesters logo"
         />
