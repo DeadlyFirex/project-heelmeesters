@@ -23,24 +23,13 @@ public static class DatabaseUtilities
             return false;
         }
     }
-    
+
     public static void RegisterDbContext<TContext>(WebApplicationBuilder builder, string? connectionString) where TContext : DbContext
     {
-        if (connectionString == null)
-        {
-            builder.Services.AddDbContext<TContext>(options =>
-                options.ConfigureWarnings(w =>
-                        w.Ignore(RelationalEventId.PendingModelChangesWarning))
-                    .UseSqlite($"Data Source=Output/project_heelmeesters.db", 
-                        sql => sql.MigrationsAssembly("project_heelmeesters.Server")
-                        ).EnableSensitiveDataLogging()
-                );
-            return;
-        }
         builder.Services.AddDbContext<TContext>(options =>
             options.ConfigureWarnings(w =>
                     w.Ignore(RelationalEventId.PendingModelChangesWarning))
-                .UseSqlServer(connectionString, 
+                .UseSqlServer(connectionString,
                     sql => sql.MigrationsAssembly("project_heelmeesters.Server")
                     )
             );
