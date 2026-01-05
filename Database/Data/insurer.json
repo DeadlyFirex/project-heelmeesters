@@ -1,30 +1,36 @@
 [
   {
+    "Id": 1,
     "Name": "Zorg Onzeker",
     "PhoneNumber": "+31612345678",
     "Email": "info@zorgonzeker.nl"
   },
   {
+    "Id": 2,
     "Name": "ACHMED",
     "PhoneNumber": "+31687654321",
     "Email": "info@achmed.com"
   },
   {
+    "Id": 3,
     "Name": "Fietsbel Verzekerd",
     "PhoneNumber": "+31611112222",
     "Email": "hallo@fietsbelverzekerd.nl"
   },
   {
+    "Id": 4,
     "Name": "Kaas en Koekjes Dekking",
     "PhoneNumber": "+31633334444",
     "Email": "lekker@kaas-koekjesdekking.nl"
   },
   {
+    "Id": 5,
     "Name": "Klompen & Schade Groep",
     "PhoneNumber": "+31701234567",
     "Email": "info@klompenschadegroep.nl"
   },
   {
+    "Id": 6,
     "Name": "Oranje Regenbui Polis",
     "PhoneNumber": "+31655556666",
     "Email": "storm@oranjeregenbuipolis.nl"
