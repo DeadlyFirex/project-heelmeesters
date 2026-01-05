@@ -1,110 +1,92 @@
 [
   {
-    "Id": 31,
     "BigNumber": "79916402301",
     "UserId": 31,
     "Specializations": [1]
   },
   {
-    "Id": 32,
     "BigNumber": "79041096101",
     "UserId": 32,
     "Specializations": [1]
   },
   {
-    "Id": 33,
     "BigNumber": "19022040501",
     "UserId": 33,
     "Specializations": [1]
   },
   {
-    "Id": 34,
     "BigNumber": "49029138301",
     "UserId": 34,
     "Specializations": [1]
   },
   {
-    "Id": 35,
     "BigNumber": "59914038201",
     "UserId": 35,
     "Specializations": [1]
   },
 
   {
-    "Id": 36,
     "BigNumber": "89060638601",
     "UserId": 36,
     "Specializations": [2]
   },
   {
-    "Id": 37,
     "BigNumber": "59044499601",
     "UserId": 37,
     "Specializations": [3]
   },
   {
-    "Id": 38,
     "BigNumber": "09910247601",
     "UserId": 38,
     "Specializations": [4]
   },
   {
-    "Id": 39,
     "BigNumber": "49063482501",
     "UserId": 39,
     "Specializations": [5]
   },
   {
-    "Id": 40,
     "BigNumber": "99911299201",
     "UserId": 40,
     "Specializations": [6]
   },
   {
-    "Id": 41,
     "BigNumber": "99065727501",
     "UserId": 41,
     "Specializations": [7]
   },
   {
-    "Id": 42,
     "BigNumber": "09913108201",
     "UserId": 42,
     "Specializations": [8]
   },
   {
-    "Id": 43,
     "BigNumber": "49915392101",
     "UserId": 43,
     "Specializations": [9]
   },
   {
-    "Id": 44,
     "BigNumber": "49912182301",
     "UserId": 44,
     "Specializations": [10]
   },
   {
-    "Id": 45,
     "BigNumber": "19054972901",
     "UserId": 45,
     "Specializations": [11]
   },
   {
-    "Id": 46,
     "BigNumber": "79062590301",
     "UserId": 46,
     "Specializations": [12]
   },
   
   {
-    "Id": 47,
     "BigNumber": "00000000000",
     "UserId": 47,
     "Specializations": []
   },
   {
-    "Id": 48,
     "BigNumber": "00000000000",
     "UserId": 48,
     "Specializations": []

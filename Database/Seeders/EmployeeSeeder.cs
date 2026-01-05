@@ -82,7 +82,6 @@ public class EmployeeSeeder : IDataSeeder
 
             var employee = new Employee
             {
-                Id = dto.Id,
                 BigNumber = dto.BigNumber,
                 UserId = dto.UserId,
             };
