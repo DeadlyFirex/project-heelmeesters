@@ -1,6 +1,6 @@
 [
   {
-z
+    "Id": 1,
     "Name": "Patient",
     "Description": "A patient capable of making declarations and viewing their data.",
     "Code": "PAT"
