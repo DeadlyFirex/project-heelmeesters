@@ -88,6 +88,10 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
+builder.Logging.AddFilter(
+    "Microsoft.EntityFrameworkCore.Migrations",
+    LogLevel.Information);
+
 // Ensure database is migrated on startup with retry logic
 using (var scope = app.Services.CreateScope())
 {
