@@ -1,18 +1,15 @@
 [
   {
-    "Id": 1,
     "TreatmentId": 1,
     "DeclarationId": 1,
     "Description": "Consult hart K"
   },
   {
-    "Id": 2,
     "TreatmentId": 71,
     "DeclarationId": 1,
     "Description": "Consult hart B"
   },
   {
-    "Id": 3,
     "TreatmentId": 60,
     "DeclarationId": 2,
     "Description": "Consult longen B"

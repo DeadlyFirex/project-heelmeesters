@@ -1,6 +1,5 @@
 [
   {
-    "Id": 1,
     "PatientId": 1,
     "AppointmentId": 1,
     "SpecialistId": 37,
@@ -9,7 +8,6 @@
     "SubmittedAt": "2025-11-11T09:00:00Z"
   },
   {
-    "Id": 2,
     "PatientId": 2,
     "AppointmentId": 2,
     "SpecialistId": 46,

@@ -1,6 +1,5 @@
 [
   {
-    "Id": 1,
     "PatientId": 1,
     "ReferralId": 1,
     "SpecialistId": 37,
@@ -10,7 +9,6 @@
     "Result": "Consult afgerond, aanvullend onderzoek aanbevolen."
   },
   {
-    "Id": 2,
     "PatientId": 2,
     "ReferralId": 2,
     "SpecialistId": 37,
@@ -20,7 +18,6 @@
     "Result": "Milde allergische reactie vastgesteld."
   },
   {
-    "Id": 3,
     "PatientId": 3,
     "ReferralId": 4,
     "SpecialistId": 38,
@@ -30,7 +27,6 @@
     "Result": "Longfunctie herstelt goed."
   },
   {
-    "Id": 4,
     "PatientId": 4,
     "ReferralId": 5,
     "SpecialistId": 37,
@@ -40,7 +36,6 @@
     "Result": "Geen verdachte kenmerken gevonden."
   },
   {
-    "Id": 5,
     "PatientId": 5,
     "ReferralId": 6,
     "SpecialistId": 45,
@@ -51,7 +46,6 @@
   },
 
   {
-    "Id": 6,
     "PatientId": 6,
     "ReferralId": 7,
     "SpecialistId": 40,
@@ -61,7 +55,6 @@
     "Result": "Oorontsteking vastgesteld."
   },
   {
-    "Id": 7,
     "PatientId": 7,
     "ReferralId": 8,
     "SpecialistId": 46,
@@ -71,7 +64,6 @@
     "Result": "Bewegingsadvies meegegeven."
   },
   {
-    "Id": 8,
     "PatientId": 8,
     "ReferralId": 9,
     "SpecialistId": 37,
@@ -81,7 +73,6 @@
     "Result": "Geen afwijkingen waargenomen."
   },
   {
-    "Id": 9,
     "PatientId": 9,
     "ReferralId": 10,
     "SpecialistId": 41,
@@ -91,7 +82,6 @@
     "Result": "Behandeltraject gestart."
   },
   {
-    "Id": 10,
     "PatientId": 10,
     "ReferralId": 11,
     "SpecialistId": 44,
@@ -102,7 +92,6 @@
   },
 
   {
-    "Id": 11,
     "PatientId": 11,
     "ReferralId": 12,
     "SpecialistId": 45,
@@ -112,7 +101,6 @@
     "Result": "Verhoogd LDL, dieetadvies gegeven."
   },
   {
-    "Id": 12,
     "PatientId": 12,
     "ReferralId": 13,
     "SpecialistId": 37,
@@ -123,7 +111,6 @@
   },
 
   {
-    "Id": 13,
     "PatientId": 13,
     "ReferralId": 14,
     "SpecialistId": 44,
@@ -133,7 +120,6 @@
     "Result": "Geen intracraniële afwijkingen."
   },
   {
-    "Id": 14,
     "PatientId": 14,
     "ReferralId": 15,
     "SpecialistId": 36,
@@ -144,7 +130,6 @@
   },
 
   {
-    "Id": 15,
     "PatientId": 15,
     "ReferralId": 17,
     "SpecialistId": 38,
@@ -155,7 +140,6 @@
   },
 
   {
-    "Id": 16,
     "PatientId": 16,
     "ReferralId": 18,
     "SpecialistId": 40,
@@ -166,7 +150,6 @@
   },
 
   {
-    "Id": 17,
     "PatientId": 17,
     "ReferralId": 19,
     "SpecialistId": 39,
@@ -177,7 +160,6 @@
   },
 
   {
-    "Id": 18,
     "PatientId": 18,
     "ReferralId": 20,
     "SpecialistId": 46,
@@ -188,7 +170,6 @@
   },
 
   {
-    "Id": 19,
     "PatientId": 19,
     "ReferralId": 21,
     "SpecialistId": 41,
@@ -199,7 +180,6 @@
   },
 
   {
-    "Id": 20,
     "PatientId": 20,
     "ReferralId": 22,
     "SpecialistId": 44,
@@ -210,7 +190,6 @@
   },
 
   {
-    "Id": 21,
     "PatientId": 21,
     "ReferralId": 23,
     "SpecialistId": 45,
@@ -221,7 +200,6 @@
   },
 
   {
-    "Id": 22,
     "PatientId": 22,
     "ReferralId": 24,
     "SpecialistId": 37,
@@ -232,7 +210,6 @@
   },
 
   {
-    "Id": 23,
     "PatientId": 23,
     "ReferralId": 25,
     "SpecialistId": 38,
@@ -242,7 +219,6 @@
   },
 
   {
-    "Id": 24,
     "PatientId": 24,
     "ReferralId": 26,
     "SpecialistId": 39,
@@ -252,7 +228,6 @@
   },
 
   {
-    "Id": 25,
     "PatientId": 25,
     "ReferralId": 27,
     "SpecialistId": 41,
