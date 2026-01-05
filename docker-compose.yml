@@ -8,6 +8,7 @@ services:
       # - ASPNETCORE_HTTP_PORTS=8080
       # - ASPNETCORE_URLS=http://+:8080
       - ConnectionStrings__MyConnection=${ConnectionStrings__MyConnection}
+      - JWT_KEY=dit_is_een_superlange_32_bytes_ofmeer_key!
     networks:
     - my-project-network
   client:
