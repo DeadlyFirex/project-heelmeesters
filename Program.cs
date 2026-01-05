@@ -88,43 +88,39 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
-builder.Logging.AddFilter(
-    "Microsoft.EntityFrameworkCore.Migrations",
-    LogLevel.Information);
+//// Ensure database is migrated on startup with retry logic
+//using (var scope = app.Services.CreateScope())
+//{
+//    var dbContexts = new DbContext[]
+//    {
+//        scope.ServiceProvider.GetRequiredService<SchemaDbContext>(),
+//    };
 
-// Ensure database is migrated on startup with retry logic
-using (var scope = app.Services.CreateScope())
-{
-    var dbContexts = new DbContext[]
-    {
-        scope.ServiceProvider.GetRequiredService<SchemaDbContext>(),
-    };
+//    const int maxRetries = 3;
+//    var delay = TimeSpan.FromSeconds(5);
 
-    const int maxRetries = 3;
-    var delay = TimeSpan.FromSeconds(5);
-
-    for (var attempts = 0; attempts < maxRetries; attempts++)
-    {
-        try
-        {
-            foreach (var dbContext in dbContexts)
-            {
-                dbContext.Database.Migrate();
-            }
-            Console.WriteLine("Database migrations successfully completed.");
-            break;
-        }
-        catch (Exception ex)
-        {
-            if (attempts == maxRetries - 1)
-            {
-                Console.WriteLine("Max migration attempts reached.");
-            }
-            Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
-            Thread.Sleep(delay);
-        }
-    }
-}
+//    for (var attempts = 0; attempts < maxRetries; attempts++)
+//    {
+//        try
+//        {
+//            foreach (var dbContext in dbContexts)
+//            {
+//                dbContext.Database.Migrate();
+//            }
+//            Console.WriteLine("Database migrations successfully completed.");
+//            break;
+//        }
+//        catch (Exception ex)
+//        {
+//            if (attempts == maxRetries - 1)
+//            {
+//                Console.WriteLine("Max migration attempts reached.");
+//            }
+//            Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
+//            Thread.Sleep(delay);
+//        }
+//    }
+//}
 
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
