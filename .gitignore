@@ -64,3 +64,10 @@ postman/
 *.db
 *.db-wal
 *.db-shm
+
+# Docker
+Dockerfile
+docker-compose.yml
+
+
+.env
