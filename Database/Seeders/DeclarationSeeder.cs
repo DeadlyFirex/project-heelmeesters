@@ -43,6 +43,10 @@ public class DeclarationsSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<Declaration>>(json) ?? new List<Declaration>();
 
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Declaration ON");
+
         foreach (var dto in items)
         {
             var exists = await context.Declaration.AnyAsync(r => r.Id == dto.Id);
@@ -51,6 +55,7 @@ public class DeclarationsSeeder : IDataSeeder
             
             context.Declaration.Add(new Declaration
             {
+                Id = dto.Id,
                 PatientId = dto.PatientId,
                 AppointmentId = dto.AppointmentId,
                 SpecialistId = dto.SpecialistId,
@@ -59,6 +64,10 @@ public class DeclarationsSeeder : IDataSeeder
             });
         }
         await context.SaveChangesAsync();
+
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Declaration OFF");
+
+        await transaction.CommitAsync();
     }
 
         private async Task SeedDeclarationLinesAsync(SchemaDbContext context)
@@ -69,6 +78,10 @@ public class DeclarationsSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<DeclarationLine>>(json) ?? new List<DeclarationLine>();
 
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.DeclarationLine ON");
+
         foreach (var dto in items)
         {
             var exists = await context.DeclarationLine.AnyAsync(l => l.Id == dto.Id);
@@ -77,11 +90,16 @@ public class DeclarationsSeeder : IDataSeeder
             
             context.DeclarationLine.Add(new DeclarationLine
             {
+                Id = dto.Id,
                 TreatmentId = dto.TreatmentId,
                 DeclarationId = dto.DeclarationId,
                 Description = dto.Description,
             });
         }
         await context.SaveChangesAsync();
+
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.DeclarationLine OFF");
+
+        await transaction.CommitAsync();
     }
 }
