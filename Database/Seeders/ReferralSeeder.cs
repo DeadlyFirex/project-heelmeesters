@@ -50,7 +50,6 @@ public class ReferralSeeder :IDataSeeder
             
             context.Referral.Add(new Referral
             {
-                Id = dto.Id,
                 TreatmentId = dto.TreatmentId,
                 Description =  dto.Description,
                 CreatedAt = DateTime.UtcNow,

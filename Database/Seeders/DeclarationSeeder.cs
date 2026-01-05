@@ -51,7 +51,6 @@ public class DeclarationsSeeder : IDataSeeder
             
             context.Declaration.Add(new Declaration
             {
-                Id = dto.Id,
                 PatientId = dto.PatientId,
                 AppointmentId = dto.AppointmentId,
                 SpecialistId = dto.SpecialistId,
@@ -78,7 +77,6 @@ public class DeclarationsSeeder : IDataSeeder
             
             context.DeclarationLine.Add(new DeclarationLine
             {
-                Id = dto.Id,
                 TreatmentId = dto.TreatmentId,
                 DeclarationId = dto.DeclarationId,
                 Description = dto.Description,

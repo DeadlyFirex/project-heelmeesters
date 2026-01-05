@@ -52,7 +52,6 @@ public class AppointmentSeeder : IDataSeeder
 
             context.Appointment.Add(new Appointment
             {
-                Id = dto.Id, 
                 PatientId = dto.PatientId,
                 SpecialistId = dto.SpecialistId,
                 ReferralId = dto.ReferralId,
