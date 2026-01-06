@@ -125,20 +125,10 @@ using (var scope = app.Services.CreateScope())
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    var provider = scope.ServiceProvider;
-
-    var seeders = new IDataSeeder[]
-    {
-        provider.GetRequiredService<InsurerSeeder>(),
-        provider.GetRequiredService<TreatmentSeeder>(),
-        provider.GetRequiredService<UserSeeder>(),
-        provider.GetRequiredService<EmployeeSeeder>(),
-        provider.GetRequiredService<PatientSeeder>(),
-        provider.GetRequiredService<ReferralSeeder>(),
-        provider.GetRequiredService<AppointmentSeeder>(),
-        provider.GetRequiredService<DeclarationSeeder>(),
-
-    };
+    var seeders = scope.ServiceProvider
+        .GetServices<IDataSeeder>()
+        .OrderBy(s => s.Order)
+        .ToList();
 
     foreach (var seeder in seeders)
     {

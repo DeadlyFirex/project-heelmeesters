@@ -10,6 +10,8 @@ namespace project_heelmeesters.Server.Database.Seeders;
 
 public class UserSeeder : IDataSeeder
 {
+    public int Order => 3;
+
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
     private readonly string _basePath;

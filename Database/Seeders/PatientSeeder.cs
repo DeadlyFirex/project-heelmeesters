@@ -9,6 +9,8 @@ namespace project_heelmeesters.Server.Database.Seeders;
 
 public class PatientSeeder : IDataSeeder
 {
+    public int Order => 5;
+
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
     private readonly string _basePath;
