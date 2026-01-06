@@ -34,19 +34,15 @@ public class AuditController : ControllerBase
     [HttpGet]
     [Route("all")]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<AuditFetchResponse>>> GetAll()
+    public async Task<ActionResult<IEnumerable<AuditFetchResponse>>> GetAudits()
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
         if (currentUser == null)
             return Unauthorized();
 
-        var isAdmin = currentUser.Roles.Any(r => r.Code == "ADM");
-        if (!isAdmin)
-            return Forbid();
+        var isAdmin = currentUser.Roles.Any(r => r.Code == "ADM"); if (!isAdmin) return Forbid();
 
         var audits = await _context.Audit
-            .AsNoTracking()
-            .OrderByDescending(a => a.CreatedAt)
             .Select(a => new AuditFetchResponse
             {
                 Id = a.Id,

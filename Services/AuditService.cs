@@ -14,7 +14,7 @@ public class AuditService : IAuditService
         _context = context;
     }
 
-    public async Task LogAsync(AuditTypeEnum actionTypeEnum, string details, int UserId)
+    public async Task LogAsync(AuditTypeEnum actionTypeEnum, string details, int? UserId)
     {
         var audit = new Audit
         {
