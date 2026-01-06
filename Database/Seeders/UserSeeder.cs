@@ -79,7 +79,7 @@ public class UserSeeder : IDataSeeder
         var items = JsonSerializer.Deserialize<List<UserDto>>(json) ?? new List<UserDto>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.User ON");
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.[User] ON");
 
         foreach (var dto in items)
         {
@@ -113,7 +113,7 @@ public class UserSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.User OFF");
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.[User] OFF");
         await transaction.CommitAsync();
     }
 }
