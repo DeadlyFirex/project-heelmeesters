@@ -9,7 +9,7 @@ namespace project_heelmeesters.Server.Database.Seeders;
 
 public class EmployeeSeeder : IDataSeeder
 {
-    public int Order => 4;
+    public int Order => 3;
 
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
