@@ -44,6 +44,10 @@ public class TreatmentSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<TreatmentDto>>(json) ?? new List<TreatmentDto>();
 
+        await context.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE Treatment NOCHECK CONSTRAINT ALL"
+        );
+
         foreach (var dto in items)
         {
             var exists = await context.Treatment.AnyAsync(t => t.Id == dto.Id);
@@ -60,5 +64,9 @@ public class TreatmentSeeder : IDataSeeder
             });
         }
         await context.SaveChangesAsync();
+
+        await context.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE Treatment WITH CHECK CHECK CONSTRAINT ALL"
+        );
     }
 }
