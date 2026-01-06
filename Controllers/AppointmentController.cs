@@ -3,8 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Extensions;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Form;
+using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
+using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -13,11 +17,14 @@ namespace project_heelmeesters.Server.Controllers;
 public class AppointmentController : ControllerBase
 {
     private readonly SchemaDbContext _context;
+    private readonly IAuditService _auditService;
 
     public AppointmentController(
-        SchemaDbContext schemaDbContext)
+        SchemaDbContext schemaDbContext,
+        IAuditService auditService)
     {
         _context = schemaDbContext;
+        _auditService = auditService;
     }
     
     // POST /appointment/create
@@ -112,6 +119,7 @@ public class AppointmentController : ControllerBase
         {
             _context.Appointment.Add(appointment);
             await _context.SaveChangesAsync();
+            await _auditService.LogAsync(AuditTypeEnum.UserCreate, $"Appointment created: ID {appointment.Id}, Patient {patient.Id}, Specialist {specialist.Id}");
         }
         catch (Exception)
         {
@@ -231,6 +239,93 @@ public class AppointmentController : ControllerBase
         {
             return NotFound();
         }
+
+        return Ok(appointments);
+    }
+
+    // DELETE /appointment/{appointmentId}
+    [HttpDelete]
+    [Route("{appointmentId:int}")]
+    [Authorize]
+    public async Task<ActionResult> DeleteAppointment([FromRoute] int appointmentId)
+    {
+        var appointment = await _context.Appointment
+            .Include(a => a.Referral)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+        {
+            return NotFound();
+        }
+
+        try
+        {
+            if (appointment.Referral != null)
+            {
+                appointment.Referral.Appointment = null;
+            }
+            _context.Appointment.Remove(appointment);
+            await _context.SaveChangesAsync();
+            await _auditService.LogAsync(AuditTypeEnum.UserDelete, $"Appointment deleted: ID {appointmentId}");
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new { error = "Internal server error during deletion." });
+        }
+
+        return NoContent();
+    }
+
+    // GET /appointment/own
+    [HttpGet]
+    [Route("own")]
+    [Authorize]
+    public async Task<ActionResult<IEnumerable<PatientOwnAppointmentResponse>>> GetOwnPatientAppointments()
+    {
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user?.Patient == null) return Unauthorized();
+        
+        var patientId = user.Patient.Id;
+        
+        var appointments = await _context.Appointment
+            .Include(a => a.Specialist)
+                .ThenInclude(s => s!.User)
+            .Include(a => a.Referral)
+                .ThenInclude(r => r!.Treatment)
+            .Where(a => a.PatientId == patientId && a.StartTime >= DateTime.Now)
+            .OrderBy(a => a.StartTime)
+            .AsNoTracking()
+            .Select(a => new PatientOwnAppointmentResponse
+            {
+                Id = a.Id,
+                PatientId = a.PatientId,
+                SpecialistId = a.SpecialistId,
+                ReferralId = a.ReferralId,
+                StartTime = a.StartTime,
+                EndTime = a.EndTime,
+                Remark = a.Remark,
+                Result = a.Result,
+                Specialist = a.Specialist != null && a.Specialist.User != null
+                    ? new SpecialistInfo
+                    {
+                        Id = a.Specialist.Id,
+                        FirstName = a.Specialist.User.FirstName,
+                        LastName = a.Specialist.User.LastName
+                    }
+                    : null,
+                Referral = a.Referral != null && a.Referral.Treatment != null
+                    ? new ReferralInfo
+                    {
+                        Id = a.Referral.Id,
+                        Treatment = new TreatmentInfo
+                        {
+                            Id = a.Referral.Treatment.Id,
+                            Description = a.Referral.Treatment.Description
+                        }
+                    }
+                    : null
+            })
+            .ToListAsync();
 
         return Ok(appointments);
     }
