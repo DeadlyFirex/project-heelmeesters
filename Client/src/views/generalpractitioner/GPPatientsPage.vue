@@ -80,7 +80,7 @@ const filterInsurer = ref('')
 
 const token = JSON.parse(localStorage.getItem('user') ?? '{}').token
 const headers = { Authorization: `Bearer ${token}` }
-const API_BASE_URL = 'http://localhost:8080'
+const API_BASE_URL = 'https://acc.team-h.atd.avans.nl/api'
 
 // Ophalen van patiënten en verzekeraars
 onMounted(async () => {
