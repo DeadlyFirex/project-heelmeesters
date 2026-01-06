@@ -24,14 +24,17 @@ public class DeclarationController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves a specific declaration by its unique identifier.
+    /// Fetches all declarations.
     /// </summary>
-    /// <param name="id">The ID of the declaration to retrieve.</param>
-    /// <returns>A declaration object if found.</returns>
+    /// <returns>
+    ///   <list type="bullet">
+    ///     <item>HTTP 200 with List[<see cref="DeclarationFetchResponse"/>]</item>
+    ///   </list>
+    /// </returns>
     [HttpGet]
     [Route("{id:int}")]
     [Authorize]
-    public async Task<ActionResult<DeclarationFetchResponse>> GeGetDeclarationByIdtById([FromRoute] int id)
+    public async Task<ActionResult<DeclarationFetchResponse>> GetDeclarationById([FromRoute] int id)
     {
         var declaration = await _context.Declaration
             .Where(d => d.Id == id)
@@ -56,31 +59,32 @@ public class DeclarationController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves a list of all available declarations.
+    /// Fetches all declarations.
     /// </summary>
-    /// <returns>A collection of all declaration records.</returns>
+    /// <returns>
+    ///   <list type="bullet">
+    ///     <item>HTTP 200 with List[<see cref="DeclarationFetchResponse"/>]</item>
+    ///   </list>
+    /// </returns>
     [HttpGet]
     [Route("all")]
     [Authorize]
     public async Task<ActionResult<IEnumerable<DeclarationFetchResponse>>> GetDeclarations()
     {
         var declarations = await _context.Declaration
-            .Include(d => d.Patient)!.ThenInclude(p => p.User)
+            .Include(d => d.Patient).ThenInclude(p => p.User)
             .Include(d => d.Appointment)
-            .Include(d => d.Specialist)!.ThenInclude(e => e.User)
+            .Include(d => d.Specialist).ThenInclude(e => e.User)
             .Include(d => d.Insurer)
             .Select(d => new DeclarationFetchResponse
             {
                 Id = d.Id,
-
                 PatientId = d.PatientId,
                 AppointmentId = d.AppointmentId,
                 SpecialistId = d.SpecialistId,
                 InsurerId = d.InsurerId,
-
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
-
                 Lines = new List<DeclarationLineResponse>()
             })
             .ToListAsync();
@@ -89,10 +93,17 @@ public class DeclarationController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieves all individual lines (treatments) associated with a specific declaration.
+    /// Fetches all declaration lines for a declaration.
     /// </summary>
-    /// <param name="declarationId">The ID of the declaration for which lines are requested.</param>
-    /// <returns>A list of declaration lines with treatment details.</returns>
+    /// <param name="declarationId">
+    /// Id of the declaration to fetch lines for, from route
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///     <item>HTTP 200 with List[<see cref="DeclarationLineResponse"/>]</item>
+    ///     <item>HTTP 404 if the declaration does not exist</item>
+    ///   </list>
+    /// </returns>
     [HttpGet]
     [Route("{declarationId:int}/lines")]
     [Authorize]
@@ -109,7 +120,7 @@ public class DeclarationController : ControllerBase
                 {
                     Id = dl.Id,
                     TreatmentId = t.Id,
-                    TreatmentDescription = t.Description,
+                    Description = t.Description,
                     TreatmentDuration = t.Duration,
                     TreatmentCost = t.Cost
                 }
@@ -120,14 +131,18 @@ public class DeclarationController : ControllerBase
     }
 
     /// <summary>
-    /// Submits a pending declaration to the external insurer service and updates its status.
+    /// Submits a declaration to the insurer.
     /// </summary>
-    /// <remarks>
-    /// This process iterates through all lines in the declaration, performs a downstream call 
-    /// for each treatment, and creates an audit log upon completion.
-    /// </remarks>
-    /// <param name="id">The ID of the declaration to be submitted.</param>
-    /// <returns>A summary of the submission status and processed lines.</returns>
+    /// <param name="id">
+    /// Id of the declaration to submit, from route
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///     <item>HTTP 200 with <see cref="DeclarationSubmissionResponse"/></item>
+    ///     <item>HTTP 400 if the declaration is already submitted or invalid</item>
+    ///     <item>HTTP 404 if the declaration does not exist</item>
+    ///   </list>
+    /// </returns>
     [HttpPost]
     [Route("{id:int}/submit")]
     //[Authorize]
@@ -145,7 +160,7 @@ public class DeclarationController : ControllerBase
         if (declaration.SubmittedAt != null)
             return BadRequest("Declaration already submitted.");
 
-        var submittedLines = new List<DeclarationSubmitLineResponse>();
+        var submittedLines = new List<DeclarationLineSubmissionResponse >();
 
         foreach (var line in declaration.Lines)
         {
@@ -162,7 +177,7 @@ public class DeclarationController : ControllerBase
             // downstream call
             await _DeclarationService.SubmitAsync(dto);
 
-            submittedLines.Add(new DeclarationSubmitLineResponse
+            submittedLines.Add(new DeclarationLineSubmissionResponse 
             {
                 PolicyNumber = dto.PolicyNumber,
                 TreatmentCode = dto.TreatmentCode,
@@ -181,7 +196,7 @@ public class DeclarationController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return Ok(new DeclarationSubmitResponse
+        return Ok(new DeclarationSubmissionResponse
         {
             DeclarationId = id,
             Status = "Submitted",

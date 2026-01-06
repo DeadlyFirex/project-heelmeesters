@@ -8,14 +8,14 @@ public class DeclarationController : ControllerBase
 {
     [HttpPost]
     [Route("submit")]
-    public ActionResult<DeclarationResponse> Submit(
+    public ActionResult<DeclarationSubmissionResponse> Submit(
         DeclarationSubmissionForm dto)
     {
 
         var random = new Random();
         // Generates a random multiplier between 0.5 (50%) and 1.0 (100%)
         double multiplier = random.NextDouble() * (1.0 - 0.5) + 0.5;
-        return Ok(new DeclarationResponse
+        return Ok(new DeclarationSubmissionResponse
         {
             PolicyNumber = dto.PolicyNumber,
             TreatmentCode = dto.TreatmentCode,

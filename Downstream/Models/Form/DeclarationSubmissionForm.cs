@@ -2,7 +2,7 @@
 
 public class DeclarationSubmissionForm
 {
-    public string PolicyNumber { get; set; } = default!;
-    public string TreatmentCode { get; set; } = default!;
-    public decimal Cost { get; set; }
+    public required string PolicyNumber { get; set; }
+    public required string TreatmentCode { get; set; }
+    public required decimal Cost { get; set; }
 }

@@ -2,7 +2,7 @@ import http from '@/services/http'
 import type { Declaration } from '@/types/Declaration'
 import type { DeclarationLine } from '@/types/DeclarationLine'
 import type { Treatment } from '@/types/Treatment'
-import type { patient } from '@/types/Patient'
+import type { Patient } from '@/types/Patient'
 import type { Employee } from '@/types/employee'
 import type { Insurer } from '@/types/insurer'
 import type { Appointment } from '@/types/appointment'
@@ -12,7 +12,7 @@ export function useDeclaration() {
   const declarations = ref<Declaration[]>([])
   const declarationLines = ref<Record<number, DeclarationLine[]>>({})
   const treatments = ref<Record<number, Treatment>>({})
-  const patient = ref<Record<number, patient>>({})
+  const patient = ref<Record<number, Patient>>({})
   const specialist = ref<Record<number, Employee>>({})
   const insurers = ref<Record<number, Insurer>>({})
   const Appointments = ref<Record<number, Appointment>>({})
@@ -41,7 +41,7 @@ export function useDeclaration() {
         loadDeclarationLines(d.id)
 
         if (!patient.value[d.patientId]) {
-          const res = await http.get<patient>(`/patient/${d.patientId}`)
+          const res = await http.get<Patient>(`/patient/${d.patientId}`)
           patient.value[d.patientId] = res.data
         }
 

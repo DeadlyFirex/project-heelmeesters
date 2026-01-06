@@ -32,7 +32,7 @@ function redirectByRole(role: RegisterRole, router: ReturnType<typeof useRouter>
   if (role === 'Medewerker') {
     router.push('/generalpractitioner/dashboard')
   } else if (role === 'Patiënt') {
-    router.push('/patients/dashboard')
+    router.push('/patient/dashboard')
   } else {
     router.push('/dashboard')
   }

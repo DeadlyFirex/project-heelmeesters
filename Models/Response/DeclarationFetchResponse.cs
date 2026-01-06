@@ -12,7 +12,7 @@
         public required int InsurerId { get; set; }
 
         public required DateTime CreatedAt { get; set; }
-        public required DateTime? SubmittedAt { get; set; }
+        public DateTime? SubmittedAt { get; set; }
 
-        public required List<DeclarationLineResponse> Lines { get; set; } = [];
-    }
+        public List<DeclarationLineResponse> Lines { get; set; } = new();
+}

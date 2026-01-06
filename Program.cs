@@ -44,13 +44,11 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
 }
 
-var URL_INSURER_SERVICE = "http://localhost:57748";
-builder.Services.AddHttpClient<IDeclarationService, DeclarationService>(
-    client =>
-    {
-        client.BaseAddress = new Uri(URL_INSURER_SERVICE);
-    }
-);
+var insurerServiceUrl = builder.Configuration.GetSection("InsurerService")["BaseUrl"];
+builder.Services.AddHttpClient<IDeclarationService, DeclarationService>(client =>
+{
+    client.BaseAddress = new Uri(insurerServiceUrl ?? throw new InvalidOperationException("Insurer service URL not configured."));
+});
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");

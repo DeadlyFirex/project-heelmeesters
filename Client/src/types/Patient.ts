@@ -1,4 +1,4 @@
-export interface patient {
+export interface Patient {
   id: number
   firstName: string
   lastName: string

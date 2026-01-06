@@ -14,7 +14,7 @@ public class DeclarationService : IDeclarationService
         _http = http;
     }
 
-    public async Task<DeclarationResponse> SubmitAsync(
+    public async Task<DeclarationSubmissionResponse> SubmitAsync(
         DeclarationSubmissionForm dto)
     {
         var response = await _http.PostAsJsonAsync(
@@ -25,6 +25,6 @@ public class DeclarationService : IDeclarationService
         response.EnsureSuccessStatusCode();
 
         return (await response.Content
-            .ReadFromJsonAsync<DeclarationResponse>())!;
+            .ReadFromJsonAsync<DeclarationSubmissionResponse>())!;
     }
 }
