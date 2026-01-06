@@ -25,29 +25,28 @@
 
       <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit">
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
-                          type="button"
-                          @click="$router.push('/patient/dashboard')">
-          Dashboard
+          type="button"
+          @click="$router.push('/patient/dashboard')">
+            Dashboard
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
-                          type="button"
-                          @click="$router.push('/patient/agenda')">
-          Mijn agenda
+          type="button"
+          @click="$router.push('/patient/agenda')">
+           Mijn agenda
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
-                          type="button"
-                          @click="$router.push('/appointments/create')">
-          Afspraak maken
+          type="button"
+          @click="$router.push('/appointments/create')">
+           Afspraak maken
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('ADM')"
-                          type="button"
-                          @click="$router.push('/admin/audit')">
-          Audittrail
+          type="button"
+          @click="$router.push('/admin/audit')">
+           Audittrail
         </ButtonNavigation>
-
       </nav>
 
       <ButtonLogOut>Log uit</ButtonLogOut>
