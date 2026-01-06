@@ -11,7 +11,7 @@ public class Employee
     public required string BigNumber { get; set; }
     
     [Required]
-    public required int userId { get; set; }
+    public required int UserId { get; set; }
     public User? User { get; set; }
     
     public ICollection<EmployeeSpecialism> Specializations { get; set; } = new HashSet<EmployeeSpecialism>();

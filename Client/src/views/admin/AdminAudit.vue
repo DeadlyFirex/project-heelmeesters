@@ -2,16 +2,13 @@
   <div class="min-h-screen bg-gray-50 flex flex-col">
     <Header>
 
-      </Header>
+    </Header>
 
     <main class="p-6">
-      <h2 class="text-xl font-semibold mb-4">
-        Auditlogboek
-      </h2>
 
       <button type="button"
               class="inline-block w-fit px-6 py-2 bg-white !text-black border border-black rounded-xl font-semibold transition-all hover:bg-[#7f1d1d] hover:!text-white hover:ring-4 hover:ring-black/10 float-right"
-              @click="router.push('/admin/AdminDashboard')">
+              @click="router.push('/admin/dashboard')">
         Ga terug
       </button>
 

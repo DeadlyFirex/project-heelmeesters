@@ -13,7 +13,7 @@ public class EmployeesConfiguration : IEntityTypeConfiguration<Employee>
         builder
             .HasOne(p => p.User)
             .WithOne(e => e.Employee)
-            .HasForeignKey<Employee>(pe => pe.userId)
+            .HasForeignKey<Employee>(pe => pe.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Employee <-> EmployeeSpecialism

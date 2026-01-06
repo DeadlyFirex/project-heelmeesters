@@ -44,7 +44,7 @@
 
         <ButtonNavigation v-if="roles && roles.includes('ADM')"
                           type="button"
-                          @click="$router.push('/admin/AdminAudittrail')">
+                          @click="$router.push('/admin/audit')">
           Audittrail
         </ButtonNavigation>
 

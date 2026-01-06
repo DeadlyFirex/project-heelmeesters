@@ -52,7 +52,7 @@ public class PatientSeeder : IDataSeeder
             {
                 Id = dto.Id,
                 DateOfBirth = dto.DateOfBirth,
-                userId = dto.userId,
+                UserId = dto.UserId,
                 GeneralPractitionerId = dto.GeneralPractitionerId,
                 InsurerId = dto.InsurerId,
             });

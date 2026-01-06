@@ -4,5 +4,9 @@ namespace project_heelmeesters.Server.Models.Interface;
 
 public interface IAuditService
 {
-    Task LogAsync(AuditTypeEnum actionTypeEnum, string details, int userId);
+    Task LogAsync(
+        AuditTypeEnum actionTypeEnum,
+        string Details,
+        int UserId
+    );
 }

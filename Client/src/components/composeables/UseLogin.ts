@@ -20,7 +20,7 @@ export function useLogin() {
     } else if (roles.includes('PAT')) {
       router.push('/patient/dashboard')
     } else if (roles.includes('ADM')) {
-      router.push('/admin/AdminDashboard')
+      router.push('/admin/dashboard')
     } else {
       router.push('/dashboard')
     }

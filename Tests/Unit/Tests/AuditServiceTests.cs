@@ -25,7 +25,7 @@ public class AuditServiceTests
         using var context = GetInMemoryContext();
         var auditService = new AuditService(context);
 
-        await auditService.LogAsync(AuditTypeEnum.Login, "user@example.com logged in");
+        await auditService.LogAsync(AuditTypeEnum.Login, "user@example.com logged in", 1);
 
         var entry = await context.Audit.FirstOrDefaultAsync();
         Assert.NotNull(entry);
@@ -41,7 +41,7 @@ public class AuditServiceTests
         await using var context = GetInMemoryContext();
         var auditService = new AuditService(context);
 
-        await auditService.LogAsync(AuditTypeEnum.UserUpdate, "Entity was updated");
+        await auditService.LogAsync(AuditTypeEnum.UserUpdate, "Entity was updated", 1);
 
         var entry = await context.Audit.FirstOrDefaultAsync();
         Assert.NotNull(entry);

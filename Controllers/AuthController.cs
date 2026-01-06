@@ -100,7 +100,7 @@ public class AuthController : ControllerBase
             var patient = new Patient
             {
                 DateOfBirth = dto.DateOfBirth,
-                userId = user.Id,
+                UserId = user.Id,
                 GeneralPractitionerId = generalPractitioner.Id,
                 InsurerId = insurer.Id
             };
@@ -191,7 +191,7 @@ public class AuthController : ControllerBase
             
             var employee = new Employee
             {
-                userId = user.Id,
+                UserId = user.Id,
                 BigNumber = dto.BigNumber,
                 Specializations = new HashSet<EmployeeSpecialism> { spec }
             };

@@ -47,7 +47,7 @@ public class EmployeeController : ControllerBase
                 Email = u.User!.Email,
                 Gender = (int) u.User!.Gender,
                 BigNumber = u.BigNumber,
-                userId = u.userId,
+                UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
             }).FirstOrDefaultAsync();
@@ -83,7 +83,7 @@ public class EmployeeController : ControllerBase
                 Email = u.User!.Email,
                 Gender = (int) u.User!.Gender,
                 BigNumber = u.BigNumber,
-                userId = u.userId,
+                UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
             }).ToListAsync());
@@ -105,7 +105,7 @@ public class EmployeeController : ControllerBase
                 Email = u.User!.Email,
                 Gender = (int) u.User!.Gender,
                 BigNumber = u.BigNumber,
-                userId = u.userId,
+                UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
             }).ToListAsync();
@@ -134,7 +134,7 @@ public class EmployeeController : ControllerBase
                 Email = u.User!.Email,
                 Gender = (int) u.User!.Gender,
                 BigNumber = u.BigNumber,
-                userId = u.userId,
+                UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
             }).ToListAsync());
@@ -181,7 +181,7 @@ public class EmployeeController : ControllerBase
             Email = user.Email,
             Gender = (int) user.Gender,
             BigNumber =  employee.BigNumber,
-            userId = employee.userId,
+            UserId = employee.UserId,
             Roles = user.Roles.Select(r => r.Code).ToList(),
             Specializations = employee.Specializations.Select(s => s.Code).ToList(),
         });
@@ -215,7 +215,7 @@ public class EmployeeController : ControllerBase
                 Email = p.User!.Email,
                 Gender = (int)p.User!.Gender,
                 DateOfBirth = p.DateOfBirth,
-                userId = p.userId,
+                UserId = p.UserId,
                 InsurerId = p.InsurerId,
                 GeneralPractitionerId = p.GeneralPractitionerId,
             }).ToListAsync();

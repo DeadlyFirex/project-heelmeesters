@@ -26,7 +26,7 @@ import GeneralPractitionerPatientsPage from '@/views/generalpractitioner/GPPatie
 
 // Admin
 import AdminDashboard from '@/views/admin/AdminDashboard.vue'
-import AdminAudittrail from '@/views/admin/AdminAudittrail.vue'
+import AdminAudit from '@/views/admin/AdminAudit.vue'
 
 const routes: Array<RouteRecordRaw> = [
   /* ---------- Public ---------- */
@@ -127,15 +127,15 @@ const routes: Array<RouteRecordRaw> = [
 
   /* ---------- Admin ---------- */
   {
-    path: '/admin/AdminDashboard',
+    path: '/admin/dashboard',
     name: 'admin-dashboard',
     component: AdminDashboard,
     meta: { requiresAuth: true, requiredRole: 'ADM' }
   },
   {
-    path: '/admin/AdminAudittrail',
-    name: 'admin-audittrail',
-    component: AdminAudittrail,
+    path: '/admin/audit',
+    name: 'admin-audit',
+    component: AdminAudit,
     meta: { requiresAuth: true, requiredRole: 'ADM' }
   }
 ]

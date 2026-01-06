@@ -84,7 +84,7 @@ public class EmployeeSeeder : IDataSeeder
             {
                 Id = dto.Id,
                 BigNumber = dto.BigNumber,
-                userId = dto.userId,
+                UserId = dto.UserId,
             };
 
             // Attach specialisms by code

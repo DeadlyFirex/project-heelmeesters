@@ -2,31 +2,31 @@
   {
     "Id": 3,
     "BigNumber": "79916402301",
-    "userId": 3,
+    "UserId": 3,
     "Specializations": [1]
   },
   {
     "Id": 4,
     "BigNumber": "79041096101",
-    "userId": 4,
+    "UserId": 4,
     "Specializations": [1]
   },
   {
     "Id": 5,
     "BigNumber": "89060638601",
-    "userId": 5,
+    "UserId": 5,
     "Specializations": [2]
   },
   {
     "Id": 6,
     "BigNumber": "59044499601",
-    "userId": 6,
+    "UserId": 6,
     "Specializations": [3]
   },
   {
     "Id": 7,
     "BigNumber": "00000000000",
-    "userId": 7,
+    "UserId": 7,
     "Specializations": []
   }
 ]

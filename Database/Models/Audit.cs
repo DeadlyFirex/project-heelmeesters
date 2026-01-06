@@ -16,7 +16,5 @@ public class Audit
 
     [Required, MaxLength(5000)]
     public required string Details { get; set; }
-
-    [Required]
-    public required int userId { get; set;}
+    public int? UserId { get; set;}
 }

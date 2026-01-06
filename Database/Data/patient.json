@@ -1,14 +1,14 @@
 [
   {
     "Id": 1,
-    "userId": 1,
+    "UserId": 1,
     "DateOfBirth": "1985-04-12T00:00:00Z",
     "GeneralPractitionerId": 3,
     "InsurerId": 1
   },
   {
     "Id": 2,
-    "userId": 2,
+    "UserId": 2,
     "DateOfBirth": "1985-04-12T00:00:00Z",
     "GeneralPractitionerId": 4,
     "InsurerId": 2
