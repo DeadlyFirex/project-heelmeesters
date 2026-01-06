@@ -6,7 +6,7 @@ using System.Text.Json;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
-public class DeclarationsSeeder : IDataSeeder
+public class DeclarationSeeder : IDataSeeder
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
@@ -17,7 +17,7 @@ public class DeclarationsSeeder : IDataSeeder
         { "DeclarationLine", "declarationLine.json" }
     };
 
-    public DeclarationsSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
+    public DeclarationSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
     {
         _serviceProvider = serviceProvider;
         _env = env;

@@ -41,7 +41,7 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
-    builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
+    builder.Services.AddScoped<IDataSeeder, DeclarationSeeder>();
 }
 
 
@@ -125,18 +125,24 @@ using (var scope = app.Services.CreateScope())
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
+    var provider = scope.ServiceProvider;
+
+    var seeders = new IDataSeeder[]
+    {
+        provider.GetRequiredService<InsurerSeeder>(),
+        provider.GetRequiredService<TreatmentSeeder>(),
+        provider.GetRequiredService<UserSeeder>(),
+        provider.GetRequiredService<EmployeeSeeder>(),
+        provider.GetRequiredService<PatientSeeder>(),
+        provider.GetRequiredService<ReferralSeeder>(),
+        provider.GetRequiredService<AppointmentSeeder>(),
+        provider.GetRequiredService<DeclarationSeeder>(),
+
+    };
 
     foreach (var seeder in seeders)
     {
-        try
-        {
-            await seeder.SeedAsync();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error running seeder {seeder.GetType().Name}: {ex.Message}");
-        }
+        await seeder.SeedAsync();
     }
 }
 
