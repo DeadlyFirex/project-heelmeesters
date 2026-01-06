@@ -56,7 +56,7 @@ public class PatientSeeder : IDataSeeder
 
             context.Patient.Add(new Patient
             {
-	    	Id = dto.Id,
+	    	    Id = dto.Id,
                 DateOfBirth = dto.DateOfBirth,
                 UserId = dto.UserId,
                 GeneralPractitionerId = dto.GeneralPractitionerId,

@@ -46,6 +46,9 @@ public class EmployeeSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<EmployeeSpecialism>>(json) ?? new List<EmployeeSpecialism>();
 
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.EmployeeSpecialism ON");
+
         foreach (var item in items)
         {
             var exists = await context.EmployeeSpecialism.AnyAsync(s => s.Code == item.Code);
@@ -61,6 +64,9 @@ public class EmployeeSeeder : IDataSeeder
             });
         }
         await context.SaveChangesAsync();
+
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.EmployeeSpecialism OFF");
+        await transaction.CommitAsync();
     }
     
     private async Task SeedEmployeesAsync(SchemaDbContext context)
@@ -77,8 +83,9 @@ public class EmployeeSeeder : IDataSeeder
             }) ?? new List<EmployeeDto>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Employee ON");
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Employee NOCHECK CONSTRAINT ALL");
+
 
         foreach (var dto in items)
         {
@@ -109,8 +116,8 @@ public class EmployeeSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Employee WITH CHECK CHECK CONSTRAINT ALL");
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Employee OFF");
-
         await transaction.CommitAsync();
     }
 }

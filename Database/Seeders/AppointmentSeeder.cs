@@ -46,8 +46,8 @@ public class AppointmentSeeder : IDataSeeder
         var items = JsonSerializer.Deserialize<List<AppointmentDto>>(json) ?? new List<AppointmentDto>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Appointment ON");
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Appointment NOCHECK CONSTRAINT ALL");
 
         foreach (var dto in items)
         {
@@ -58,6 +58,7 @@ public class AppointmentSeeder : IDataSeeder
 
             context.Appointment.Add(new Appointment
             {
+                Id = dto.Id,
                 PatientId = dto.PatientId,
                 SpecialistId = dto.SpecialistId,
                 ReferralId = dto.ReferralId,
@@ -69,8 +70,8 @@ public class AppointmentSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Appointment WITH CHECK CHECK CONSTRAINT ALL");
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Appointment OFF");
-
         await transaction.CommitAsync();
     }
 }

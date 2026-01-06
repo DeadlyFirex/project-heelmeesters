@@ -46,8 +46,8 @@ public class DeclarationSeeder : IDataSeeder
         var items = JsonSerializer.Deserialize<List<Declaration>>(json) ?? new List<Declaration>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Declaration ON");
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Declaration NOCHECK CONSTRAINT ALL");
 
         foreach (var dto in items)
         {
@@ -67,8 +67,8 @@ public class DeclarationSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Declaration WITH CHECK CHECK CONSTRAINT ALL");
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Declaration OFF");
-
         await transaction.CommitAsync();
     }
 
@@ -81,8 +81,8 @@ public class DeclarationSeeder : IDataSeeder
         var items = JsonSerializer.Deserialize<List<DeclarationLine>>(json) ?? new List<DeclarationLine>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.DeclarationLine ON");
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE DeclarationLine NOCHECK CONSTRAINT ALL");
 
         foreach (var dto in items)
         {
@@ -100,8 +100,8 @@ public class DeclarationSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE DeclarationLine WITH CHECK CHECK CONSTRAINT ALL");
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.DeclarationLine OFF");
-
         await transaction.CommitAsync();
     }
 }

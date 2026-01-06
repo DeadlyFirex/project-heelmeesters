@@ -45,8 +45,8 @@ public class ReferralSeeder :IDataSeeder
         var items = JsonSerializer.Deserialize<List<ReferralDto>>(json) ?? new List<ReferralDto>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Referral ON");
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Referral NOCHECK CONSTRAINT ALL");
 
         foreach (var dto in items)
         {
@@ -66,8 +66,8 @@ public class ReferralSeeder :IDataSeeder
         }
         await context.SaveChangesAsync();
 
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Referral WITH CHECK CHECK CONSTRAINT ALL");
         await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Referral OFF");
-
         await transaction.CommitAsync();
     }
 }
