@@ -133,6 +133,7 @@ using (var scope = app.Services.CreateScope())
     foreach (var seeder in seeders)
     {
         await seeder.SeedAsync();
+        Console.WriteLine("Yo im seeding bruh!");
     }
 }
 
