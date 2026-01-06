@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-PROJECT_NAME="project-heelmeesters"
-DOCKER_PROJECT_NAME="src"
+PROJECT_NAME="Acceptance"
+PROJECT_CSPROJ="project_heelmeesters.Server.csproj"
+DOCKER_PROJECT_NAME="app"
 SOLUTION_FILE="project_heelmeesters.sln"
 DATABASE_FILE_PATTERN="*.db*"
 CONTEXTS_DIR="Database/Contexts"
+MIGRATION_DIR="Migrations/"
 DATABASE_DIR="Output"
 
 if [[ "$(basename "$PWD")" != "$PROJECT_NAME" && "$(basename "$PWD")" != "$DOCKER_PROJECT_NAME" ]]; then
@@ -65,7 +67,7 @@ echo
 
 for ctx in "${contexts[@]}"; do
   echo "Creating migration for context: $ctx"
-  dotnet ef migrations add Default --context "$ctx"
+  dotnet ef migrations add Default --context "$ctx" --project "$PROJECT_CSPROJ" --startup-project "$PROJECT_CSPROJ" --output-dir "$MIGRATION_DIR" --verbose
   echo
 done
 

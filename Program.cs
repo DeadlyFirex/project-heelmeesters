@@ -46,13 +46,14 @@ builder.Services.AddHttpLogging(o => { });
 
 
 // Retrieve the connection string from environment variable
-var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
+var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
 // TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
 Console.WriteLine($"Connection string: {connectionString}");
 
 // Decide whether to use a remote SQL Server or local SQLite
 var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
+
 // Register DbContexts
 Console.WriteLine(useSqlServer ? "Using SQL Server database" : "Using SQLite database");
 DatabaseUtilities.RegisterDbContext<SchemaDbContext>(builder, connectionString);
@@ -87,35 +88,7 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
-// Ensure database is migrated on startup with retry logic
-using (var scope = app.Services.CreateScope())
-{
-    var dbContexts = new DbContext[]
-    {
-        scope.ServiceProvider.GetRequiredService<SchemaDbContext>(),
-    };
-
-    const int maxRetries = 3;
-    var delay = TimeSpan.FromSeconds(5);
-
-    for (var attempts = 0; attempts < maxRetries; attempts++)
-    {
-        try
-        {
-            foreach (var dbContext in dbContexts)
-            {
-                dbContext.Database.Migrate();
-            }
-            Console.WriteLine("Database migrations successfully completed.");
-            break;
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
-            Thread.Sleep(delay);
-        }
-    }
-}
+//// Ensure database is migrated on startup with retry logic
 
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())

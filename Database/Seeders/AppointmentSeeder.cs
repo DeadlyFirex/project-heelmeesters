@@ -43,6 +43,10 @@ public class AppointmentSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<AppointmentDto>>(json) ?? new List<AppointmentDto>();
 
+        await using var transaction = await context.Database.BeginTransactionAsync();
+
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Appointment ON");
+
         foreach (var dto in items)
         {
             // Check if appointment already exists
@@ -52,7 +56,6 @@ public class AppointmentSeeder : IDataSeeder
 
             context.Appointment.Add(new Appointment
             {
-                Id = dto.Id, 
                 PatientId = dto.PatientId,
                 SpecialistId = dto.SpecialistId,
                 ReferralId = dto.ReferralId,
@@ -63,5 +66,9 @@ public class AppointmentSeeder : IDataSeeder
             });
         }
         await context.SaveChangesAsync();
+
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Appointment OFF");
+
+        await transaction.CommitAsync();
     }
 }

@@ -2,21 +2,262 @@
   {
     "Id": 1,
     "PatientId": 1,
-    "SpecialistId": 5,
-    "ReferralId":  1,
-    "StartTime": "2025-11-10T09:00:00",
-    "EndTime": "2025-11-10T09:30:00",
-    "Remark": "Intakegesprek revalidatie",
-    "Result": null
+    "ReferralId": 1,
+    "SpecialistId": 37,
+    "StartTime": "2025-10-20T09:00:00",
+    "EndTime": "2025-10-20T09:45:00",
+    "Remark": "Consult hart i.v.m. pijn op de borst",
+    "Result": "Consult afgerond, aanvullend onderzoek aanbevolen."
   },
   {
     "Id": 2,
     "PatientId": 2,
-    "SpecialistId": 6,
-    "ReferralId":  2,
-    "StartTime": "2025-11-12T14:00:00",
-    "EndTime": "2025-11-12T14:45:00",
-    "Remark": "Controle na operatie",
-    "Result": "De controle is goed verlopen. Het herstel verloopt volgens verwachting."
+    "ReferralId": 2,
+    "SpecialistId": 37,
+    "StartTime": "2025-10-22T10:00:00",
+    "EndTime": "2025-10-22T10:45:00",
+    "Remark": "Consult huiduitslag",
+    "Result": "Milde allergische reactie vastgesteld."
+  },
+  {
+    "Id": 3,
+    "PatientId": 3,
+    "ReferralId": 4,
+    "SpecialistId": 38,
+    "StartTime": "2025-10-25T11:00:00",
+    "EndTime": "2025-10-25T11:45:00",
+    "Remark": "Controle longklachten",
+    "Result": "Longfunctie herstelt goed."
+  },
+  {
+    "Id": 4,
+    "PatientId": 4,
+    "ReferralId": 5,
+    "SpecialistId": 37,
+    "StartTime": "2025-10-28T14:00:00",
+    "EndTime": "2025-10-28T14:30:00",
+    "Remark": "Consult moedervlek",
+    "Result": "Geen verdachte kenmerken gevonden."
+  },
+  {
+    "Id": 5,
+    "PatientId": 5,
+    "ReferralId": 6,
+    "SpecialistId": 45,
+    "StartTime": "2025-10-30T09:00:00",
+    "EndTime": "2025-10-30T09:15:00",
+    "Remark": "Bloedonderzoek algemeen",
+    "Result": "Waarden binnen normale grenzen."
+  },
+
+  {
+    "Id": 6,
+    "PatientId": 6,
+    "ReferralId": 7,
+    "SpecialistId": 40,
+    "StartTime": "2025-11-02T13:45:00",
+    "EndTime": "2025-11-02T14:30:00",
+    "Remark": "Consult gehoorklachten",
+    "Result": "Oorontsteking vastgesteld."
+  },
+  {
+    "Id": 7,
+    "PatientId": 7,
+    "ReferralId": 8,
+    "SpecialistId": 46,
+    "StartTime": "2025-11-04T11:30:00",
+    "EndTime": "2025-11-04T11:45:00",
+    "Remark": "Fysiotherapie knie",
+    "Result": "Bewegingsadvies meegegeven."
+  },
+  {
+    "Id": 8,
+    "PatientId": 8,
+    "ReferralId": 9,
+    "SpecialistId": 37,
+    "StartTime": "2025-11-06T10:15:00",
+    "EndTime": "2025-11-06T11:00:00",
+    "Remark": "Controle hart",
+    "Result": "Geen afwijkingen waargenomen."
+  },
+  {
+    "Id": 9,
+    "PatientId": 9,
+    "ReferralId": 10,
+    "SpecialistId": 41,
+    "StartTime": "2025-11-08T15:00:00",
+    "EndTime": "2025-11-08T15:45:00",
+    "Remark": "Psychologisch consult burn-out",
+    "Result": "Behandeltraject gestart."
+  },
+  {
+    "Id": 10,
+    "PatientId": 10,
+    "ReferralId": 11,
+    "SpecialistId": 44,
+    "StartTime": "2025-11-10T09:45:00",
+    "EndTime": "2025-11-10T10:30:00",
+    "Remark": "MRI knie",
+    "Result": "Lichte meniscusschade zichtbaar."
+  },
+
+  {
+    "Id": 11,
+    "PatientId": 11,
+    "ReferralId": 12,
+    "SpecialistId": 45,
+    "StartTime": "2025-11-12T08:00:00",
+    "EndTime": "2025-11-12T08:45:00",
+    "Remark": "Cholesterolonderzoek",
+    "Result": "Verhoogd LDL, dieetadvies gegeven."
+  },
+  {
+    "Id": 12,
+    "PatientId": 12,
+    "ReferralId": 13,
+    "SpecialistId": 37,
+    "StartTime": "2025-11-14T13:00:00",
+    "EndTime": "2025-11-14T13:45:00",
+    "Remark": "Consult eczeem",
+    "Result": "Zalf voorgeschreven."
+  },
+
+  {
+    "Id": 13,
+    "PatientId": 13,
+    "ReferralId": 14,
+    "SpecialistId": 44,
+    "StartTime": "2025-12-10T16:00:00",
+    "EndTime": "2025-12-10T16:45:00",
+    "Remark": "CT-scan hoofd",
+    "Result": "Geen intracraniële afwijkingen."
+  },
+  {
+    "Id": 14,
+    "PatientId": 14,
+    "ReferralId": 15,
+    "SpecialistId": 36,
+    "StartTime": "2025-12-11T09:00:00",
+    "EndTime": "2025-12-11T09:45:00",
+    "Remark": "Vaccinatie griep",
+    "Result": "Vaccinatie succesvol toegediend."
+  },
+
+  {
+    "Id": 15,
+    "PatientId": 15,
+    "ReferralId": 17,
+    "SpecialistId": 38,
+    "StartTime": "2025-12-13T11:30:00",
+    "EndTime": "2025-12-13T12:00:00",
+    "Remark": "Longconsult kortademigheid",
+    "Result": "Aanvullende longtest ingepland."
+  },
+
+  {
+    "Id": 16,
+    "PatientId": 16,
+    "ReferralId": 18,
+    "SpecialistId": 40,
+    "StartTime": "2025-12-15T10:00:00",
+    "EndTime": "2025-12-15T11:00:00",
+    "Remark": "Controle oorontsteking",
+    "Result": "Herstel verloopt normaal."
+  },
+
+  {
+    "Id": 17,
+    "PatientId": 17,
+    "ReferralId": 19,
+    "SpecialistId": 39,
+    "StartTime": "2025-12-16T14:30:00",
+    "EndTime": "2025-12-16T15:15:00",
+    "Remark": "Voorbereiding knie-operatie",
+    "Result": "Patiënt akkoord voor ingreep."
+  },
+
+  {
+    "Id": 18,
+    "PatientId": 18,
+    "ReferralId": 20,
+    "SpecialistId": 46,
+    "StartTime": "2025-12-17T08:45:00",
+    "EndTime": "2025-12-17T09:30:00",
+    "Remark": "Fysiotherapie rug",
+    "Result": "Mobiliteit verbeterd."
+  },
+
+  {
+    "Id": 19,
+    "PatientId": 19,
+    "ReferralId": 21,
+    "SpecialistId": 41,
+    "StartTime": "2025-12-17T09:30:00",
+    "EndTime": "2025-12-17T10:15:00",
+    "Remark": "Psychologisch gesprek angst",
+    "Result": "Vervolgafspraak gepland."
+  },
+
+  {
+    "Id": 20,
+    "PatientId": 20,
+    "ReferralId": 22,
+    "SpecialistId": 44,
+    "StartTime": "2025-12-17T13:15:00",
+    "EndTime": "2025-12-17T14:15:00",
+    "Remark": "CT-scan buik",
+    "Result": "Geen afwijkingen gevonden."
+  },
+
+  {
+    "Id": 21,
+    "PatientId": 21,
+    "ReferralId": 23,
+    "SpecialistId": 45,
+    "StartTime": "2025-12-17T10:30:00",
+    "EndTime": "2025-12-17T11:30:00",
+    "Remark": "Suikeronderzoek",
+    "Result": "Verhoogde glucosewaarden."
+  },
+
+  {
+    "Id": 22,
+    "PatientId": 22,
+    "ReferralId": 24,
+    "SpecialistId": 37,
+    "StartTime": "2025-12-17T11:15:00",
+    "EndTime": "2025-12-17T12:15:00",
+    "Remark": "Controle hart na operatie",
+    "Result": "Herstel stabiel."
+  },
+
+  {
+    "Id": 23,
+    "PatientId": 23,
+    "ReferralId": 25,
+    "SpecialistId": 38,
+    "StartTime": "2025-12-18T15:00:00",
+    "EndTime": "2025-12-18T15:45:00",
+    "Remark": "Consult ogen wazig zicht"
+  },
+
+  {
+    "Id": 24,
+    "PatientId": 24,
+    "ReferralId": 26,
+    "SpecialistId": 39,
+    "StartTime": "2026-01-05T09:45:00",
+    "EndTime": "2026-01-05T10:15:00",
+    "Remark": "Wondverzorging been"
+  },
+
+  {
+    "Id": 25,
+    "PatientId": 25,
+    "ReferralId": 27,
+    "SpecialistId": 41,
+    "StartTime": "2026-01-10T13:30:00",
+    "EndTime": "2026-01-10T14:30:00",
+    "Remark": "Psychologisch gesprek depressie"
   }
 ]

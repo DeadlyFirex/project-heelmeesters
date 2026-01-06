@@ -66,14 +66,12 @@ public class AuthController : ControllerBase
                 e.Id == dto.GeneralPractitionerId &&
                 e.Roles.Any(r => r.Id == (int) UserRoleEnum.Gp)
             );
-
         if (generalPractitioner == null)
             return BadRequest(new { error = "Invalid GP selected." });
 
         // Validate Insurer
         var insurer = await _context.Insurer
             .FirstOrDefaultAsync(i => i.Id == dto.InsurerId);
-
         if (insurer == null)
             return BadRequest(new { error = "Invalid Insurer selected." });
 
@@ -87,6 +85,8 @@ public class AuthController : ControllerBase
             PasswordHash = _passwordService.Hash(dto.Password),
         };
 
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
         try
         {
             _context.User.Add(user);
@@ -94,14 +94,23 @@ public class AuthController : ControllerBase
 
             var patient = new Patient
             {
+                Id = user.Id,
                 DateOfBirth = dto.DateOfBirth,
                 UserId = user.Id,
                 GeneralPractitionerId = generalPractitioner.Id,
                 InsurerId = insurer.Id
             };
 
+            await _context.Database.ExecuteSqlRawAsync(
+                "SET IDENTITY_INSERT Patient ON");
+
             _context.Patient.Add(patient);
             await _context.SaveChangesAsync();
+
+            await _context.Database.ExecuteSqlRawAsync(
+                "SET IDENTITY_INSERT Patient OFF");
+
+            await transaction.CommitAsync();
 
             await _auditService.LogAsync(AuditTypeEnum.Register, $"{email} registered successfully.");
 
@@ -165,6 +174,8 @@ public class AuthController : ControllerBase
             Roles = new HashSet<UserRole> { role }
         };
 
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
         try
         {
             _context.User.Add(user);
@@ -172,13 +183,22 @@ public class AuthController : ControllerBase
             
             var employee = new Employee
             {
+                Id = user.Id,
                 UserId = user.Id,
                 BigNumber = dto.BigNumber,
                 Specializations = new HashSet<EmployeeSpecialism> { spec }
             };
 
+            await _context.Database.ExecuteSqlRawAsync(
+                "SET IDENTITY_INSERT Employee ON");
+
             _context.Employee.Add(employee);
             await _context.SaveChangesAsync();
+
+            await _context.Database.ExecuteSqlRawAsync(
+                "SET IDENTITY_INSERT Employee OFF");
+
+            await transaction.CommitAsync();
 
             await _auditService.LogAsync(AuditTypeEnum.Register, $"{email} registered successfully.");
         }

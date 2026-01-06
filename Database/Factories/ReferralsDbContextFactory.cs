@@ -18,15 +18,10 @@ public class ReferallsDbContextFactory : IDesignTimeDbContextFactory<ReferralsCo
             .AddEnvironmentVariables()
             .Build();
 
-        var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            optionsBuilder.UseSqlite($"Data Source={nameof(UsersContext)}.db");
-        }
-        else
-        {
-            optionsBuilder.UseSqlServer(connectionString);
-        }
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
+        optionsBuilder.UseSqlServer(connectionString,
+                sql => sql.MigrationsAssembly("project_heelmeesters.Server")
+        );
 
         return new ReferralsContext(optionsBuilder.Options);
     }

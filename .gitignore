@@ -22,7 +22,6 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
-[Mm]igrations/
 
 # .NET Core
 project.lock.json
@@ -65,3 +64,10 @@ postman/
 *.db
 *.db-wal
 *.db-shm
+
+# Docker
+Dockerfile
+docker-compose.yml
+
+
+.env
