@@ -135,7 +135,8 @@ export function useRegister() {
       const roles = role.value === 'Patiënt'
         ? ['PAT']
         : ['GP']
-
+		
+	console.log("Ik geristreer en dit is een log ervan")
       localStorage.setItem('user', JSON.stringify({
         id: res.data.id,
         email: res.data.email,
