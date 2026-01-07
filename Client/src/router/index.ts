@@ -109,12 +109,12 @@ const routes: Array<RouteRecordRaw> = [
     component: ReferralPage,
     meta: { requiresAuth: true, requiredRole: 'GP' }
   },
-    {
-    path: '/generalpractitioner/patients',
-    name: 'generalpractitioner-patients',
-    component: GeneralPractitionerPatientsPage,
-    meta: { requiresAuth: true, requiredRole: 'GP' }
-  },
+  // {
+  //   path: '/generalpractitioner/patients',
+  //   name: 'generalpractitioner-patients',
+  //   component: GeneralPractitionerPatientsPage,
+  //   meta: { requiresAuth: true, requiredRole: 'GP' }
+  // },
   {
     path: '/patient/dashboard',
     name: 'patient-dashboard',

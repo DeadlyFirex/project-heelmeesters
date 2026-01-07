@@ -15,7 +15,7 @@
   >
     + Doorverwijzing
   </button>
-  <button
+  <!-- <button
     type="button"
     @click="$router.push('/generalpractitioner/patients')"
     class="px-4 py-2 text-sm font-semibold
@@ -25,7 +25,7 @@
           transition-colors duration-200"
   >
     + Patiënten
-  </button>
+  </button> -->
   </div>
 </template>
 

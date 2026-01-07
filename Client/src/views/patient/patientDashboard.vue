@@ -20,7 +20,7 @@
       </ButtonNavigation>
     </Header>
     <main class="flex-grow p-6 w-full max-w-auto mx-auto">
-      <div
+      <!-- <div
         v-if="showToast"
         class="mb-4 bg-green-600 text-white text-sm px-4 py-2 rounded shadow"
         role="status"
@@ -62,10 +62,10 @@
           </tr>
           </tbody>
         </table>
-      </div>
+      </div> -->
     </main>
 
-    <div
+    <!-- <div
       v-if="showConfirm"
       class="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
       role="dialog"
@@ -95,7 +95,7 @@
           </button>
         </div>
       </div>
-    </div>
+    </div> -->
   </div>
 </template>
 
