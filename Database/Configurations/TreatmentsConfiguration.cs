@@ -14,6 +14,6 @@ public class TreatmentsConfiguration : IEntityTypeConfiguration<Treatment>
             .HasOne(s => s.Specialism)
             .WithMany(t => t.Treatments)
             .HasForeignKey(st => st.SpecialismId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

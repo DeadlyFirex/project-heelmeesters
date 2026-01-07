@@ -3,18 +3,78 @@
     "Id": 1,
     "TreatmentId": 1,
     "DeclarationId": 1,
-    "Description": "Consult hart"
+    "Description": "Consult hart K"
   },
   {
     "Id": 2,
-    "TreatmentId": 2,
+    "TreatmentId": 71,
     "DeclarationId": 1,
-    "Description": "Consult huid"
+    "Description": "Consult hart B"
   },
   {
     "Id": 3,
-    "TreatmentId": 3,
+    "TreatmentId": 60,
     "DeclarationId": 2,
-    "Description": "Consult longen"
+    "Description": "Consult longen B"
+  },
+  {
+    "Id": 4,
+    "TreatmentId": 13,
+    "DeclarationId": 3,
+    "Description": "Controle longen algemeen"
+  },
+  {
+    "Id": 5,
+    "TreatmentId": 26,
+    "DeclarationId": 4,
+    "Description": "Bloedonderzoek algemeen S"
+  },
+  {
+    "Id": 6,
+    "TreatmentId": 39,
+    "DeclarationId": 5,
+    "Description": "Psychologisch gesprek burn-out algemeen"
+  },
+  {
+    "Id": 7,
+    "TreatmentId": 30,
+    "DeclarationId": 6,
+    "Description": "Bloedonderzoek cholesterol J"
+  },
+  {
+    "Id": 8,
+    "TreatmentId": 21,
+    "DeclarationId": 7,
+    "Description": "CT-scan hoofd Z"
+  },
+  {
+    "Id": 9,
+    "TreatmentId": 3,
+    "DeclarationId": 8,
+    "Description": "Consult longen B"
+  },
+  {
+    "Id": 10,
+    "TreatmentId": 91,
+    "DeclarationId": 9,
+    "Description": "Operatie knie prothese"
+  },
+  {
+    "Id": 11,
+    "TreatmentId": 25,
+    "DeclarationId": 10,
+    "Description": "CT-scan buik O"
+  },
+  {
+    "Id": 12,
+    "TreatmentId": 47,
+    "DeclarationId": 11,
+    "Description": "Wondverzorging been infectie"
+  },
+  {
+    "Id": 13,
+    "TreatmentId": 62,
+    "DeclarationId": 12,
+    "Description": "Controle longen uitgebreid"
   }
 ]

@@ -14,13 +14,13 @@ public class DeclarationLinesConfiguration : IEntityTypeConfiguration<Declaratio
             .HasOne(d => d.Treatment)
             .WithMany(t => t.Lines)
             .HasForeignKey(dt => dt.TreatmentId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
         
         // DeclarationLine -> Declaration
         builder
             .HasOne(d => d.Declaration)
             .WithMany(l => l.Lines)
             .HasForeignKey(dl => dl.DeclarationId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }
