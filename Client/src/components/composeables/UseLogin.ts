@@ -13,24 +13,16 @@ export function useLogin() {
   const errorMessage = ref<string | null>(null)
 
   function redirectByRole(roles: string[]) {
-    const primaryRole = roles[0];
-
-    switch (primaryRole) {
-      case 'SPEC':
-      case 'Specialist':
-        router.push('/specialist/dashboard')
-        break
-      case 'GP':
-        router.push('/generalpractitioner/dashboard')
-        break
-      case 'PAT':
-        router.push('/patient/dashboard')
-        break
-      case 'ADT':
-        router.push('/administrative/dashboard')
-        break
-      default:
-        router.push('/dashboard')
+    if (roles.includes('SPEC') || roles.includes('Specialist')) {
+      router.push('/specialist/dashboard')
+    } else if (roles.includes('GP')) {
+      router.push('/generalpractitioner/dashboard')
+    } else if (roles.includes('PAT')) {
+      router.push('/patient/dashboard')
+    } else if (roles.includes('ADT')) {
+      router.push('/administrative/dashboard')
+    } else {
+      router.push('/dashboard')
     }
   }
 

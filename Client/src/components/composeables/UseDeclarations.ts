@@ -1,7 +1,7 @@
 import http from '@/services/http'
 import type { Declaration } from '@/types/Declaration'
 import type { DeclarationLine } from '@/types/DeclarationLine'
-import type { Treatment } from '@/types/Treatment'
+import type { Treatment } from '@/types/treatment'
 import type { Patient } from '@/types/Patient'
 import type { Employee } from '@/types/employee'
 import type { Insurer } from '@/types/insurer'
@@ -15,7 +15,7 @@ export function useDeclaration() {
   const patient = ref<Record<number, Patient>>({})
   const specialist = ref<Record<number, Employee>>({})
   const insurers = ref<Record<number, Insurer>>({})
-  const Appointments = ref<Record<number, Appointment>>({})
+  const appointments = ref<Record<number, Appointment>>({})
 
   const isLoading = ref(false)
   const error = ref<string | null>(null)
@@ -55,15 +55,15 @@ export function useDeclaration() {
           insurers.value[d.insurerId] = res.data
         }
 
-        if (!Appointments.value[d.appointmentId]) {
+        if (!appointments.value[d.appointmentId]) {
           const res = await http.get<Appointment>(`/appointment/${d.appointmentId}`)
-          Appointments.value[d.appointmentId] = res.data
+          appointments.value[d.appointmentId] = res.data
         }
       }
     } catch (err: any) {
       error.value =
         err?.response?.data?.message ??
-        'Er ging iets mis bij het ophalen van de declaraties.'
+        'Something went wrong while fetching the declarations.'
     } finally {
       isLoading.value = false
     }
@@ -93,7 +93,7 @@ export function useDeclaration() {
   return {
     declarations,
     declarationLines,
-    Appointments,
+    appointments,
     treatments,
     patient,
     specialist,
