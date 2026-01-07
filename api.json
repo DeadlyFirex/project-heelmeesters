@@ -1,10 +1,184 @@
 {
-  "openapi": "3.0.2",
+  "openapi": "3.0.3",
   "info": {
     "title": "project_heelmeesters.Server",
     "version": "1.0"
   },
   "paths": {
+    "/admin/user/{userId}/role/{roleId}": {
+      "patch": {
+        "tags": [
+          "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleChangeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleChangeResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "roleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleChangeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleChangeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleChangeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/employee/{employeeId}/active": {
+      "patch": {
+        "tags": [
+          "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "employeeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePatchActivityResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePatchActivityResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePatchActivityResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "parameters": [
+          {
+            "name": "employeeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePatchActivityResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePatchActivityResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePatchActivityResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/appointment/create": {
       "post": {
         "tags": [
@@ -89,6 +263,27 @@
                 }
               }
             }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Appointment"
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -221,6 +416,44 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/AppointmentFetchResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointment/own": {
+      "get": {
+        "tags": [
+          "Appointment"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientOwnAppointmentResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientOwnAppointmentResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientOwnAppointmentResponse"
                   }
                 }
               }
@@ -1537,9 +1770,27 @@
         },
         "additionalProperties": false
       },
+      "EmployeePatchActivityResponse": {
+        "required": [
+          "active",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "EmployeeRegisterForm": {
         "required": [
           "bigNumber",
+          "confirmPassword",
           "email",
           "firstName",
           "gender",
@@ -1550,10 +1801,12 @@
         "properties": {
           "firstName": {
             "minLength": 1,
+            "pattern": "^[A-Za-z\\s'-]+$",
             "type": "string"
           },
           "lastName": {
             "minLength": 1,
+            "pattern": "^[A-Za-z\\s'-]+$",
             "type": "string"
           },
           "email": {
@@ -1566,6 +1819,11 @@
             "format": "int32"
           },
           "password": {
+            "minLength": 8,
+            "pattern": "^(?=.*[A-Z])(?=.*[!@#$%^&*(),.?\"{}|<>]).+$",
+            "type": "string"
+          },
+          "confirmPassword": {
             "minLength": 1,
             "type": "string"
           },
@@ -1726,8 +1984,61 @@
         },
         "additionalProperties": false
       },
+      "PatientOwnAppointmentResponse": {
+        "required": [
+          "endTime",
+          "id",
+          "patientId",
+          "referralId",
+          "specialistId",
+          "startTime"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "patientId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "specialistId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "referralId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "remark": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialist": {
+            "$ref": "#/components/schemas/SpecialistInfo"
+          },
+          "referral": {
+            "$ref": "#/components/schemas/ReferralInfo"
+          }
+        },
+        "additionalProperties": false
+      },
       "PatientRegisterForm": {
         "required": [
+          "confirmPassword",
           "dateOfBirth",
           "email",
           "firstName",
@@ -1741,10 +2052,12 @@
         "properties": {
           "firstName": {
             "minLength": 1,
+            "pattern": "^[A-Za-z\\s'-]+$",
             "type": "string"
           },
           "lastName": {
             "minLength": 1,
+            "pattern": "^[A-Za-z\\s'-]+$",
             "type": "string"
           },
           "email": {
@@ -1761,6 +2074,11 @@
             "format": "date-time"
           },
           "password": {
+            "minLength": 8,
+            "pattern": "^(?=.*[A-Z])(?=.*[!@#$%^&*(),.?\"{}|<>]).+$",
+            "type": "string"
+          },
+          "confirmPassword": {
             "minLength": 1,
             "type": "string"
           },
@@ -1848,6 +2166,46 @@
         },
         "additionalProperties": false
       },
+      "ReferralInfo": {
+        "required": [
+          "id",
+          "treatment"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "treatment": {
+            "$ref": "#/components/schemas/TreatmentInfo"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpecialistInfo": {
+        "required": [
+          "firstName",
+          "id",
+          "lastName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "firstName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "TreatmentFetchResponse": {
         "required": [
           "cost",
@@ -1877,6 +2235,24 @@
           "cost": {
             "type": "number",
             "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TreatmentInfo": {
+        "required": [
+          "description",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1968,10 +2344,37 @@
           }
         },
         "additionalProperties": false
+      },
+      "UserRoleChangeResponse": {
+        "required": [
+          "roles"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       }
     }
   },
   "tags": [
+    {
+      "name": "Admin"
+    },
     {
       "name": "Appointment"
     },

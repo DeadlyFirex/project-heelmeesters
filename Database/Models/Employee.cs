@@ -16,6 +16,9 @@ public class Employee
     
     public ICollection<EmployeeSpecialism> Specializations { get; set; } = new HashSet<EmployeeSpecialism>();
     
+    [Required]
+    public required bool Active { get; set; }
+    
     public ICollection<Patient> Patients { get; set; } = new HashSet<Patient>(); 
     public ICollection<Referral> Referrals { get; set; } = new HashSet<Referral>();
     public ICollection<Appointment> Appointments { get; set; } = new HashSet<Appointment>();

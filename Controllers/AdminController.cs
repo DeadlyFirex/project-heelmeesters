@@ -1,0 +1,222 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Extensions;
+using project_heelmeesters.Server.Models.Enums;
+using project_heelmeesters.Server.Models.Response;
+
+namespace project_heelmeesters.Server.Controllers;
+
+[ApiController]
+[Route("admin")]
+public class AdminController : ControllerBase
+{
+    private readonly SchemaDbContext _context;
+
+    public AdminController(
+        SchemaDbContext schemaDbContext)
+    {
+        _context = schemaDbContext;
+    }
+    
+    // PATCH /admin/user/{userId}/role/{roleId}
+    /// <summary>
+    /// Assigns a role to a user.
+    /// </summary>
+    /// <param name="userId">
+    /// Id of User to update, from route
+    /// </param>
+    /// <param name="roleId">
+    /// Id of Role to assign, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="UserRoleChangeResponse"/> </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 403 if current user is not an Admin </item>
+    /// <item> HTTP 404 if User with Id not found </item>
+    /// <item> HTTP 404 if Role with Id not found </item>
+    /// </list>
+    /// </returns>
+    [HttpPatch]
+    [Route("user/{userId:int}/role/{roleId:int}")]
+    [Authorize]
+    public async Task<ActionResult<UserRoleChangeResponse>> PatchUserAssignRoleId([FromRoute] int userId, [FromRoute] int roleId)
+    {
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        {
+            return Forbid();
+        }
+        
+        var user = await _context.User
+            .Where(u => u.Id == userId)
+            .Include(user => user.Roles)
+            .FirstOrDefaultAsync();
+        if (user == null)
+        {
+            return NotFound(new { Message = $"User with ID {userId} not found." });
+        }
+        
+        var role = await _context.UserRole.Where(r => r.Id == roleId).FirstOrDefaultAsync();
+        if (role == null)
+        {
+            return NotFound(new { Message = $"Role with ID {roleId} not found." });
+        }
+        
+        user.Roles.Add(role);
+        await _context.SaveChangesAsync();
+
+        return Ok(new UserRoleChangeResponse 
+        {
+            Id = user.Id,
+            Email = user.Email,
+            Roles = user.Roles.Select(r => r.Code).ToList()
+        });
+    }
+    
+    // DELETE /admin/user/{userId}/role/{roleId}
+    /// <summary>
+    /// Removes a role from a user.
+    /// </summary>
+    /// <param name="userId">
+    /// Id of User to update, from route
+    /// </param>
+    /// <param name="roleId">
+    /// Id of Role to remove, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="UserRoleChangeResponse"/> </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 403 if current user is not an Admin </item>
+    /// <item> HTTP 404 if User with Id not found </item>
+    /// <item> HTTP 404 if Role with Id not found </item>
+    /// </list>
+    /// </returns>
+    [HttpDelete]
+    [Route("user/{userId:int}/role/{roleId:int}")]
+    [Authorize]
+    public async Task<ActionResult<UserRoleChangeResponse>> PatchUserRemoveRoleId([FromRoute] int userId, [FromRoute] int roleId)
+    {
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        {
+            return Forbid();
+        }
+        
+        var user = await _context.User
+            .Where(u => u.Id == userId)
+            .Include(user => user.Roles)
+            .FirstOrDefaultAsync();
+        if (user == null)
+        {
+            return NotFound(new { Message = $"User with ID {userId} not found." });
+        }
+        
+        var role = await _context.UserRole.Where(r => r.Id == roleId).FirstOrDefaultAsync();
+        if (role == null)
+        {
+            return NotFound(new { Message = $"Role with ID {roleId} not found." });
+        }
+        
+        user.Roles.Remove(role);
+        await _context.SaveChangesAsync();
+
+        return Ok(new UserRoleChangeResponse 
+        {
+            Id = user.Id,
+            Email = user.Email,
+            Roles = user.Roles.Select(r => r.Code).ToList()
+        });
+    }
+    
+    // PATCH /admin/employee/{employeeId}/active
+    /// <summary>
+    /// Sets an employee as active.
+    /// </summary>
+    /// <param name="employeeId">
+    /// Id of Employee to update, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="EmployeePatchActivityResponse"/> </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 403 if current user is not an Admin </item>
+    /// <item> HTTP 404 if Employee with Id not found </item>
+    /// </list>
+    /// </returns>
+    [HttpPatch]
+    [Route("employee/{employeeId:int}/active")]
+    [Authorize]
+    public async Task<ActionResult<EmployeePatchActivityResponse>> PatchEmployeeActive([FromRoute] int employeeId)
+    {
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        {
+            return Forbid();
+        }
+        
+        var employee = await _context.Employee
+            .Where(u => u.Id == employeeId)
+            .FirstOrDefaultAsync();
+        if (employee == null)
+        {
+            return NotFound(new { Message = $"Employee with ID {employeeId} not found." });
+        }
+
+        employee.Active = true;
+        await _context.SaveChangesAsync();
+
+        return Ok(new EmployeePatchActivityResponse() 
+        {
+            Id = employee.Id,
+            Active = employee.Active,
+        });
+    }
+    
+    // PATCH /admin/employee/{employeeId}/active/unset
+    /// <summary>
+    /// Sets an employee as inactive.
+    /// </summary>
+    /// <param name="employeeId">
+    /// Id of Employee to update, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="EmployeePatchActivityResponse"/> </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 403 if current user is not an Admin </item>
+    /// <item> HTTP 404 if Employee with Id not found </item>
+    /// </list>
+    /// </returns>
+    [HttpDelete]
+    [Route("employee/{employeeId:int}/active")]
+    [Authorize]
+    public async Task<ActionResult<EmployeePatchActivityResponse>> PatchEmployeeInactive([FromRoute] int employeeId)
+    {
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        {
+            return Forbid();
+        }
+        
+        var employee = await _context.Employee
+            .Where(u => u.Id == employeeId)
+            .FirstOrDefaultAsync();
+        if (employee == null)
+        {
+            return NotFound(new { Message = $"Employee with ID {employeeId} not found." });
+        }
+
+        employee.Active = false;
+        await _context.SaveChangesAsync();
+
+        return Ok(new EmployeePatchActivityResponse() 
+        {
+            Id = employee.Id,
+            Active = employee.Active,
+        });
+    }
+}

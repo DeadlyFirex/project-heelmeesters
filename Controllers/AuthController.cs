@@ -174,7 +174,8 @@ public class AuthController : ControllerBase
                 Id = user.Id,
                 UserId = user.Id,
                 BigNumber = dto.BigNumber,
-                Specializations = new HashSet<EmployeeSpecialism> { spec }
+                Specializations = new HashSet<EmployeeSpecialism> { spec },
+                Active = true,
             };
 
             _context.Employee.Add(employee);
