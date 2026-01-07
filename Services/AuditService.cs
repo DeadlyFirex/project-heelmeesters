@@ -14,14 +14,14 @@ public class AuditService : IAuditService
         _context = context;
     }
 
-    public async Task LogAsync(AuditTypeEnum actionTypeEnum, string details, int? UserId)
+    public async Task LogAsync(AuditTypeEnum actionTypeEnum, string details, int? userId)
     {
         var audit = new Audit
         {
             CreatedAt = DateTime.UtcNow,
             TypeEnum = actionTypeEnum,
             Details = details,
-            UserId = UserId
+            UserId = userId
         };
 
         _context.Audit.Add(audit);

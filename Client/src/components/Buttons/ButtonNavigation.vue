@@ -2,7 +2,7 @@
   <Button
     v-bind="attrs"
     type="button"
-    class="!w-fit !p-3 !bg-white !text-black !border !border-black"
+    class="!w-fit !p-3 !bg-white !text-black !border !border-black cursor-pointer"
   >
     <slot></slot>
   </Button>

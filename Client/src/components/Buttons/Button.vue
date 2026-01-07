@@ -1,7 +1,7 @@
 <template>
   <button
-    :type="type"
-    class="w-full py-3 rounded-lg text-white font-semibold focus:outline-none focus:ring-2 focus:ring-red-900"
+    :type="button"
+    class="w-full py-3 rounded-lg text-white font-semibold focus:outline-none focus:ring-2 focus:ring-red-900 cursor-pointer"
     :class="variantClass"
   >
     <slot />

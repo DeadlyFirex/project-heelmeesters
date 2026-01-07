@@ -3,18 +3,108 @@
     "Id": 1,
     "PatientId": 1,
     "AppointmentId": 1,
-    "SpecialistId": 5,
+    "SpecialistId": 37,
     "InsurerId": 1,
-    "CreatedAt": "2025-01-01T00:00:00Z",
-    "SubmittedAt": null
+    "CreatedAt": "2025-11-10T09:00:00",
+    "SubmittedAt": "2025-11-11T09:00:00Z"
   },
   {
     "Id": 2,
     "PatientId": 2,
     "AppointmentId": 2,
-    "SpecialistId": 6,
+    "SpecialistId": 46,
     "InsurerId": 2,
-    "CreatedAt": "2025-01-10T00:00:00Z",
+    "CreatedAt": "2025-11-12T14:00:00",
+    "SubmittedAt": null
+  },
+  {
+    "Id": 3,
+    "PatientId": 3,
+    "AppointmentId": 3,
+    "SpecialistId": 38,
+    "InsurerId": 3,
+    "CreatedAt": "2025-10-25T11:30:00",
+    "SubmittedAt": "2025-10-26T10:00:00Z"
+  },
+  {
+    "Id": 4,
+    "PatientId": 5,
+    "AppointmentId": 5,
+    "SpecialistId": 45,
+    "InsurerId": 5,
+    "CreatedAt": "2025-10-28T14:10:00",
+    "SubmittedAt": null
+  },
+  {
+    "Id": 5,
+    "PatientId": 9,
+    "AppointmentId": 9,
+    "SpecialistId": 41,
+    "InsurerId": 3,
+    "CreatedAt": "2025-11-08T15:10:00",
+    "SubmittedAt": "2025-11-09T09:00:00Z"
+  },
+  {
+    "Id": 6,
+    "PatientId": 11,
+    "AppointmentId": 11,
+    "SpecialistId": 45,
+    "InsurerId": 5,
+    "CreatedAt": "2025-11-12T07:50:00",
+    "SubmittedAt": null
+  },
+  {
+    "Id": 7,
+    "PatientId": 13,
+    "AppointmentId": 13,
+    "SpecialistId": 44,
+    "InsurerId": 1,
+    "CreatedAt": "2025-12-10T15:55:00",
+    "SubmittedAt": "2025-12-11T08:00:00Z"
+  },
+  {
+    "Id": 8,
+    "PatientId": 15,
+    "AppointmentId": 15,
+    "SpecialistId": 38,
+    "InsurerId": 3,
+    "CreatedAt": "2025-12-13T11:20:00",
+    "SubmittedAt": null
+  },
+  {
+    "Id": 9,
+    "PatientId": 17,
+    "AppointmentId": 17,
+    "SpecialistId": 39,
+    "InsurerId": 5,
+    "CreatedAt": "2025-12-16T14:10:00",
+    "SubmittedAt": null
+  },
+  {
+    "Id": 10,
+    "PatientId": 20,
+    "AppointmentId": 20,
+    "SpecialistId": 44,
+    "InsurerId": 2,
+    "CreatedAt": "2025-12-17T13:00:00",
+    "SubmittedAt": null
+  },
+  {
+    "Id": 11,
+    "PatientId": 24,
+    "AppointmentId": 24,
+    "SpecialistId": 39,
+    "InsurerId": 6,
+    "CreatedAt": "2026-01-05T09:40:00",
+    "SubmittedAt": null
+  },
+  {
+    "Id": 12,
+    "PatientId": 1,
+    "AppointmentId": 31,
+    "SpecialistId": 38,
+    "InsurerId": 1,
+    "CreatedAt": "2026-01-12T15:55:00",
     "SubmittedAt": null
   }
 ]

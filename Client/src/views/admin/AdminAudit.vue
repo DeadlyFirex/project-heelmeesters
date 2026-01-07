@@ -4,37 +4,29 @@
 
     <main class="p-6">
 
-      <ButtonBack class="float-right mb-[5px]"
-              @click="router.push('/admin/dashboard')">
-        Ga terug
+      <ButtonBack class="float-right !mb-2.5"
+                  @click="router.push('/admin/dashboard')">
       </ButtonBack>
 
 
-      <table class="min-w-full bg-white border border-gray-200">
+      <table class="w-full bg-white border border-gray-200">
         <thead class="bg-gray-100">
           <tr>
-            <th class="px-4 py-2 border">Gebruiker ID</th>
-            <th class="px-4 py-2 border">Tijdstip</th>
-            <th class="px-4 py-2 border">Omschrijving</th>
+            <th class="px-4 py-2 text-left">Datum</th>
+            <th class="px-4 py-2 text-left">Actietype</th>
+            <th class="px-4 py-2 text-left">Omschrijving</th>
           </tr>
         </thead>
-
         <tbody>
-          <tr v-for="audit in audits" :key="audit.id">
-            <td class="px-4 py-2 border text-center">
-              {{ audit.userId }}
+          <tr v-for="audit in audits"
+              :key="audit.id"
+              class="border-t">
+            <td class="px-4 py-2">{{ formatDate(audit.createdAt) }}</td>
+            <td class="px-4 py-2 font-medium">
+              {{ formatAuditType(audit.typeEnum) }}
             </td>
-            <td class="px-4 py-2 border">
-              {{ formatDate(audit.createdAt) }}
-            </td>
-            <td class="px-4 py-2 border">
+            <td class="px-4 py-2">
               {{ audit.details }}
-            </td>
-          </tr>
-
-          <tr v-if="audits.length === 0">
-            <td colspan="3" class="px-4 py-4 text-center text-gray-500">
-              Geen auditlogs gevonden
             </td>
           </tr>
         </tbody>
@@ -47,9 +39,15 @@
   import { useRouter } from 'vue-router'
   import Header from '@/components/Header.vue'
   import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue'
+  import ButtonBack from '@/components/Buttons/ButtonBack.vue'
   import { useAudit } from '@/components/composeables/UseAudit'
+  import { onMounted } from 'vue'
+
+  onMounted(() => {
+    fetchAudits()
+  })
 
   const router = useRouter()
-  const { audits, formatDate } = useAudit()
+  const { audits, fetchAudits, formatDate, formatAuditType } = useAudit()
   const user = JSON.parse(localStorage.getItem("user") ?? "{}")
 </script>

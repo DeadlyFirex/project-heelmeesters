@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
@@ -30,21 +31,28 @@ public class AuthController : ControllerBase
         _jwtService = jwtService;
         _auditService = auditService;
     }
-    
+
     // POST /auth/register
     /// <summary>
     /// Registers a new patient user.
     /// </summary>
-    /// <param name="dto">
-    /// Object of Class <see cref="PatientRegisterForm"/>
-    /// </param>
+    /// <param name="dto">Object of Class <see cref="PatientRegisterForm"/>
+    ///     </param>
     /// <returns>
-    ///   <list type="bullet">
-    ///   <item> HTTP 201 with authentication token </item> 
-    ///   <item> HTTP 400 on invalid form </item>
-    ///   <item> HTTP 409 on invalid, existing data </item> 
-    ///   <item> HTTP 500 on internal errors </item> 
-    ///   </list>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             HTTP 201 with authentication token
+    ///         </item>
+    ///         <item>
+    ///             HTTP 400 on invalid form
+    ///         </item>
+    ///         <item>
+    ///             HTTP 409 on invalid, existing data
+    ///         </item>
+    ///         <item>
+    ///             HTTP 500 on internal errors
+    ///         </item>
+    ///     </list>
     /// </returns>
     [HttpPost]
     [Route("register")]
@@ -58,7 +66,7 @@ public class AuthController : ControllerBase
             await _auditService.LogAsync(
                 AuditTypeEnum.FailedRegister,
                 $"{email} was already in use",
-                0
+                null
             );
 
             return Conflict(new { error = "Email already in use." });
@@ -69,16 +77,14 @@ public class AuthController : ControllerBase
             .Include(e => e.Roles)
             .FirstOrDefaultAsync(e =>
                 e.Id == dto.GeneralPractitionerId &&
-                e.Roles.Any(r => r.Id == (int) UserRoleEnum.Gp)
+                e.Roles.Any(r => r.Id == (int)UserRoleEnum.Gp)
             );
-
         if (generalPractitioner == null)
             return BadRequest(new { error = "Invalid GP selected." });
 
         // Validate Insurer
         var insurer = await _context.Insurer
             .FirstOrDefaultAsync(i => i.Id == dto.InsurerId);
-
         if (insurer == null)
             return BadRequest(new { error = "Invalid Insurer selected." });
 
@@ -88,7 +94,7 @@ public class AuthController : ControllerBase
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            Gender = (UserGenderEnum) dto.Gender,
+            Gender = (UserGenderEnum)dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
         };
 
@@ -99,6 +105,7 @@ public class AuthController : ControllerBase
 
             var patient = new Patient
             {
+                Id = user.Id,
                 DateOfBirth = dto.DateOfBirth,
                 UserId = user.Id,
                 GeneralPractitionerId = generalPractitioner.Id,
@@ -129,27 +136,34 @@ public class AuthController : ControllerBase
             await _auditService.LogAsync(
                 AuditTypeEnum.FailedRegister,
                 $"Internal server error: {ex.Message}",
-                0
+                null
             );
 
             return StatusCode(500, new { error = "Internal server error during registration attempt." });
         }
     }
-    
+
     // POST /auth/employee/register
     /// <summary>
     /// Registers a new employee user.
     /// </summary>
-    /// <param name="dto">
-    /// Object of Class <see cref="EmployeeRegisterForm"/>
-    /// </param>
+    /// <param name="dto">Object of Class <see cref="EmployeeRegisterForm"/>
+    ///     </param>
     /// <returns>
-    ///   <list type="bullet">
-    ///   <item> HTTP 201 with authentication token </item> 
-    ///   <item> HTTP 400 on invalid form </item>
-    ///   <item> HTTP 409 on invalid, existing data </item> 
-    ///   <item> HTTP 500 on internal errors </item> 
-    ///   </list>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             HTTP 201 with authentication token
+    ///         </item>
+    ///         <item>
+    ///             HTTP 400 on invalid form
+    ///         </item>
+    ///         <item>
+    ///             HTTP 409 on invalid, existing data
+    ///         </item>
+    ///         <item>
+    ///             HTTP 500 on internal errors
+    ///         </item>
+    ///     </list>
     /// </returns>
     [HttpPost]
     [Route("employee/register")]
@@ -162,24 +176,24 @@ public class AuthController : ControllerBase
             await _auditService.LogAsync(
                 AuditTypeEnum.FailedRegister,
                 $"{email} was already in use",
-                0
+                null
             );
 
             return Conflict(new { error = "Email already in use." });
         }
 
-        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int) UserRoleEnum.Gp);
-        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Id == (int) EmployeeSpecialismEnum.GeneralCare);
+        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int)UserRoleEnum.Gp);
+        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Id == (int)EmployeeSpecialismEnum.GeneralCare);
 
         if (role == null || spec == null)
             return StatusCode(500, new { error = "Role or specialization missing" });
-        
+
         var user = new User
         {
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            Gender = (UserGenderEnum) dto.Gender,
+            Gender = (UserGenderEnum)dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
             Roles = new HashSet<UserRole> { role }
         };
@@ -188,9 +202,10 @@ public class AuthController : ControllerBase
         {
             _context.User.Add(user);
             await _context.SaveChangesAsync();
-            
+
             var employee = new Employee
             {
+                Id = user.Id,
                 UserId = user.Id,
                 BigNumber = dto.BigNumber,
                 Specializations = new HashSet<EmployeeSpecialism> { spec }
@@ -210,7 +225,7 @@ public class AuthController : ControllerBase
             await _auditService.LogAsync(
                 AuditTypeEnum.FailedRegister,
                 ex.Message,
-                0
+                null
             );
 
             return StatusCode(500, new { error = "Internal server error during attempt to save user/employee." });
@@ -226,19 +241,21 @@ public class AuthController : ControllerBase
             Token = token
         });
     }
-    
+
     // POST /auth/login
     /// <summary>
     /// Login a user (patient or employee).
     /// </summary>
-    /// <param name="form">
-    /// Object of Class <see cref="UserLoginForm"/>
-    /// </param>
+    /// <param name="form">Object of Class <see cref="UserLoginForm"/></param>
     /// <returns>
-    ///   <list type="bullet">
-    ///   <item> HTTP 201 with authentication token </item> 
-    ///   <item> HTTP 400 on invalid form </item>
-    ///   </list>
+    ///     <list type="bullet">
+    ///         <item>
+    ///             HTTP 201 with authentication token
+    ///         </item>
+    ///         <item>
+    ///             HTTP 400 on invalid form
+    ///         </item>
+    ///     </list>
     /// </returns>
     [HttpPost]
     [Route("login")]
@@ -246,15 +263,15 @@ public class AuthController : ControllerBase
     {
         var email = form.Email.Trim().ToLower();
         var user = await _context.User.Include(user => user.Roles).FirstOrDefaultAsync(u => u.Email == email);
-    
+
         if (user == null || !_passwordService.Verify(form.Password, user.PasswordHash))
         {
             await _auditService.LogAsync(
                 AuditTypeEnum.FailedLogin,
                 $"{email} has failed to login",
-                0
-            ); 
-          
+                null
+            );
+
             return Unauthorized(new { error = "Invalid login details." });
         }
 

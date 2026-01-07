@@ -19,7 +19,7 @@ public class AppointmentController : ControllerBase
     {
         _context = schemaDbContext;
     }
-    
+
     // POST /appointment/create
     [HttpPost]
     [Route("create")]
@@ -98,7 +98,7 @@ public class AppointmentController : ControllerBase
             }
         }
 
-            var appointment = new Appointment
+        var appointment = new Appointment
         {
             StartTime = dto.StartTime,
             EndTime = endTime,
@@ -117,7 +117,7 @@ public class AppointmentController : ControllerBase
         {
             return StatusCode(500, new { error = "Internal server error during attempt to save the appointment." });
         }
-        
+
         return Created($"/appointment/{appointment.Id}", new AppointmentFetchResponse
         {
             Id = appointment.Id,
@@ -130,7 +130,7 @@ public class AppointmentController : ControllerBase
             Result = appointment.Result
         });
     }
-    
+
     // GET /appointment/{appointmentId} 
     [HttpGet]
     [Route("{appointmentId:int}")]
@@ -150,12 +150,12 @@ public class AppointmentController : ControllerBase
                 Remark = a.Remark,
                 Result = a.Result
             }).FirstOrDefaultAsync();
-        
+
         if (appointment == null)
         {
             return NotFound();
         }
-        
+
         return Ok(appointment);
     }
 
@@ -226,7 +226,7 @@ public class AppointmentController : ControllerBase
                 Remark = a.Remark,
                 Result = a.Result
             }).ToListAsync();
-        
+
         if (appointments == null)
         {
             return NotFound();

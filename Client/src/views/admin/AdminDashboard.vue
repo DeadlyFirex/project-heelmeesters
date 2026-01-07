@@ -4,10 +4,10 @@
 
     <main class="p-6">
       <h2 class="text-xl font-semibold mb-2">
-        Welkom bij het admin dashboard
+        Welkom bij het systeembeheerder dashboard
       </h2>
       <p class="text-gray-600">
-        Hier kun je systeeminformatie bekijken en auditlogs inzien.
+        Op deze pagina is het mogelijk om systeeminformatie en auditlogboeken inzien.
       </p>
     </main>
   </div>
