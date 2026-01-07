@@ -66,8 +66,4 @@ postman/
 *.db-shm
 
 # Docker
-Dockerfile
-docker-compose.yml
-
-
 .env
