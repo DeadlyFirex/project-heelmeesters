@@ -26,6 +26,8 @@ import GeneralPractitionerPatientsPage from '@/views/generalpractitioner/GPPatie
 
 // Admin
 import AdminManageRolesPage from '@/views/Admin/RoleManageView.vue'
+import AdminManageEmployeePage from '@/views/Admin/EmployeeManageView.vue'
+import MassImportView from '@/views/Admin/MassImportView.vue'
 
 const routes: Array<RouteRecordRaw> = [
   /* ---------- Public ---------- */
@@ -129,6 +131,18 @@ const routes: Array<RouteRecordRaw> = [
     path: '/admin/manageroles',
     name: 'admin-manageroles',
     component: AdminManageRolesPage,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin/employeemanage',
+    name: 'admin-employeemanage',
+    component: AdminManageEmployeePage,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin/massimport',
+    name: 'admin-massimport',
+    component: MassImportView,
     meta: { requiresAuth: true }
   }
 ]
