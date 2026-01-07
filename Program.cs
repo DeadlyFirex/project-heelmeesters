@@ -123,19 +123,19 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Run seeders at startup
-using (var scope = app.Services.CreateScope())
-{
-    var seeders = scope.ServiceProvider
-        .GetServices<IDataSeeder>()
-        .OrderBy(s => s.Order)
-        .ToList();
+//using (var scope = app.Services.CreateScope())
+//{
+//    var seeders = scope.ServiceProvider
+//        .GetServices<IDataSeeder>()
+//        .OrderBy(s => s.Order)
+//        .ToList();
 
-    foreach (var seeder in seeders)
-    {
-        await seeder.SeedAsync();
-        Console.WriteLine("Yo im seeding bruh!");
-    }
-}
+//    foreach (var seeder in seeders)
+//    {
+//        await seeder.SeedAsync();
+//        Console.WriteLine("Yo im seeding bruh!");
+//    }
+//}
 
 
 // Configure the HTTP request pipeline.
