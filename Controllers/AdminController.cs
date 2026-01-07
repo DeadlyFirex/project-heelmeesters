@@ -32,7 +32,7 @@ public class AdminController : ControllerBase
     /// </param>
     /// <returns>
     /// <list type="bullet">
-    /// <item> HTTP 200 with <see cref="UserRoleChangeResponse"/> </item>
+    /// <item> HTTP 200 with <see cref="UserRolePatchResponse"/> </item>
     /// <item> HTTP 401 if not authenticated </item>
     /// <item> HTTP 403 if current user is not an Admin </item>
     /// <item> HTTP 404 if User with Id not found </item>
@@ -42,7 +42,7 @@ public class AdminController : ControllerBase
     [HttpPatch]
     [Route("user/{userId:int}/role/{roleId:int}")]
     [Authorize]
-    public async Task<ActionResult<UserRoleChangeResponse>> PatchUserAssignRoleId([FromRoute] int userId, [FromRoute] int roleId)
+    public async Task<ActionResult<UserRolePatchResponse>> PatchUserAssignRoleId([FromRoute] int userId, [FromRoute] int roleId)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
         if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
@@ -68,7 +68,7 @@ public class AdminController : ControllerBase
         user.Roles.Add(role);
         await _context.SaveChangesAsync();
 
-        return Ok(new UserRoleChangeResponse 
+        return Ok(new UserRolePatchResponse 
         {
             Id = user.Id,
             Email = user.Email,
@@ -88,7 +88,7 @@ public class AdminController : ControllerBase
     /// </param>
     /// <returns>
     /// <list type="bullet">
-    /// <item> HTTP 200 with <see cref="UserRoleChangeResponse"/> </item>
+    /// <item> HTTP 200 with <see cref="UserRolePatchResponse"/> </item>
     /// <item> HTTP 401 if not authenticated </item>
     /// <item> HTTP 403 if current user is not an Admin </item>
     /// <item> HTTP 404 if User with Id not found </item>
@@ -98,7 +98,7 @@ public class AdminController : ControllerBase
     [HttpDelete]
     [Route("user/{userId:int}/role/{roleId:int}")]
     [Authorize]
-    public async Task<ActionResult<UserRoleChangeResponse>> PatchUserRemoveRoleId([FromRoute] int userId, [FromRoute] int roleId)
+    public async Task<ActionResult<UserRolePatchResponse>> PatchUserRemoveRoleId([FromRoute] int userId, [FromRoute] int roleId)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
         if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
@@ -124,11 +124,123 @@ public class AdminController : ControllerBase
         user.Roles.Remove(role);
         await _context.SaveChangesAsync();
 
-        return Ok(new UserRoleChangeResponse 
+        return Ok(new UserRolePatchResponse
         {
             Id = user.Id,
             Email = user.Email,
             Roles = user.Roles.Select(r => r.Code).ToList()
+        });
+    }
+    
+    // PATCH /admin/employee/{employeeId}/specialism/{specialismId}
+    /// <summary>
+    /// Assigns an EmployeeSpecialism to an employee.
+    /// </summary>
+    /// <param name="employeeId">
+    /// Id of Employee to update, from route
+    /// </param>
+    /// <param name="specialismId">
+    /// Id of EmployeeSpecialism to assign, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="EmployeeSpecialismPatchResponse"/> </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 403 if current user is not an Admin </item>
+    /// <item> HTTP 404 if Employee with Id not found </item>
+    /// <item> HTTP 404 if EmployeeSpecialism with Id not found </item>
+    /// </list>
+    /// </returns>
+    [HttpPatch]
+    [Route("employee/{employeeId:int}/specialism/{specialismId:int}")]
+    [Authorize]
+    public async Task<ActionResult<EmployeeSpecialismPatchResponse>> PatchEmployeeAssignSpecialismId
+        ([FromRoute] int employeeId, [FromRoute] int specialismId)
+    {
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        {
+            return Forbid();
+        }
+        
+        var user = await _context.Employee
+            .Where(u => u.Id == employeeId)
+            .Include(user => user.Specializations)
+            .FirstOrDefaultAsync();
+        if (user == null)
+        {
+            return NotFound(new { Message = $"Employee with ID {employeeId} not found." });
+        }
+        
+        var role = await _context.EmployeeSpecialism.Where(r => r.Id == specialismId).FirstOrDefaultAsync();
+        if (role == null)
+        {
+            return NotFound(new { Message = $"Specialism with ID {specialismId} not found." });
+        }
+        
+        user.Specializations.Add(role);
+        await _context.SaveChangesAsync();
+
+        return Ok(new EmployeeSpecialismPatchResponse 
+        {
+            Id = user.Id,
+            Specializations = user.Specializations.Select(r => r.Code).ToList()
+        });
+    }
+    
+    // DELETE /admin/employee/{employeeId}/specialism/{specialismId}
+    /// <summary>
+    /// Removes an EmployeeSpecialism from an employee.
+    /// </summary>
+    /// <param name="employeeId">
+    /// Id of Employee to update, from route
+    /// </param>
+    /// <param name="specialismId">
+    /// Id of EmployeeSpecialism to remove, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="EmployeeSpecialismPatchResponse"/> </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 403 if current user is not an Admin </item>
+    /// <item> HTTP 404 if Employee with Id not found </item>
+    /// <item> HTTP 404 if EmployeeSpecialism with Id not found </item>
+    /// </list>
+    /// </returns>
+    [HttpDelete]
+    [Route("employee/{employeeId:int}/specialism/{specialismId:int}")]
+    [Authorize]
+    public async Task<ActionResult<EmployeeSpecialismPatchResponse>> PatchEmployeeRemoveSpecialismId
+        ([FromRoute] int employeeId, [FromRoute] int specialismId)
+    {
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        {
+            return Forbid();
+        }
+        
+        var user = await _context.Employee
+            .Where(u => u.Id == employeeId)
+            .Include(user => user.Specializations)
+            .FirstOrDefaultAsync();
+        if (user == null)
+        {
+            return NotFound(new { Message = $"Employee with ID {employeeId} not found." });
+        }
+        
+        var role = await _context.EmployeeSpecialism.Where(r => r.Id == specialismId).FirstOrDefaultAsync();
+        if (role == null)
+        {
+            return NotFound(new { Message = $"Specialism with ID {specialismId} not found." });
+        }
+        
+        user.Specializations.Remove(role);
+        await _context.SaveChangesAsync();
+
+        return Ok(new EmployeeSpecialismPatchResponse 
+        {
+            Id = user.Id,
+            Specializations = user.Specializations.Select(r => r.Code).ToList()
         });
     }
     

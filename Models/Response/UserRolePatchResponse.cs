@@ -1,6 +1,6 @@
 ﻿namespace project_heelmeesters.Server.Models.Response;
 
-public class UserRoleChangeResponse
+public class UserRolePatchResponse
 {
     public int Id { get; set; }
     public string Email { get; set; } = null!;
