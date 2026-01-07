@@ -33,15 +33,7 @@ builder.Services.AddLogging(loggingBuilder =>
 builder.Services.AddHttpLogging(o => { });
 {
     builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
-    
-    builder.Services.AddScoped<IDataSeeder, UserSeeder>();
-    builder.Services.AddScoped<IDataSeeder, EmployeeSeeder>();
-    builder.Services.AddScoped<IDataSeeder, PatientSeeder>();
-    
     builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
-    builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
-    builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
-    builder.Services.AddScoped<IDataSeeder, DeclarationSeeder>();
 }
 
 
@@ -123,19 +115,19 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Run seeders at startup
-//using (var scope = app.Services.CreateScope())
-//{
-//    var seeders = scope.ServiceProvider
-//        .GetServices<IDataSeeder>()
-//        .OrderBy(s => s.Order)
-//        .ToList();
+using (var scope = app.Services.CreateScope())
+{
+    var seeders = scope.ServiceProvider
+        .GetServices<IDataSeeder>()
+        .OrderBy(s => s.Order)
+        .ToList();
 
-//    foreach (var seeder in seeders)
-//    {
-//        await seeder.SeedAsync();
-//        Console.WriteLine("Yo im seeding bruh!");
-//    }
-//}
+    foreach (var seeder in seeders)
+    {
+        await seeder.SeedAsync();
+        Console.WriteLine("Yo im seeding bruh!");
+    }
+}
 
 
 // Configure the HTTP request pipeline.
