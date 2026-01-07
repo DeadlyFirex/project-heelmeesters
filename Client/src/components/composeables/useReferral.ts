@@ -29,7 +29,7 @@ interface ReferralRequest {
 }
 
 export function useReferral() {
-  const API_BASE_URL = 'https://acc.team-h.atd.avans.nl/api'
+  const API_BASE_URL = 'https://team-h.atd.avans.nl/api'
   const token = JSON.parse(localStorage.getItem('user') ?? '').token
   const headers = {Authorization: `Bearer ${token}`,}
   const patients = ref<Patient[]>([])
