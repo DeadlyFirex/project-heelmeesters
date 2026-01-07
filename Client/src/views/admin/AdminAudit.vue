@@ -1,16 +1,13 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header>
-
-    </Header>
+    <Header v-if="user " title="Admin" :roles="user.roles ?? []" />
 
     <main class="p-6">
 
-      <button type="button"
-              class="inline-block w-fit px-6 py-2 bg-white !text-black border border-black rounded-xl font-semibold transition-all hover:bg-[#7f1d1d] hover:!text-white hover:ring-4 hover:ring-black/10 float-right"
+      <ButtonBack class="float-right mb-[5px]"
               @click="router.push('/admin/dashboard')">
         Ga terug
-      </button>
+      </ButtonBack>
 
 
       <table class="min-w-full bg-white border border-gray-200">
@@ -54,4 +51,5 @@
 
   const router = useRouter()
   const { audits, formatDate } = useAudit()
+  const user = JSON.parse(localStorage.getItem("user") ?? "{}")
 </script>
