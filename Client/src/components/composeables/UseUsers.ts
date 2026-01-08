@@ -3,6 +3,12 @@ import http from '@/services/http'
 import type { User } from '@/types/user'
 import type { Role } from '@/types/role'
 
+interface UserRolePatchResponse {
+  id: number;
+  email: string;
+  roles: string[];
+}
+
 export function useUsers(roles: Role[]) {
 
   /* --------------------------------
@@ -123,23 +129,44 @@ export function useUsers(roles: Role[]) {
   /* --------------------------------
    * Role actions
    * -------------------------------- */
-  function addRole(userId: number) {
-    const roleCode = newRoles[userId]
-    const role = roles.find(r => r.Code === roleCode)
-    const user = users.value.find(u => u.id === userId)
+async function addRole(userId: number) {
+  const roleCode = newRoles[userId]
+  const role = roles.find(r => r.Code === roleCode)
+  const user = users.value.find(u => u.id === userId)
 
-    if (!role || !user) return
-    if (!user.roles.includes(role.Id)) {
-      user.roles.push(role.Id)
-    }
+  if (!role || !user) return
+
+  try {
+    // Call backend
+    const res = await http.patch<UserRolePatchResponse>(`/admin/user/${userId}/role/${role.Id}`)
+
+    // Update local state
+    user.roles = res.data.roles
+      .map((code: string) => roles.find(r => r.Code === code)?.Id)
+      .filter((id): id is number => id !== undefined)
+
     newRoles[userId] = ''
+  } catch (err) {
+    console.error('Failed to add role', err)
   }
+}
 
-  function removeRole(userId: number, roleId: number) {
-    const user = users.value.find(u => u.id === userId)
-    if (!user) return
-    user.roles = user.roles.filter(r => r !== roleId)
+
+async function removeRole(userId: number, roleId: number) {
+  const user = users.value.find(u => u.id === userId)
+  if (!user) return
+
+  try {
+    const res = await http.del<UserRolePatchResponse>(`/admin/user/${userId}/role/${roleId}`)
+
+  user.roles = res.data.roles
+    .map((code: string) => roles.find(r => r.Code === code)?.Id)
+    .filter((id): id is number => id !== undefined)
+  } catch (err) {
+    console.error('Failed to remove role', err)
   }
+}
+
 
   onMounted(fetchUsers)
 
