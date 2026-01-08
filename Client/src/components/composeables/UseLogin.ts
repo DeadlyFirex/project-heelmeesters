@@ -39,6 +39,7 @@ export function useLogin() {
         id: data.id,
         email: data.email,
         token: data.token,
+        active: data.active,
         roles
       }))
 

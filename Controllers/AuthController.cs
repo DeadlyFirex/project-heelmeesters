@@ -196,7 +196,8 @@ public class AuthController : ControllerBase
             Id = user.Employee!.Id,
             Email = user.Email,
             Roles = user.Roles.Select(r => r.Code).ToList(),
-            Token = token
+            Token = token,
+            Active = true
         });
     }
     
@@ -227,14 +228,22 @@ public class AuthController : ControllerBase
         }
 
         var token = _jwtService.GenerateToken(user);
+
+        // Bepaal active status
+        bool isActive = true;
+        var employee = await _context.Employee.FirstOrDefaultAsync(e => e.UserId == user.Id);
+        if (employee != null)
+            isActive = employee.Active;
+
         await _auditService.LogAsync(AuditTypeEnum.Login, $"{email} has successfully logged in.");
-    
+        
         return Ok(new UserAuthenticationResponse
         {
             Id = user.Id,
             Email = user.Email,
             Roles = user.Roles.Select(r => r.Code).ToList(),
-            Token = token
+            Token = token,
+            Active = isActive
         });
     }
 }

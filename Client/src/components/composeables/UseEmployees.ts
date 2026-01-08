@@ -46,9 +46,22 @@ export function useEmployees(roles: Role[]) {
       })) ?? []
   }
 
-  function toggleEmployee(user: User & { active?: boolean }) {
-    user.active = !user.active
+async function toggleEmployee(user: User) {
+  try {
+    if (user.active) {
+      // Deactiveren
+      await http.del(`/admin/employee/${user.id}/active`)
+      user.active = false
+    } else {
+      // Activeren
+      await http.patch(`/admin/employee/${user.id}/active`)
+      user.active = true
+    }
+  } catch (error) {
+    console.error('Kon employee status niet wijzigen', error)
   }
+}
+
 
   onMounted(fetchEmployees)
 

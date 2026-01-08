@@ -18,7 +18,7 @@
               {{ roleById[roleId]?.Name ?? roleId }}
             </span>
           </td>
-          <!--
+
           <td class="px-4 py-2">
             <button
               @click="$emit('toggle-active', user)"
@@ -28,7 +28,7 @@
               {{ user.active ? 'Deactiveren' : 'Activeren' }}
             </button>
           </td>
-          -->
+
 
         </tr>
       </tbody>

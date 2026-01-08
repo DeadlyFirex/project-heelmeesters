@@ -11,4 +11,5 @@ export interface User {
   email: string
   gender: Gender
   roles: number[]  // <--- array van rolcodes!
+  active: boolean
 }

@@ -50,6 +50,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).FirstOrDefaultAsync();
 
         if (employee == null)
@@ -86,6 +87,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).ToListAsync());
     }
 
@@ -108,6 +110,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).ToListAsync();
 
         if (specialists == null)
@@ -137,6 +140,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).ToListAsync());
     }
     
@@ -184,6 +188,7 @@ public class EmployeeController : ControllerBase
             UserId = employee.UserId,
             Roles = user.Roles.Select(r => r.Code).ToList(),
             Specializations = employee.Specializations.Select(s => s.Code).ToList(),
+            Active = employee.Active,
         });
     }
 
