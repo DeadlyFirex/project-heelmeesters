@@ -19,7 +19,7 @@ public class LoginPage
     // ---- Locators ----
     private By Email => By.Id("email");
     private By Password => By.Id("password");
-    private By SubmitButton => By.CssSelector("button[type='submit']");
+    private By SubmitButton => By.XPath("//button[normalize-space()='Inloggen']");
     private By ErrorMessage => By.CssSelector("div.bg-red-100");
 
     // ---- Navigation ----

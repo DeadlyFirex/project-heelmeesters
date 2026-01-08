@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "Client\\project_heelmeesters.Client.esproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "project_heelmeesters.Server.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
