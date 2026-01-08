@@ -41,10 +41,10 @@ function redirectByRole(role: RegisterRole, router: ReturnType<typeof useRouter>
 
 function mapGender(gender: string): number {
   switch (gender) {
-    case 'Man': return 1;     // Male
-    case 'Vrouw': return 2;   // Female
-    case 'Anders': return 3;  // Weird
-    default: return 0;        // of throw Error
+    case 'Man': return 1;
+    case 'Vrouw': return 2;
+    case 'Anders': return 3;
+    default: return 0;
   }
 }
 
@@ -127,7 +127,11 @@ export function useRegister() {
         ? '/auth/register'
         : '/auth/employee/register'
 
+        console.log(form)
+
     const payload = buildPayload(form, role.value, selectedDoctor.value, selectedInsurer.value)
+
+    console.log(payload)
 
     try {
       const res = await http.post<RegisterResponse>(endpoint, payload)
