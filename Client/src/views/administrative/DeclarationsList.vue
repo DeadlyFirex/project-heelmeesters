@@ -44,9 +44,11 @@
               <td>{{ patient[d.patientId]?.email }}</td>
 
               <td class="p-3 text-gray-600 text-center">
-                <div>{{ formatDateTime(Appointments[d.appointmentId]?.startTime) }}</div>
-                <div v-if="declarationLines[d.id]?.length" class="text-xs text-gray-400 mt-1">
-                  <div v-for="line in declarationLines[d.id]" :key="line.id">
+                <div>
+                  {{ formatDateTime(appointments?.[d.appointmentId]?.startTime) }}
+                </div>
+                <div v-if="declarationLines?.[d.id]?.length"" class="text-xs text-gray-400 mt-1">
+                  <div v-for="line in declarationLines?.[d.id] ?? []" :key="line.id">>
                     Behandeling: {{ treatments[line.treatmentId]?.description ?? '-' }}
                   </div>
                 </div>
@@ -98,7 +100,7 @@
   const {
     declarations,
     declarationLines,
-    Appointments,
+    appointments,
     treatments,
     patient,
     specialist,
