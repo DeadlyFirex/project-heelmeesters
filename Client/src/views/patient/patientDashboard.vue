@@ -37,7 +37,7 @@
             <th class="px-4 py-2 text-left">Specialist</th>
             <th class="px-4 py-2 text-left">Datum</th>
             <th class="px-4 py-2 text-left">Tijd</th>
-            <th class="px-4 py-2 text-left"></th>
+            <th class="px-4 py-2 text-left">Acties</th>
           </tr>
           </thead>
           <tbody>
