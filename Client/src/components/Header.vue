@@ -32,7 +32,7 @@
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
-          @click="$router.push('/patient/agenda')">
+          @click="$router.push('/agenda')">
           Mijn agenda
         </ButtonNavigation>
 

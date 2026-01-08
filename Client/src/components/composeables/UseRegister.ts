@@ -14,6 +14,7 @@ function buildPayload(form: RegisterForm, role: RegisterRole, selectedDoctor: nu
     lastName: form.lastName,
     email: form.email,
     password: form.password,
+    confirmPassword: form.confirmPassword,
     gender: mapGender(form.gender)
   }
 
@@ -53,7 +54,7 @@ export function useRegister() {
     form.lastName = ''
     form.email = ''
     form.password = ''
-    form.confirm_password = ''
+    form.confirmPassword = ''
     form.dateOfBirth = ''
     form.gender = ''
     form.bigNumber = ''
@@ -68,7 +69,7 @@ export function useRegister() {
     lastName: '',
     email: '',
     password: '',
-    confirm_password: '',
+    confirmPassword: '',
     dateOfBirth: '',
     gender: '',
     bigNumber: ''

@@ -50,8 +50,8 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true }
   },
   {
-    path: '/patient/agenda',
-    name: 'patient-agenda',
+    path: '/agenda',
+    name: 'agenda',
     component: Agenda,
     meta: { requiresAuth: true }
   },

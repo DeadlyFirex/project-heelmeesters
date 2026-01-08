@@ -49,8 +49,8 @@ export function validateRegister(
   }
 
   // Bevestig wachtwoord
-  if (form.password !== form.confirm_password) {
-    errors.confirm_password = 'Wachtwoorden komen niet overeen.';
+  if (form.password !== form.confirmPassword) {
+    errors.confirmPassword = 'Wachtwoorden komen niet overeen.';
   }
 
   // Geslacht

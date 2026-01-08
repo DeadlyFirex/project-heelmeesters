@@ -6,10 +6,10 @@ export interface Appointment {
   patientId: number
   specialistId: number
   referralId: number
-  startTime: string
-  endTime: string
+  startTime: Date
+  endTime: Date
   remark?: string
-  result?: string
+  result?: string | null
   specialist?: Specialist
   referral?: Referral
 }
