@@ -9,7 +9,7 @@
 </script>
 
 <template>
-  <header class="bg-red-700 text-white p-4 border-b-4 border-red-800">
+  <header class="bg-red-700 text-white p-4 border-b-4 border-red-800" role="banner" aria-label="Hoofdnavigatie">
     <div class="flex items-center justify-between w-full">
       <div class="flex items-center gap-6">
         <img 
@@ -23,27 +23,27 @@
         </h1>
       </div>
 
-      <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit">
+      <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit" aria-label="Navigatie menu">
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
-          @click="$router.push('/patient/dashboard')">
+          @click="$router.push('/patient/dashboard')" aria-label="Ga naar mijn dashboard">
             Dashboard
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
-          @click="$router.push('/agenda')">
+          @click="$router.push('/agenda')" aria-label="Ga naar mijn agenda">
           Mijn agenda
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
-          @click="$router.push('/appointments/create')">
+          @click="$router.push('/appointments/create')" aria-label="Ga naar da afspraakaanmaak pagina">
             Afspraak maken
         </ButtonNavigation>
       </nav>
 
-      <ButtonLogOut>Log uit</ButtonLogOut>
+      <ButtonLogOut aria-label="Uitloggen">Log uit</ButtonLogOut>
     </div>
   </header>
 </template>

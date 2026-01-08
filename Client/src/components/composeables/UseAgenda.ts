@@ -29,6 +29,7 @@ export function useAgenda(){
     slotMinTime: "08:00:00",
     slotMaxTime: "20:00:00",
     nowIndicator: true,
+    eventInteractive: true,
     eventClick: function(info: EventClickArg){
         selectedEvent.value = {
         title: info.event.title,
