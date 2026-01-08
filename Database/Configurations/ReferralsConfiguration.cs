@@ -14,20 +14,20 @@ public class ReferralsConfiguration : IEntityTypeConfiguration<Referral>
             .HasOne(r => r.Patient)
             .WithMany(p => p.Referrals)
             .HasForeignKey(rp => rp.PatientId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
 
         // Referrals -> Employees
         builder
             .HasOne(u => u.GeneralPractitioner)
             .WithMany(r => r.Referrals)
             .HasForeignKey(ur => ur.GeneralPractitionerId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
 
         // Referrals -> Treatments
         builder
             .HasOne(r => r.Treatment)
             .WithMany(t => t.Referrals)
             .HasForeignKey(rt => rt.TreatmentId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

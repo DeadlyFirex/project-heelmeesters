@@ -42,9 +42,17 @@ export function usePatient() {
     if (!appointmentToCancel.value?.id) return
     try {
       isCancelling.value = true
-      // Use the backend DELETE route: DELETE /appointment/{id}
       await http.del(`/appointment/${appointmentToCancel.value.id}`)
       appointments.value = appointments.value.filter(a => a.id !== appointmentToCancel.value!.id)
+
+      // refresh refferals
+      try {
+        const referralsResponse = await http.get('/referral/own')
+        localStorage.setItem('referrals', JSON.stringify(referralsResponse.data ?? []))
+      } catch (e) {
+        console.error('Error refreshing referrals:', e)
+      }
+
       closeCancelModal()
       notify('Afspraak geannuleerd.')
     } catch (err) {
