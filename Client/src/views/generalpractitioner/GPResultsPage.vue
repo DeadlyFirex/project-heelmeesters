@@ -25,7 +25,9 @@
              class="bg-white p-6 rounded-xl shadow">
           <div class="flex justify-between items-center mb-2">
             <h2 class="font-semibold text-gray-800">
-              Consult bij specialist #{{ result.specialistId }}
+              Consult bij
+              {{ specialistsById[result.specialistId]?.firstName }}
+              {{ specialistsById[result.specialistId]?.lastName }}
             </h2>
             <span class="text-sm text-gray-500">
               {{ formatDate(result.startTime) }}
@@ -55,7 +57,8 @@
     results,
     hasAccess,
     isLoading,
-    formatDate
+    formatDate,
+    specialistsById
   } = useResults()
 </script>
 
