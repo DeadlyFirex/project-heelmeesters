@@ -1,8 +1,8 @@
-export interface Patient {
+﻿export type Patient = {
   id: number
   firstName: string
   lastName: string
-  email: string
-  gender: number
-  dateOfBirth: string
+  dateOfBirth?: string
+  insurerId?: number
+  gender?: number
 }

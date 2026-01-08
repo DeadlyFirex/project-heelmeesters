@@ -1,4 +1,6 @@
-export interface Specialist {
+﻿export type Specialist = {
   id: number
-  name: string
+  firstName: string
+  lastName: string
 }
+

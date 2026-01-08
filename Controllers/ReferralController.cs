@@ -142,6 +142,7 @@ public class ReferralController : ControllerBase
     public async Task<ActionResult<IEnumerable<ReferralFetchResponse>>> GetReferrals()
     {
         return Ok(await _context.Referral
+            .Include(r => r.Appointment)
             .Select(r => new ReferralFetchResponse
             {
                 Id = r.Id,
@@ -173,6 +174,7 @@ public class ReferralController : ControllerBase
         if (user.Roles.Any(r => r.Id == (int) UserRoleEnum.Patient))
         {
             var referralsUnused = await _context.Referral
+                .Include(r => r.Appointment)
                 .Where(r => r.PatientId == user.Patient!.Id)
                 .Select(r => new ReferralFetchResponse
                 {
@@ -191,6 +193,7 @@ public class ReferralController : ControllerBase
         if (user.Roles.Any(r => r.Id == (int) UserRoleEnum.Gp))
         {
             var referralsGp = await _context.Referral
+                .Include(r => r.Appointment)
                 .Where(r => r.GeneralPractitionerId == user.Employee!.Id)
                 .Select(r => new ReferralFetchResponse
                 {
@@ -228,6 +231,7 @@ public class ReferralController : ControllerBase
         if (user.Roles.Any(r => r.Id == (int) UserRoleEnum.Patient))
         {
             var referralsUnused = await _context.Referral
+                .Include(r => r.Appointment)
                 .Where(r => r.PatientId == user.Patient!.Id)
                 .Where(r => r.CreatedAt >= cutoffDate)
                 .Select(r => new ReferralFetchResponse
@@ -247,6 +251,7 @@ public class ReferralController : ControllerBase
         if (user.Roles.Any(r => r.Id == (int) UserRoleEnum.Gp))
         {
             var referralsGp = await _context.Referral
+                .Include(r => r.Appointment)
                 .Where(r => r.GeneralPractitionerId == user.Employee!.Id)
                 .Where(r => r.CreatedAt >= cutoffDate)
                 .Select(r => new ReferralFetchResponse

@@ -116,6 +116,10 @@ using (var scope = app.Services.CreateScope())
         }
         catch (Exception ex)
         {
+            if (attempts == maxRetries - 1)
+            {
+                Console.WriteLine("Max migration attempts reached.");
+            }
             Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
             Thread.Sleep(delay);
         }
