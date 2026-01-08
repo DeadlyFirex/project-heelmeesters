@@ -432,6 +432,15 @@
     "Email": "admin@admin.com",
     "Gender": 1,
     "PasswordHash": "scy4OA/dIQpMcTSq5AGSZg==.XQfr0rFf5AzbHiVHciYNNDZbGdk7TYQ0Hb8F2oBNriM=",
-    "Roles": [5]
+    "Roles": [ 5 ]
+  },
+  {
+    "Id": 49,
+    "FirstName": "Josephine",
+    "LastName": "Dalstra",
+    "Email": "specialist12@specialist.com",
+    "Gender": 2,
+    "PasswordHash": "XycPLgUcYyJdCoWE7fDL0w==.liXvtKfxHZoTipA3rjRG8FA5w89oGSxfKUjlmdKP/JQ=",
+    "Roles": [ 3 ]
   }
 ]
