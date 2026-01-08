@@ -1,12 +1,6 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Administratie">
-
-      <ButtonNavigation type="button"
-                        @click="$router.push('/administrative/declarations')">
-        Declaraties
-      </ButtonNavigation>
-    </Header>
+    <Header title="Administratie"></Header>
 
     <main class="p-6">
       <h2 class="text-xl font-semibold mb-2">

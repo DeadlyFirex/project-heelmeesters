@@ -23,23 +23,28 @@
         </h1>
       </div>
 
-      <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit">
+      <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit justify-start min-w-[60vw]">
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
-          type="button"
-          @click="$router.push('/patient/dashboard')">
-            Dashboard
+                          type="button"
+                          @click="$router.push('/patient/dashboard')">
+          Dashboard
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
-          type="button"
-          @click="$router.push('/patient/agenda')">
+                          type="button"
+                          @click="$router.push('/patient/agenda')">
           Mijn agenda
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
-          type="button"
-          @click="$router.push('/appointments/create')">
-            Afspraak maken
+                          type="button"
+                          @click="$router.push('/appointments/create')">
+          Afspraak maken
+        </ButtonNavigation>
+
+        <ButtonNavigation type="button"
+                          @click="$router.push('/administrative/declarations')">
+          Declaraties
         </ButtonNavigation>
       </nav>
 

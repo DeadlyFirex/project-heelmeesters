@@ -44,10 +44,10 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
 }
 
-var insurerServiceUrl = builder.Configuration.GetSection("InsurerService")["BaseUrl"];
+var downstreamServiceUrl = builder.Configuration.GetSection("DownstreamService")["BaseUrl"];
 builder.Services.AddHttpClient<IDeclarationService, DeclarationService>(client =>
 {
-    client.BaseAddress = new Uri(insurerServiceUrl ?? throw new InvalidOperationException("Insurer service URL not configured."));
+    client.BaseAddress = new Uri(downstreamServiceUrl ?? throw new InvalidOperationException("Insurer service URL not configured."));
 });
 
 // Retrieve the connection string from environment variable

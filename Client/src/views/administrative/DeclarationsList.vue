@@ -7,11 +7,9 @@
 
         <h1 class="text-2xl font-bold text-gray-800 text-right">Declaraties</h1>
 
-        <button type="button"
-                class="inline-block w-fit px-6 py-2 bg-white !text-black border border-black rounded-xl font-semibold transition-all hover:bg-[#7f1d1d] hover:!text-white hover:ring-4 hover:ring-black/10"
-                @click="router.push('/administrative/dashboard')">
-          Ga terug
-        </button>
+        <ButtonBack class="float-right !mb-2.5"
+                    @click="router.push('/administrative/dashboard')">
+        </ButtonBack>
 
       </div>
 
@@ -94,6 +92,7 @@
   import Header from '@/components/Header.vue'
   import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue'
   import { useDeclaration } from '@/components/composeables/UseDeclarations.ts'
+  import ButtonBack from '@/components/Buttons/ButtonBack.vue' 
 
   const router = useRouter()
 
@@ -113,10 +112,3 @@
   } = useDeclaration()
 
 </script>
-
-<style scoped>
-
-  td {
-    text-align:center;
-  }
-</style>

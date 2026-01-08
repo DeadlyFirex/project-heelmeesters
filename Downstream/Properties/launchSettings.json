@@ -6,7 +6,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "InsurerService": "https://localhost:64998;http://localhost:57748"
+      "DownstreamService": "https://localhost:64998;http://localhost:57748"
     }
   }
 }

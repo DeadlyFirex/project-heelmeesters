@@ -47,7 +47,6 @@ public class DeclarationController : ControllerBase
                 InsurerId = d.InsurerId,
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
-
                 Lines = new List<DeclarationLineResponse>()
             })
             .FirstOrDefaultAsync();
@@ -72,10 +71,6 @@ public class DeclarationController : ControllerBase
     public async Task<ActionResult<IEnumerable<DeclarationFetchResponse>>> GetDeclarations()
     {
         var declarations = await _context.Declaration
-            .Include(d => d.Patient).ThenInclude(p => p.User)
-            .Include(d => d.Appointment)
-            .Include(d => d.Specialist).ThenInclude(e => e.User)
-            .Include(d => d.Insurer)
             .Select(d => new DeclarationFetchResponse
             {
                 Id = d.Id,
@@ -85,7 +80,7 @@ public class DeclarationController : ControllerBase
                 InsurerId = d.InsurerId,
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
-                Lines = new List<DeclarationLineResponse>()
+
             })
             .ToListAsync();
 
@@ -145,8 +140,8 @@ public class DeclarationController : ControllerBase
     /// </returns>
     [HttpPost]
     [Route("{id:int}/submit")]
-    //[Authorize]
-    public async Task<IActionResult> SubmitDeclaration([FromRoute] int id)
+    [Authorize]
+    public async Task<ActionResult<DeclarationSubmissionResponse>> SubmitDeclaration([FromRoute] int id)
     {
         var declaration = await _context.Declaration
             .Include(d => d.Lines)
@@ -160,7 +155,7 @@ public class DeclarationController : ControllerBase
         if (declaration.SubmittedAt != null)
             return BadRequest("Declaration already submitted.");
 
-        var submittedLines = new List<DeclarationLineSubmissionResponse >();
+        var submittedLines = new List<DeclarationLineSubmissionResponse>();
 
         foreach (var line in declaration.Lines)
         {
@@ -198,7 +193,7 @@ public class DeclarationController : ControllerBase
 
         return Ok(new DeclarationSubmissionResponse
         {
-            DeclarationId = id,
+            Id = id,
             Status = "Submitted",
             Lines = submittedLines
         });
