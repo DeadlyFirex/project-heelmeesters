@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿﻿using System.ComponentModel.DataAnnotations;
+using project_heelmeesters.Server.Models.Enums;
 
 namespace project_heelmeesters.Server.Database.Models;
 
@@ -30,6 +31,9 @@ public class Appointment
 
     [MaxLength(1000)]
     public string? Result { get; set; } = string.Empty;
+
+    [Required]
+    public AppointmentStatusEnum Status { get; set; } = AppointmentStatusEnum.Pending;
 
     public ICollection<Declaration> Declarations { get; set; } = new HashSet<Declaration>();
 }

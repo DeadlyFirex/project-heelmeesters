@@ -1,4 +1,6 @@
-﻿namespace project_heelmeesters.Server.Models.Response;
+﻿﻿using project_heelmeesters.Server.Models.Enums;
+
+namespace project_heelmeesters.Server.Models.Response;
 
 public class AppointmentFetchResponse
 {
@@ -10,4 +12,5 @@ public class AppointmentFetchResponse
     public required DateTime EndTime { get; set; }
     public required string? Remark { get; set; }
     public required string? Result { get; set; }
+    public required AppointmentStatusEnum Status { get; set; }
 }

@@ -16,6 +16,7 @@ import PatientDashboard from '@/views/patient/patientDashboard.vue'
 // Specialist
 import SpecialistDashboard from '@/views/Specialist/SpecialistDashboard.vue'
 import SpecialistAgenda from '@/views/Specialist/agendaView.vue'
+import AppointmentDetailView from '@/views/Specialist/AppointmentDetailView.vue'
 import TreatmentsView from '@/views/Specialist/treatmentsView.vue'
 import DossiersView from '@/views/Specialist/dossiersView.vue'
 
@@ -81,6 +82,12 @@ const routes: Array<RouteRecordRaw> = [
     path: '/specialist/agenda',
     name: 'specialist-agenda',
     component: SpecialistAgenda,
+    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+  },
+  {
+    path: '/specialist/appointment/:appointmentId',
+    name: 'specialist-appointment-detail',
+    component: AppointmentDetailView,
     meta: { requiresAuth: true, requiredRole: 'Specialist' }
   },
   {

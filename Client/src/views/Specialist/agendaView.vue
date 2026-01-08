@@ -1,21 +1,22 @@
 ﻿<template>
-  <div class="view-container">
-    <p>Hier komt straks de volledige functionaliteit voor de specialisten agenda</p>
-    <router-link to="/specialist/dashboard">Terug naar Dashboard</router-link>
+  <div class="agenda-container">
+    <h1>Mijn Agenda</h1>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'AgendaView'
-}
+<script setup lang="ts">
 </script>
 
 <style scoped>
-.view-container {
-  padding: 40px;
-  text-align: center;
-  border: 1px dashed #42b983;
-  margin: 20px;
+.agenda-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+h1 {
+  color: #333;
+  font-size: 2em;
+  margin-bottom: 20px;
 }
 </style>

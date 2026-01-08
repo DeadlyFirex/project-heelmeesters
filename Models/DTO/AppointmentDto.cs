@@ -1,3 +1,5 @@
+using project_heelmeesters.Server.Models.Enums;
+
 namespace project_heelmeesters.Server.Models.DTO;
 
 public class AppointmentDto
@@ -10,5 +12,6 @@ public class AppointmentDto
     public required DateTime EndTime { get; set; }
     public string? Remark { get; set; }
     public string? Result { get; set; } = string.Empty;
+    public AppointmentStatusEnum Status { get; set; }
 
 }
