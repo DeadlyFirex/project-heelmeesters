@@ -4,25 +4,21 @@
 
     <main class="flex-grow p-6 w-full max-w-4xl mx-auto space-y-6">
 
-      <!-- Terugknop -->
       <button type="button"
               @click="$router.push('/generalpractitioner/patients')"
               class="px-4 py-2 text-sm font-semibold bg-red-800 text-white rounded-full hover:bg-red-700 transition-colors">
         Terug naar patiënten
       </button>
 
-      <!-- Titel -->
       <h1 class="text-3xl font-bold text-gray-800">
         Onderzoeksresultaten
       </h1>
 
-      <!-- Geen toegang -->
       <div v-if="!hasAccess"
            class="bg-red-50 border border-red-200 text-red-700 p-6 rounded-xl">
         U heeft geen toegang tot deze gegevens
       </div>
 
-      <!-- Resultaten -->
       <div v-else class="space-y-4">
         <div v-for="result in results"
              :key="result.id"
@@ -52,40 +48,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRoute } from 'vue-router'
-import Header from '../../components/Header.vue'
+  import Header from '../../components/Header.vue'
+  import { useResults } from '@/components/composeables/UseResults'
 
-const route = useRoute()
-const patientId = Number(route.params.id)
-
-/**
- * TEMP: toegangscontrole (dummy)
- * later vervangen door backend check behandelrelatie
- */
-const hasAccess = ref(true)
-
-/**
- * TEMP: dummy onderzoeksresultaten (appointments)
- */
-const results = ref([
-  {
-    id: 1,
-    patientId,
-    specialistId: 37,
-    startTime: '2025-10-20T09:00:00',
-    result: 'Consult afgerond, aanvullend onderzoek aanbevolen.'
-  },
-  {
-    id: 2,
-    patientId,
-    specialistId: 12,
-    startTime: '2025-11-05T14:30:00',
-    result: 'MRI-scan toont geen afwijkingen.'
-  }
-])
-
-function formatDate(date: string) {
-  return new Date(date).toLocaleDateString('nl-NL')
-}
+  const {
+    results,
+    hasAccess,
+    isLoading,
+    formatDate
+  } = useResults()
 </script>
+
