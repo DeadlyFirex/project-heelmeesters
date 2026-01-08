@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router'
 import http from '@/services/http'
 import type { Appointment } from '@/types/appointment'
 import type { Employee } from '@/types/employee'
+import type { Patient } from '@/types/patient'
 
 export function useResults() {
   const route = useRoute()
@@ -13,6 +14,11 @@ export function useResults() {
   const hasAccess = ref(true)
   const isLoading = ref(false)
 
+  async function checkAccess(): Promise<boolean> {
+    const { data } = await http.get<Patient[]>('/employee/own/patients')
+    return data.some(p => p.id === patientId)
+  }
+
   function formatDate(date: string) {
     return new Date(date).toLocaleDateString('nl-NL')
   }
@@ -21,6 +27,13 @@ export function useResults() {
     isLoading.value = true
 
     try {
+      const allowed = await checkAccess()
+
+      if (!allowed) {
+        hasAccess.value = false
+        return
+      }
+
       const { data } = await http.get<Appointment[]>(
         `/appointment/filter-by/patient/${patientId}`
       )
