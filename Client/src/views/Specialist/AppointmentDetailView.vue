@@ -1,7 +1,9 @@
 ﻿<template>
+  <Header title="Afspraak afronden" :showNavigation="false" :showLogout="false" />
+
   <div class="appointment-detail-container">
-    <div class="header">
-      <h1>Afspraak Details</h1>
+    <div class="back-row">
+      <button class="btn-back" @click="goBack">← Terug</button>
     </div>
 
     <div v-if="loading" class="loading">
@@ -13,7 +15,14 @@
     </div>
 
     <div v-else class="appointment-content">
-      <div class="appointment-details">
+      <div class="appointment-details" :class="{ completed: isCompleted }">
+        <div class="status-row">
+          <span class="status-label">Afgerond:</span>
+          <span :class="['status-badge', isCompleted ? 'badge-completed' : 'badge-pending']">
+            {{ isCompleted ? 'Ja' : 'Nee' }}
+          </span>
+        </div>
+
         <div class="detail-section">
           <h2>Patiënt Informatie</h2>
           <div class="detail-row">
@@ -74,7 +83,7 @@
         <button
           class="btn-complete"
           @click="completeAppointment"
-          :disabled="isSubmitting"
+          :disabled="isSubmitting || !completeForm.result.trim()"
         >
           {{ isSubmitting ? 'Bezig met afronden...' : 'Afronden' }}
         </button>
@@ -84,12 +93,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import Header from '@/components/Header.vue'
+import { ref, onMounted, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import appointmentService from '../../services/appointmentService'
 import type { Appointment } from '../../types/appointment'
 
 const route = useRoute()
+const router = useRouter()
 const appointmentId = Number(route.params.appointmentId)
 
 const appointment = ref<Appointment | null>(null)
@@ -106,6 +117,7 @@ onMounted(async () => {
   try {
     console.log(`Loading appointment with ID: ${appointmentId}`)
     appointment.value = await appointmentService.getAppointmentById(appointmentId)
+    completeForm.value.result = appointment.value?.result ?? ''
     console.log('Appointment loaded:', appointment.value)
   } catch (error: any) {
     console.error('Fout bij ophalen afspraak:', error)
@@ -134,22 +146,36 @@ const formatTime = (dateString: string): string => {
   })
 }
 
+const goBack = () => {
+  router.back()
+}
+
+const isCompleted = computed(() => !!appointment.value?.result?.trim())
+
 const completeAppointment = async () => {
   resultError.value = ''
   successMessage.value = ''
   isSubmitting.value = true
 
   try {
+    const trimmedResult = completeForm.value.result.trim()
+
+    if (!trimmedResult) {
+      resultError.value = 'Notitie is verplicht om af te ronden.'
+      return
+    }
+
     if (!appointment.value) {
       throw new Error('Afspraak niet geladen')
     }
 
     await appointmentService.completeAppointment(appointment.value.id, {
-      result: completeForm.value.result || undefined
+      result: trimmedResult
     })
 
+    appointment.value.result = trimmedResult
+    completeForm.value.result = trimmedResult
     successMessage.value = 'Afspraak succesvol afgerond!'
-    completeForm.value.result = ''
   } catch (error: any) {
     console.error('Fout bij afronden afspraak:', error)
     resultError.value = error.response?.data?.error || 'Er is een fout opgetreden bij het afronden van de afspraak.'
@@ -164,6 +190,31 @@ const completeAppointment = async () => {
   max-width: 900px;
   margin: 0 auto;
   padding: 20px;
+}
+
+.back-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 12px;
+}
+
+.btn-back {
+  padding: 8px 14px;
+  background-color: #f0f0f0;
+  color: #333;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.btn-back:hover {
+  background-color: #e6e6e6;
+}
+
+.btn-back:active {
+  transform: translateY(1px);
 }
 
 .header {
@@ -201,6 +252,43 @@ const completeAppointment = async () => {
   border-radius: 8px;
   padding: 30px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.appointment-details.completed {
+  border-color: #4ade80;
+  box-shadow: 0 4px 10px rgba(74, 222, 128, 0.25);
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.status-label {
+  font-weight: 700;
+  color: #333;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95em;
+  border: 1px solid transparent;
+}
+
+.badge-completed {
+  background-color: #dcfce7;
+  color: #166534;
+  border-color: #4ade80;
+}
+
+.badge-pending {
+  background-color: #f3f4f6;
+  color: #374151;
+  border-color: #d1d5db;
 }
 
 .detail-section {
@@ -320,4 +408,3 @@ const completeAppointment = async () => {
   cursor: not-allowed;
 }
 </style>
-

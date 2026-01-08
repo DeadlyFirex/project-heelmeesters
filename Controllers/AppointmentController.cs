@@ -256,6 +256,11 @@ public class AppointmentController : ControllerBase
         [FromRoute] int appointmentId,
         [FromBody] AppointmentCompleteForm dto)
     {
+        if (string.IsNullOrWhiteSpace(dto.Result))
+        {
+            return BadRequest(new { error = "Result is required to complete the appointment." });
+        }
+
         var appointment = await _context.Appointment
             .FirstOrDefaultAsync(a => a.Id == appointmentId);
 
