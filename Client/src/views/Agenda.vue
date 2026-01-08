@@ -10,7 +10,7 @@
 </script>
 
 <template>
-  <Header title="Patiënt" :roles="user.roles"></Header>
+  <Header v-if="user.roles?.includes('PAT')" title="Patiënt" :roles="user.roles"></Header>
 
   <main class="w-screen flex flex-col items-center p-6">
     <div class="w-full max-w-5xl relative">
@@ -37,5 +37,5 @@
 </template>
 
 <style>
-@import "../assets/agenda.css";
+  @import "../assets/agenda.css";
 </style>

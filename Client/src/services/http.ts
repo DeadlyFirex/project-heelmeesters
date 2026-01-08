@@ -1,7 +1,7 @@
 import axios, { type AxiosRequestConfig } from 'axios'
 
 const http = axios.create({
-  baseURL: 'https://acc.team-h.atd.avans.nl/api',
+  baseURL: 'https://localhost:8080',
   headers: {
     'Content-Type': 'application/json'
   }
