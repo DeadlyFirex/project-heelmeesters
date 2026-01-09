@@ -9,18 +9,18 @@ using System.Text;
 
 namespace project_heelmeesters.Tests.UI.Pages;
 
-public class PatientAgendaPage
+public class AgendaPage
 {
     private readonly IWebDriver _driver;
     private readonly WebDriverWait _wait;
 
-    public PatientAgendaPage(IWebDriver driver)
+    public AgendaPage(IWebDriver driver)
     {
         _driver = driver;
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/patient/agenda";
+    public string Url => "http://localhost:55050/agenda";
 
     // ---- Locators ----
     private By Agenda => By.Id("agenda");
@@ -30,7 +30,7 @@ public class PatientAgendaPage
     private By WeekHeaderCells => By.CssSelector("th[role='columnheader'][data-date]");  // find header cells with dates
 
     // ---- Navigation ----
-    public PatientAgendaPage GoTo()
+    public AgendaPage GoTo()
     {
         _driver.Navigate().GoToUrl(Url);
         WaitUntilVisible(Agenda);
@@ -38,7 +38,7 @@ public class PatientAgendaPage
     }
 
     // ---- Interactions ----
-    public PatientAgendaPage WeekForward()
+    public AgendaPage WeekForward()
     {
         var before = GetHeaderDates();
         _driver.FindElement(WeekForwardButton).Click();
@@ -48,7 +48,7 @@ public class PatientAgendaPage
         return this;
     }
 
-    public PatientAgendaPage WeekBackward()
+    public AgendaPage WeekBackward()
     {
         var before = GetHeaderDates();
         _driver.FindElement(WeekBackwardButton).Click();
@@ -58,7 +58,7 @@ public class PatientAgendaPage
         return this;
     }
 
-    public PatientAgendaPage SelectAppointment(string isoDate, string timeRange)
+    public AgendaPage SelectAppointment(string isoDate, string timeRange)
     {
         var appts = GetAppointments();
         var match = appts.FirstOrDefault(e =>
