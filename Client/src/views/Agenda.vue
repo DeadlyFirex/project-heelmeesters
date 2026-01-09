@@ -18,6 +18,7 @@
       <FullCalendar :options="calendarOptions" />
 
       <EventToast
+        id="selectedEvent"
         v-if="selectedEvent"
         class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
         :title="selectedEvent.title"
@@ -30,6 +31,7 @@
     </div>
 
     <div
+      id="error-message-no-appointments"
       v-if="!hasEvents"
       class="mt-4 text-center text-gray-500 font-semibold text-lg w-full max-w-5xl">
         Geen afspraken beschikbaar
