@@ -22,7 +22,7 @@
     <img src="@/assets/logoheelmeesters.png" alt="De Zachte Heelmeesters" class="h-32 mb-12" />
 
     <!-- Titel -->
-    <h1 class="text-5xl font-extrabold text-red-900 mb-8 text-center drop-shadow-md">
+    <h1 id="403" class="text-5xl font-extrabold text-red-900 mb-8 text-center drop-shadow-md">
       403 - Forbidden
     </h1>
 

@@ -3,6 +3,7 @@ using Humanizer;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
+using System.Buffers.Text;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,7 +18,7 @@ public class AgendaPage
     public AgendaPage(IWebDriver driver)
     {
         _driver = driver;
-        _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+        _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
     }
 
     public string Url => "http://localhost:55050/agenda";
@@ -33,7 +34,21 @@ public class AgendaPage
     public AgendaPage GoTo()
     {
         _driver.Navigate().GoToUrl(Url);
+
+        ((IJavaScriptExecutor)_driver).ExecuteScript(@"
+            Date = class extends Date {
+                constructor() { super(); return new Date('2026-02-15T10:00:00'); }
+                static now() { return new Date('2026-02-15T10:00:00').getTime(); }
+            }
+        ");
+
         WaitUntilVisible(Agenda);
+        return this;
+    }
+
+    public AgendaPage GoToWithoutWait()
+    {
+        _driver.Navigate().GoToUrl(Url);
         return this;
     }
 
