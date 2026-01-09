@@ -295,8 +295,8 @@ public class AppointmentController : ControllerBase
 
     if (dto.StartTime < DateTime.Now)
         return BadRequest(new { error = "Appointment must be in the future." });
-    if (dto.StartTime > DateTime.Now.AddYears(1))
-        return BadRequest(new { error = "Appointment date too far in the future." });
+    if (dto.StartTime > DateTime.Now.AddMonths(6))
+        return BadRequest(new { error = "Appointment date cannot be further than 6 months in the future." });
     
     // Check if new time is the same as current time
     if (appointment.StartTime == dto.StartTime)
