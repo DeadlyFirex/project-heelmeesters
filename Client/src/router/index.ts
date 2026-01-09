@@ -4,6 +4,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import LandingPage from '@/views/Landingpage.vue'
 import LoginPage from '@/views/Login.vue'
 import RegisterPage from '@/views/Register.vue'
+import ForbiddenPage from '@/views/Auth/ForbiddenPage.vue'
 
 // General
 import Dashboard from '@/views/Auth/AuthDashboard.vue'
@@ -41,6 +42,11 @@ const routes: Array<RouteRecordRaw> = [
     name: 'register',
     component: RegisterPage
   },
+  {
+    path: '/forbidden',
+    name: '403',
+    component: ForbiddenPage
+  },
 
   /* ---------- General ---------- */
   {
@@ -53,21 +59,27 @@ const routes: Array<RouteRecordRaw> = [
     path: '/agenda',
     name: 'agenda',
     component: Agenda,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiredRoles: ['PAT', 'SPEC'] }
   },
 
-  /* ---------- Appointments ---------- */
+  /* ---------- Patient ---------- */
+  {
+    path: '/patient/dashboard',
+    name: 'patient-dashboard',
+    component: PatientDashboard,
+    meta: { requiresAuth: true, requiredRoles: ['PAT'] }
+  },
   {
     path: '/appointments/create',
     name: 'appointment-create',
     component: AppointmentCreate,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiredRoles: ['PAT'] }
   },
   {
     path: '/appointments/confirm',
     name: 'appointment-confirm',
     component: AppointmentsConfirm,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiredRoles: ['PAT'] }
   },
 
   /* ---------- Specialist ---------- */
@@ -75,25 +87,25 @@ const routes: Array<RouteRecordRaw> = [
     path: '/specialist/dashboard',
     name: 'specialist-dashboard',
     component: SpecialistDashboard,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'] }
   },
   {
     path: '/specialist/agenda',
     name: 'specialist-agenda',
     component: SpecialistAgenda,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'] }
   },
   {
     path: '/specialist/dossiers',
     name: 'specialist-dossiers',
     component: DossiersView,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'] }
   },
   {
     path: '/specialist/treatments',
     name: 'specialist-treatments',
     component: TreatmentsView,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'] }
   },
 
   /* ---------- General Practitioner ---------- */
@@ -101,30 +113,50 @@ const routes: Array<RouteRecordRaw> = [
     path: '/generalpractitioner/dashboard',
     name: 'generalpractitioner-dashboard',
     component: GpDashboard,
-    meta: { requiresAuth: true, requiredRole: 'GP' }
+    meta: { requiresAuth: true, requiredRoles: ['GP'] }
   },
   {
     path: '/generalpractitioner/referral',
     name: 'generalpractitioner-referral',
     component: ReferralPage,
-    meta: { requiresAuth: true, requiredRole: 'GP' }
+    meta: { requiresAuth: true, requiredRoles: ['GP'] }
   },
     {
     path: '/generalpractitioner/patients',
     name: 'generalpractitioner-patients',
     component: GeneralPractitionerPatientsPage,
-    meta: { requiresAuth: true, requiredRole: 'GP' }
-  },
-  {
-    path: '/patient/dashboard',
-    name: 'patient-dashboard',
-    component: PatientDashboard
+    meta: { requiresAuth: true, requiredRoles: ['GP'] }
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+router.beforeEach((to, from, next) => {
+  const userJSON = localStorage.getItem("user")
+  const user = userJSON ? JSON.parse(userJSON) : null
+
+  // Check if user is logged in
+  if (to.meta.requiresAuth && !user) {
+    return next({ name: 'login' })
+  }
+
+  // Check if user has authorized roles
+  if (to.meta.requiredRoles && user) {
+    const allowedRoles = to.meta.requiredRoles as string[]
+
+    const hasAccess = user.roles.some((role: string) =>
+      allowedRoles.includes(role)
+    )
+
+    if (!hasAccess) {
+      return next({ name: '403' })
+    }
+  }
+
+  next()
 })
 
 export default router

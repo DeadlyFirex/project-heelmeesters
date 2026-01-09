@@ -11,7 +11,7 @@
 
 <template>
   <Header v-if="user.roles?.includes('PAT')" title="Patiënt" :roles="user.roles"></Header>
-  <Header v-else title="Specialist" :roles="user.roles"></Header>
+  <Header v-else-if="user.roles?.includes('SPEC')" title="Specialist" :roles="user.roles"></Header>
 
   <main class="w-screen flex flex-col items-center p-6">
     <div class="w-full max-w-5xl relative" id="agenda">

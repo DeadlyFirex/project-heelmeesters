@@ -13,12 +13,12 @@ public class PatientAgendaTests : BaseTest
 {
 
     // =====================================
-    // TC-HA-02-01-01: General Practitioner can successfully create a referral
+    // TC-SP-02-01-01: Agenda page loads correctly
     // =====================================
     [Fact]
-    public void TC_HA_02_01_01_CreateReferral_ValidInputs_ShouldSucceed()
+    public void TC_SP_02_01_01_Agenda_page_loads_correctly()
     {
-        // login as GP
+        // login as Patient
         var login = new LoginPage(Driver);
         login.GoTo()
              .EnterEmail("patient1@patient.com")
