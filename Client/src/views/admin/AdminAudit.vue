@@ -1,52 +1,22 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header v-if="user " title="Admin" :roles="user.roles ?? []" />
+    <Header v-if="user" title="Admin" :roles="user.roles ?? []" />
 
     <main class="p-6">
-      <ButtonBack class="float-right !mb-2.5" @click="router.push('/admin/dashboard')" />
+      <ButtonBack class="float-right !mb-2.5"
+                  @click="router.push('/admin/dashboard')" />
 
-        <div class="bg-white p-4 rounded-t-lg border border-gray-200 flex flex-wrap gap-4 w-[30vw]">
-          <div class="flex-1 min-w-[200px]">
-            <input v-model="searchQuery"
-                   type="text"
-                   placeholder="Zoek in omschrijving..."
-                   class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
+      <AuditFilters v-model:searchQuery="searchQuery"
+                    v-model:selectedType="selectedType"
+                    :uniqueTypes="uniqueTypes"
+                    :formatAuditType="formatAuditType" />
 
-          <div class="w-48">
-            <select v-model="selectedType" class="w-full px-3 py-2 border rounded-md focus:outline-none">
-              <option value="">Alle Actietypes</option>
-              <option v-for="type in uniqueTypes" :key="type" :value="type">
-                {{ formatAuditType(type) }}
-              </option>
-            </select>
-          </div>
-        </div>
-
-        <table class="w-full bg-white border border-gray-200">
-          <thead class="bg-gray-100">
-            <tr>
-              <th @click="toggleSort('createdAt')" class="px-4 py-2 text-left cursor-pointer hover:bg-gray-200 transition">
-                Datum {{ sortKey === 'createdAt' ? (sortOrder === 'asc' ? '▲' : '▼') : '' }}
-              </th>
-              <th @click="toggleSort('typeEnum')" class="px-4 py-2 text-left cursor-pointer hover:bg-gray-200 transition">
-                Actietype {{ sortKey === 'typeEnum' ? (sortOrder === 'asc' ? '▲' : '▼') : '' }}
-              </th>
-              <th class="px-4 py-2 text-left">Omschrijving</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="audit in filteredAndSortedAudits" :key="audit.id" class="border-t hover:bg-gray-50">
-              <td class="px-4 py-2">{{ formatDate(audit.createdAt) }}</td>
-              <td class="px-4 py-2 font-medium">
-                {{ formatAuditType(audit.typeEnum) }}
-              </td>
-              <td class="px-4 py-2">
-                {{ audit.details }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <AuditTable :audits="filteredAndSortedAudits"
+                  :sortKey="sortKey"
+                  :sortOrder="sortOrder"
+                  @sort="toggleSort"
+                  :formatDate="formatDate"
+                  :formatAuditType="formatAuditType" />
     </main>
   </div>
 </template>
@@ -57,6 +27,8 @@
   import Header from '@/components/Header.vue'
   import ButtonBack from '@/components/Buttons/ButtonBack.vue'
   import { useAudit } from '@/components/composeables/UseAudit'
+  import AuditFilters from '@/components/AuditFilters.vue'
+  import AuditTable from '@/components/AuditTable.vue'
   import type { Audit } from '@/types/audit'
 
   const router = useRouter()

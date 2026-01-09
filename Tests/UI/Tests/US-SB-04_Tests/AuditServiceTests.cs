@@ -20,12 +20,8 @@ public class AuditServiceTests
         _auditService = new AuditService(_context);
     }
 
-    // =====================================
-    // TC-SB-04-02
-    // Audittrail bevat verplichte gegevens
-    // =====================================
     [Fact]
-    public async Task LogAsync_ShouldCreateAuditWithRequiredFields()
+    public async Task TC_SB_04_02_Audittrail_bevat_verplichte_gegevens()
     {
         // Arrange
         var userId = 1;

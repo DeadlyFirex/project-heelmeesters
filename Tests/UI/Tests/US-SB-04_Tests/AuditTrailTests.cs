@@ -14,12 +14,8 @@ public class AuditTrailTests : BaseTest
         _audit = new AuditTrailPage(Driver);
     }
 
-    // =========================================================
-    // TC-SB-04-01
-    // Titel: Audittrail kunnen inzien als systeembeheerder
-    // =========================================================
     [Fact]
-    public void AuditTrail_ShouldShowAuditOverview_ForAdmin()
+    public void TC_SB_04_01_Audittrail_kunnen_inzien_als_systeembeheerder()
     {
         // Arrange & Act
         _login.GoTo()
