@@ -68,8 +68,11 @@
               <td class="px-4 py-2">{{ getGender(patient.gender) }}</td>
               <td class="px-4 py-2">{{ getInsurerName(patient.insurerId) }}</td>
               <td class="px-4 py-2">
-                <button @click.stop="goToResults(patient.id)"
-                        class="px-3 py-1 text-xs font-semibold text-white bg-red-800 rounded-full hover:bg-red-700 transition-colors">
+                <button
+                  @click.stop="goToResults(patient.id)"
+                  class="px-3 py-1 text-xs font-semibold text-white bg-red-800 rounded-full hover:bg-red-700 transition-colors"
+                  :data-testid="`btn-view-results-${patient.id}`"
+                >
                   Onderzoeksresultaten bekijken
                 </button>
               </td>

@@ -15,14 +15,16 @@
       </h1>
 
       <div v-if="!hasAccess"
-           class="bg-red-50 border border-red-200 text-red-700 p-6 rounded-xl">
+           class="bg-red-50 border border-red-200 text-red-700 p-6 rounded-xl"
+           data-testid="access-denied">
         U heeft geen toegang tot deze gegevens
       </div>
 
       <div v-else class="space-y-4">
         <div v-for="result in results"
              :key="result.id"
-             class="bg-white p-6 rounded-xl shadow">
+             class="bg-white p-6 rounded-xl shadow"
+             data-testid="result-card">
           <div class="flex justify-between items-center mb-2">
             <h2 class="font-semibold text-gray-800">
               Consult bij
@@ -40,7 +42,8 @@
         </div>
 
         <p v-if="results.length === 0"
-           class="text-gray-500 italic">
+           class="text-gray-500 italic"
+           data-testid="no-results">
           Geen onderzoeksresultaten beschikbaar.
         </p>
       </div>
