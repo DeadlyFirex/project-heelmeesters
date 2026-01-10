@@ -42,7 +42,8 @@
           Afspraak maken
         </ButtonNavigation>
 
-        <ButtonNavigation type="button"
+        <ButtonNavigation v-if="roles && roles.includes('ADT')"
+                          type="button"
                           @click="$router.push('/administrative/declarations')">
           Declaraties
         </ButtonNavigation>

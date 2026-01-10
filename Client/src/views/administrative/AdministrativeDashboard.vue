@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Administratie"></Header>
+    <Header title="Administratie" :roles="['ADT']" />
 
     <main class="p-6">
       <h2 class="text-xl font-semibold mb-2">
