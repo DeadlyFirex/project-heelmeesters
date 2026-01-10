@@ -26,13 +26,21 @@ export function useAppointmentEdit() {
   const maxDateConstraint = new Date();
   maxDateConstraint.setFullYear(currentYear + 2);
 
-  function getDateWeek() {
-    const currentDate = new Date();
-    const startDate = new Date(currentDate.getFullYear(), 0, 1);
-    const days = Math.floor((currentDate.getTime() - startDate.getTime()) / (24 * 60 * 60 * 1000));
-    const dayOfWeek = startDate.getDay();
-    const weekNumber = Math.ceil((days + dayOfWeek) / 7);
-    return weekNumber;
+  // Get the week number of a given date (ISO week date system)
+  function getDateWeek(date = new Date()): number {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+
+    // Set to nearest Thursday (current date + 3 - current day of week)
+    d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+
+    // January 4th is always in week 1
+    const week1 = new Date(d.getFullYear(), 0, 4);
+
+    // Calculate week number
+    return (
+      1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7)
+    );
   }
 
   function getDatesOfWeek(week: number, year: number) {
