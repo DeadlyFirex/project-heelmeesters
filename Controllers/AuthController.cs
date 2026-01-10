@@ -171,7 +171,7 @@ public class AuthController : ControllerBase
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            Gender = (UserGenderEnum)dto.Gender,
+            Gender = (UserGenderEnum) dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
             Roles = new HashSet<UserRole> { role }
         };
@@ -224,7 +224,9 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Login a user (patient or employee).
     /// </summary>
-    /// <param name="form">Object of Class <see cref="UserLoginForm"/></param>
+    /// <param name="form">
+    /// Object of Class <see cref="UserLoginForm"/>
+    /// </param>
     /// <returns>
     ///     <list type="bullet">
     ///         <item>
