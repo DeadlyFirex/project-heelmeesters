@@ -66,14 +66,12 @@ public class AuthController : ControllerBase
                 e.Id == dto.GeneralPractitionerId &&
                 e.Roles.Any(r => r.Id == (int) UserRoleEnum.Gp)
             );
-
         if (generalPractitioner == null)
             return BadRequest(new { error = "Invalid GP selected." });
 
         // Validate Insurer
         var insurer = await _context.Insurer
             .FirstOrDefaultAsync(i => i.Id == dto.InsurerId);
-
         if (insurer == null)
             return BadRequest(new { error = "Invalid Insurer selected." });
 
@@ -94,6 +92,7 @@ public class AuthController : ControllerBase
 
             var patient = new Patient
             {
+                Id = user.Id,
                 DateOfBirth = dto.DateOfBirth,
                 UserId = user.Id,
                 GeneralPractitionerId = generalPractitioner.Id,
@@ -172,6 +171,7 @@ public class AuthController : ControllerBase
             
             var employee = new Employee
             {
+                Id = user.Id,
                 UserId = user.Id,
                 BigNumber = dto.BigNumber,
                 Specializations = new HashSet<EmployeeSpecialism> { spec }

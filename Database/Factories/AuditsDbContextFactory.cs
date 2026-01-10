@@ -21,11 +21,16 @@ public class AuditsDbContextFactory : IDesignTimeDbContextFactory<AuditsContext>
         var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
-            optionsBuilder.UseSqlite($"Data Source={nameof(UsersContext)}.db");
+            
+            optionsBuilder.UseSqlite($"Data Source={nameof(AuditsContext)}.db", 
+                sql => sql.MigrationsAssembly("project_heelmeesters.Server")
+            ).EnableSensitiveDataLogging();
         }
         else
         {
-            optionsBuilder.UseSqlServer(connectionString);
+            optionsBuilder.UseSqlServer(connectionString, 
+                sql => sql.MigrationsAssembly("project_heelmeesters.Server")
+            );
         }
 
         return new AuditsContext(optionsBuilder.Options);

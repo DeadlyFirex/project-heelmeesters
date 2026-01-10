@@ -14,27 +14,27 @@ public class DeclarationsConfiguration : IEntityTypeConfiguration<Declaration>
             .HasOne(d => d.Patient)
             .WithMany(u => u.Declarations)
             .HasForeignKey(du => du.PatientId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
         
         // Declarations -> Employees
         builder
             .HasOne(d => d.Specialist)
             .WithMany(u => u.Declarations)
             .HasForeignKey(du => du.SpecialistId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
         
         // Declaration -> Insurer
         builder
             .HasOne(d => d.Insurer)
             .WithMany(u => u.Declarations)
             .HasForeignKey(du => du.InsurerId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
         
         // Declaration -> Appointment
         builder
             .HasOne(d => d.Appointment)
             .WithMany(a => a.Declarations)
             .HasForeignKey(da => da.AppointmentId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

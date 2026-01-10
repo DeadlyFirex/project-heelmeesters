@@ -1,35 +1,33 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using project_heelmeesters.Server.Database.Models;
 
-namespace project_heelmeesters.Server.Database.Contexts;
+namespace project_heelmeesters.Server.Database.Configurations;
 
-public class PatientsDbContext : DbContext
+public class PatientsConfiguration : IEntityTypeConfiguration<Patient>
 {
-    public PatientsDbContext(DbContextOptions<PatientsDbContext> options)
-        : base(options)
+    public void Configure(EntityTypeBuilder<Patient> builder)
     {
-    }
-
-    public DbSet<Patient> Patient { get; set; } = null!;
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-            
         // Relationships
+        // Patient -> User
+        builder
+            .HasOne(p => p.User)
+            .WithOne(u => u.Patient)
+            .HasForeignKey<Patient>(pu => pu.UserId)
+            .OnDelete(DeleteBehavior.NoAction);
+        
         // Patient -> Employee
-        modelBuilder.Entity<Patient>()
+        builder
             .HasOne(p => p.GeneralPractitioner)
             .WithMany(e => e.Patients)
             .HasForeignKey(pe => pe.GeneralPractitionerId)
-            .OnDelete(DeleteBehavior.SetNull);
-            
-        // Relationships
-        // User -> Insurer
-        modelBuilder.Entity<Patient>()
+            .OnDelete(DeleteBehavior.NoAction);
+        
+        // Patient -> Insurer
+        builder
             .HasOne(p => p.Insurer)
             .WithMany(i => i.Patients)
             .HasForeignKey(pi => pi.InsurerId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

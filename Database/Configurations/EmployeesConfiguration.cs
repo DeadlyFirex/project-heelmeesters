@@ -14,7 +14,7 @@ public class EmployeesConfiguration : IEntityTypeConfiguration<Employee>
             .HasOne(p => p.User)
             .WithOne(e => e.Employee)
             .HasForeignKey<Employee>(pe => pe.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.NoAction);
 
         // Employee <-> EmployeeSpecialism
         builder
