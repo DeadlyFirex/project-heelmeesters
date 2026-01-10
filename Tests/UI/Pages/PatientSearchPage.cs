@@ -39,9 +39,13 @@ public class PatientSearchPage
     public PatientSearchPage SearchByNameOrId(string query)
     {
         var beforeCount = GetPatientRowsCount();
-        var input = _driver.FindElement(NameOrIdInput);
+        var input = WaitUntilVisible(NameOrIdInput);
         input.Clear();
         input.SendKeys(query);
+
+        // dispatch an input event and blur to ensure front-end reacts (debounced updates)
+        DispatchInputEvent(input);
+        try { input.SendKeys(Keys.Tab); } catch { }
 
         _wait.Until(driver =>
         {
@@ -54,9 +58,13 @@ public class PatientSearchPage
     public PatientSearchPage SearchByBirthDate(string ddMmYyyy)
     {
         var beforeCount = GetPatientRowsCount();
-        var input = _driver.FindElement(BirthDateInput);
+        var input = WaitUntilVisible(BirthDateInput);
         input.Clear();
         input.SendKeys(ddMmYyyy);
+
+        // dispatch input event and blur to trigger update
+        DispatchInputEvent(input);
+        try { input.SendKeys(Keys.Tab); } catch { }
 
         _wait.Until(driver =>
         {
@@ -77,6 +85,7 @@ public class PatientSearchPage
             // in case Clear() doesn't work, try selecting all and deleting
             nameInput.SendKeys(Keys.Control + "a");
             nameInput.SendKeys(Keys.Delete);
+            DispatchInputEvent(nameInput);
         }
         catch
         {
@@ -89,6 +98,7 @@ public class PatientSearchPage
             birthInput.Clear();
             birthInput.SendKeys(Keys.Control + "a");
             birthInput.SendKeys(Keys.Delete);
+            DispatchInputEvent(birthInput);
         }
         catch
         {
@@ -161,6 +171,18 @@ public class PatientSearchPage
 
 
     // ---- Private helpers ----
+    private void DispatchInputEvent(IWebElement el)
+    {
+        try
+        {
+            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].dispatchEvent(new Event('input', { bubbles: true }));", el);
+        }
+        catch
+        {
+            // ignore
+        }
+    }
+
     private IWebElement WaitUntilVisible(By locator)
     {
         return _wait.Until(driver =>

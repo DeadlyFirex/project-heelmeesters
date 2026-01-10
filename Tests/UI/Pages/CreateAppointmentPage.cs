@@ -56,33 +56,84 @@ public class CreateAppointmentPage
 
     public List<string> GetReferralOptionsText()
     {
-        var el = _driver.FindElements(ReferralSelect).FirstOrDefault();
-        if (el == null) return new List<string>();
-        var select = new SelectElement(el);
-        return select.Options
-                     .Where(o => !string.IsNullOrEmpty(o.GetAttribute("value")))
-                     .Select(o => o.Text?.Trim() ?? string.Empty)
-                     .ToList();
+        return GetSelectOptionsText(ReferralSelect);
     }
 
     public CreateAppointmentPage SelectFirstReferral()
     {
-        var el = WaitUntilVisible(ReferralSelect);
-        var select = new SelectElement(el);
-        var opt = select.Options.FirstOrDefault(o => !string.IsNullOrEmpty(o.GetAttribute("value")));
-        if (opt == null) throw new InvalidOperationException("No selectable referral option available.");
-        select.SelectByValue(opt.GetAttribute("value"));
+        SelectOptionByIndexSkippingPlaceholders(ReferralSelect, 0);
+
+        // dispatch change so frontend reacts quickly and specialist options populate
+        DispatchChangeEvent(ReferralSelect);
+
+        // wait for specialist options to populate (or timeout)
+        _wait.Until(driver =>
+        {
+            try
+            {
+                var el = driver.FindElements(SpecialistSelect).FirstOrDefault();
+                if (el == null || !el.Displayed) return false;
+                return el.FindElements(By.TagName("option")).Any(o => !string.IsNullOrEmpty(o.GetAttribute("value")));
+            }
+            catch (StaleElementReferenceException) { return false; }
+            catch { return false; }
+        });
+
+        // ensure any overlays are dismissed so next interactions aren't blocked
+        ClickOutside();
+
         return this;
+    }
+
+    public List<string> GetSpecialistOptionsText()
+    {
+        return GetSelectOptionsText(SpecialistSelect);
+    }
+
+    public string? GetSelectedSpecialistText()
+    {
+        var el = _driver.FindElements(SpecialistSelect).FirstOrDefault();
+        if (el == null) return null;
+        try
+        {
+            var sel = new SelectElement(el);
+            return sel.SelectedOption?.Text?.Trim();
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     public CreateAppointmentPage SelectFirstSpecialist()
     {
-        var el = WaitUntilVisible(SpecialistSelect);
-        var select = new SelectElement(el);
-        var opt = select.Options.FirstOrDefault(o => !string.IsNullOrEmpty(o.GetAttribute("value")));
-        if (opt == null) throw new InvalidOperationException("No selectable specialist option available.");
-        select.SelectByValue(opt.GetAttribute("value"));
+        // Wait until specialist select is visible and populated
+        _wait.Until(driver =>
+        {
+            try
+            {
+                var el = driver.FindElements(SpecialistSelect).FirstOrDefault();
+                return el != null && el.Displayed && el.FindElements(By.TagName("option")).Any(o => !string.IsNullOrEmpty(o.GetAttribute("value")));
+            }
+            catch (StaleElementReferenceException) { return false; }
+            catch { return false; }
+        });
+
+        SelectOptionByIndexSkippingPlaceholders(SpecialistSelect, 0);
+
+        // dispatch change for completeness
+        DispatchChangeEvent(SpecialistSelect);
+
+        // dismiss overlays/focus
+        ClickOutside();
+
         return this;
+    }
+
+    public string? GetReviewSpecialist()
+    {
+        var el = _driver.FindElements(By.XPath("//p[normalize-space()='Uw specialist']/following-sibling::p[1]")).FirstOrDefault();
+        return el != null && el.Displayed ? el.Text.Trim() : null;
     }
 
     public bool IsNextEnabled()
@@ -131,10 +182,7 @@ public class CreateAppointmentPage
                 var monthName = parts[0].Trim().ToLowerInvariant();
                 var yearText = parts[1].Trim();
                 month = MonthNameToNumber(monthName) ?? month;
-                if (!int.TryParse(yearText, out year))
-                {
-                    year = DateTime.Now.Year;
-                }
+                if (!int.TryParse(yearText, out year)) year = DateTime.Now.Year;
             }
         }
 
@@ -146,13 +194,11 @@ public class CreateAppointmentPage
         {
             try
             {
-                // read day number from column header (second span)
                 var headerSpans = col.FindElements(By.CssSelector(".bg-red-700 span")).ToList();
                 var dayNumberText = headerSpans.ElementAtOrDefault(1)?.Text?.Trim();
                 if (string.IsNullOrEmpty(dayNumberText)) continue;
                 if (!int.TryParse(dayNumberText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dayNumber)) continue;
 
-                // find time slot elements in this column that are NOT disabled (don't have pointer-events-none or cursor-not-allowed)
                 var slots = col.FindElements(TimeSlotWithinColumn)
                                .Where(s => s.Displayed)
                                .ToList();
@@ -162,31 +208,20 @@ public class CreateAppointmentPage
                     var cls = slot.GetAttribute("class") ?? string.Empty;
                     if (cls.Contains("pointer-events-none") || cls.Contains("cursor-not-allowed") || cls.Contains("text-gray-400") || cls.Contains("bg-gray-200"))
                     {
-                        continue; // unavailable
+                        continue;
                     }
 
                     var timeText = slot.Text?.Trim() ?? string.Empty;
                     if (string.IsNullOrEmpty(timeText)) continue;
 
-                    // construct DateTime with derived year/month/day
                     DateTime date;
-                    try
-                    {
-                        date = new DateTime(year, month, dayNumber);
-                    }
-                    catch
-                    {
-                        // fallback: use today's month/year with dayNumber
-                        date = new DateTime(DateTime.Now.Year, DateTime.Now.Month, Math.Min(dayNumber, DateTime.DaysInMonth(DateTime.Now.Year, DateTime.Now.Month)));
-                    }
+                    try { date = new DateTime(year, month, dayNumber); }
+                    catch { date = new DateTime(DateTime.Now.Year, DateTime.Now.Month, Math.Min(dayNumber, DateTime.DaysInMonth(DateTime.Now.Year, DateTime.Now.Month))); }
 
                     return new TimeSlot(date, timeText, slot);
                 }
             }
-            catch (StaleElementReferenceException)
-            {
-                // ignore and continue
-            }
+            catch (StaleElementReferenceException) { }
         }
 
         return null;
@@ -237,8 +272,7 @@ public class CreateAppointmentPage
 
     public CreateAppointmentPage ConfirmAppointment()
     {
-        // tolerant confirm button locator
-        var confirmBtn = _driver.FindElements(By.XPath("//button[contains(., 'Bevestig') or contains(., 'Bevestigen') or contains(., 'Bevestig afspraak') or contains(., 'Bevestig afspraak')]"))
+        var confirmBtn = _driver.FindElements(By.XPath("//button[contains(., 'Bevestig') or contains(., 'Bevestigen') or contains(., 'Bevestig afspraak')]"))
                                 .FirstOrDefault();
         if (confirmBtn == null) throw new InvalidOperationException("Confirm button not found.");
         if (!confirmBtn.Enabled) throw new InvalidOperationException("Confirm button is not enabled.");
@@ -249,7 +283,6 @@ public class CreateAppointmentPage
         {
             var success = driver.FindElements(SuccessMessage).FirstOrDefault();
             if (success != null && success.Displayed) return true;
-            // or landing in patient agenda
             if (driver.Url.Contains("/patient/agenda") || driver.Url.Contains("/appointments")) return true;
             return false;
         });
@@ -258,6 +291,63 @@ public class CreateAppointmentPage
     }
 
     // ---- Helpers ----
+
+    private void SelectOptionByIndexSkippingPlaceholders(By selectLocator, int indexOfNonPlaceholder)
+    {
+        var selEl = WaitUntilVisible(selectLocator);
+
+        // try to bring into view and click to help frameworks
+        try { ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView({block:'center'});", selEl); } catch { }
+        try { selEl.Click(); } catch { }
+
+        var select = new SelectElement(selEl);
+
+        var validOptions = select.Options
+                                 .Where(o => o.Enabled && !string.IsNullOrEmpty(o.GetAttribute("value")))
+                                 .ToList();
+
+        if (!validOptions.Any()) throw new InvalidOperationException("No selectable options available for " + selectLocator);
+
+        var option = validOptions.ElementAtOrDefault(indexOfNonPlaceholder);
+        if (option == null) throw new ArgumentOutOfRangeException(nameof(indexOfNonPlaceholder));
+
+        select.SelectByValue(option.GetAttribute("value"));
+
+        // Dispatch events so frontend frameworks react
+        DispatchChangeEvent(selectLocator);
+    }
+
+    private List<string> GetSelectOptionsText(By selectLocator)
+    {
+        var el = _driver.FindElements(selectLocator).FirstOrDefault();
+        if (el == null) return new List<string>();
+
+        return el.FindElements(By.TagName("option"))
+                 .Select(o => o.Text?.Trim() ?? string.Empty)
+                 .ToList();
+    }
+
+    private void DispatchChangeEvent(By elementLocator)
+    {
+        try
+        {
+            var el = _driver.FindElements(elementLocator).FirstOrDefault();
+            if (el == null) return;
+            var js = "var e = new Event('change', { bubbles: true }); arguments[0].dispatchEvent(e);";
+            ((IJavaScriptExecutor)_driver).ExecuteScript(js, el);
+        }
+        catch { }
+    }
+
+    private void ClickOutside()
+    {
+        try
+        {
+            ((IJavaScriptExecutor)_driver).ExecuteScript("document.activeElement && document.activeElement.blur(); document.body.click();");
+        }
+        catch { }
+    }
+
     private IWebElement WaitUntilVisible(By locator)
     {
         return _wait.Until(driver =>

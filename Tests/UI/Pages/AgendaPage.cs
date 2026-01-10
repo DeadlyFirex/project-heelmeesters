@@ -1,26 +1,29 @@
 ﻿using AngleSharp.Media.Dom;
 using Humanizer;
 using OpenQA.Selenium;
+using OpenQA.Selenium.DevTools;
 using OpenQA.Selenium.Support.UI;
 using System;
+using System.Buffers.Text;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using OpenQA.Selenium.Chrome;
 
 namespace project_heelmeesters.Tests.UI.Pages;
 
-public class PatientAgendaPage
+public class AgendaPage
 {
     private readonly IWebDriver _driver;
     private readonly WebDriverWait _wait;
 
-    public PatientAgendaPage(IWebDriver driver)
+    public AgendaPage(IWebDriver driver)
     {
         _driver = driver;
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/patient/agenda";
+    public string Url => "http://localhost:55050/agenda";
 
     // ---- Locators ----
     private By Agenda => By.Id("agenda");
@@ -28,17 +31,24 @@ public class PatientAgendaPage
     private By WeekBackwardButton => By.CssSelector("[title='Previous week']");
     private By Appointments => By.CssSelector(".fc-event-main");
     private By WeekHeaderCells => By.CssSelector("th[role='columnheader'][data-date]");  // find header cells with dates
+    private By EventPopup => By.Id("selectedEvent");
 
     // ---- Navigation ----
-    public PatientAgendaPage GoTo()
+    public AgendaPage GoTo()
     {
         _driver.Navigate().GoToUrl(Url);
         WaitUntilVisible(Agenda);
         return this;
     }
 
+    public AgendaPage GoToWithoutWait()
+    {
+        _driver.Navigate().GoToUrl(Url);
+        return this;
+    }
+
     // ---- Interactions ----
-    public PatientAgendaPage WeekForward()
+    public AgendaPage WeekForward()
     {
         var before = GetHeaderDates();
         _driver.FindElement(WeekForwardButton).Click();
@@ -48,7 +58,7 @@ public class PatientAgendaPage
         return this;
     }
 
-    public PatientAgendaPage WeekBackward()
+    public AgendaPage WeekBackward()
     {
         var before = GetHeaderDates();
         _driver.FindElement(WeekBackwardButton).Click();
@@ -58,7 +68,7 @@ public class PatientAgendaPage
         return this;
     }
 
-    public PatientAgendaPage SelectAppointment(string isoDate, string timeRange)
+    public AgendaPage SelectAppointment(string isoDate, string timeRange)
     {
         var appts = GetAppointments();
         var match = appts.FirstOrDefault(e =>
@@ -82,7 +92,7 @@ public class PatientAgendaPage
 
     // ---- Helpers ----
     // represents an appointment with date, time, specialism, specialist and treatment
-    public sealed record Appointment(DateTime Date, string TimeRange, string Specialism, string Specialist, string Treatment);
+    public sealed record Appointment(DateTime Date, string TimeRange, string Specialism, string Accomplice, string Treatment);
 
     // parses an appointment from a web element
     public Appointment ParseAppointment(IWebElement element)
@@ -91,25 +101,7 @@ public class PatientAgendaPage
         element.Click();
 
         // wait for the details popup to appear
-        var popup = _wait.Until(driver =>
-        {
-            var candidates = driver.FindElements(By.CssSelector("div.flex.flex-col"))
-                                   .Where(e => e.Displayed)
-                                   .ToList();
-            if (!candidates.Any()) return null;
-            // pick the first candidate that looks like an appointment details block
-            foreach (var c in candidates)
-            {
-                var hasTime = c.FindElements(By.CssSelector("p.text-sm")).Any();
-                var hasBold = c.FindElements(By.CssSelector("p.font-semibold.text-base")).Count >= 1;
-                var hasSpecialism = c.FindElements(By.CssSelector("p.text-gray-400")).Any();
-                if (hasTime && hasBold)
-                {
-                    return c;
-                }
-            }
-            return null;
-        });
+        var popup = _driver.FindElement(EventPopup);
 
         if (popup == null)
         {
@@ -120,7 +112,7 @@ public class PatientAgendaPage
         var timeText = popup.FindElements(By.CssSelector("p.text-sm")).FirstOrDefault()?.Text?.Trim() ?? string.Empty;
 
         var boldPars = popup.FindElements(By.CssSelector("p.font-semibold.text-base")).ToList();
-        string specialist = string.Empty;
+        string accomplice = string.Empty;
         string treatment = string.Empty;
         if (boldPars.Count >= 1)
         {
@@ -128,11 +120,11 @@ public class PatientAgendaPage
             var first = boldPars[0].Text?.Trim() ?? string.Empty;
             if (first.StartsWith("Afspraak met", StringComparison.OrdinalIgnoreCase))
             {
-                specialist = first.Substring("Afspraak met".Length).Trim();
+                accomplice = first.Substring("Afspraak met".Length).Trim();
             }
             else
             {
-                specialist = first;
+                accomplice = first;
             }
         }
 
@@ -146,6 +138,16 @@ public class PatientAgendaPage
         // derive date from the appointment element's data-date attribute if available
         DateTime date = DateTime.MinValue;
         var dateAttr = element.GetAttribute("data-date");
+
+        if (string.IsNullOrEmpty(dateAttr))
+        {
+            var parentWithDate = element.FindElement(By.XPath("ancestor::*[@data-date]"));
+            if (parentWithDate != null)
+            {
+                dateAttr = parentWithDate.GetAttribute("data-date");
+            }
+        }
+
         if (!string.IsNullOrEmpty(dateAttr))
         {
             if (!DateTime.TryParse(dateAttr, out date))
@@ -155,7 +157,7 @@ public class PatientAgendaPage
             }
         }
 
-        return new Appointment(date, timeText, specialism, specialist, treatment);
+        return new Appointment(date, timeText, specialism, accomplice, treatment);
     }
 
     public IReadOnlyCollection<IWebElement> GetAppointments()

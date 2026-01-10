@@ -27,7 +27,7 @@ public class PatientSearchTests : BaseTest
     }
 
     // =====================================
-    // TC-HA-01-01-01: Validate successful patient search and audit trail logging
+    // TC-HA-01-01-01: Validate successful patient search
     // =====================================
     [Fact]
     public void TC_HA_01_01_01_SearchPatient_ByNameBirthdateAndId_ShouldReturnExpectedPatient()

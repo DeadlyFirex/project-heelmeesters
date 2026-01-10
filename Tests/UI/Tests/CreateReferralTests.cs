@@ -10,7 +10,6 @@ namespace project_heelmeesters.Tests.UI.Tests;
 
 public class CreateReferralTests : BaseTest
 {
-    // Replace these with valid test accounts in your environment if different
     private const string GpEmail = "gp3@gp.com";
     private const string GpPassword = "Gp@12345";
 
