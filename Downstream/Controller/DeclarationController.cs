@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using project_heelmeesters.Downstream.Models.DTO;
+using project_heelmeesters.Downstream.Models.Form;
 using project_heelmeesters.Downstream.Models.Response;
 
 [ApiController]

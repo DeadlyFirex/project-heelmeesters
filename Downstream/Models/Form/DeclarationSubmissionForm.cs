@@ -1,4 +1,4 @@
-﻿namespace project_heelmeesters.Downstream.Models.DTO;
+﻿namespace project_heelmeesters.Downstream.Models.Form;
 
 public class DeclarationSubmissionForm
 {

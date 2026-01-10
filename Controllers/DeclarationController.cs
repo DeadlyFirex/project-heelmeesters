@@ -5,7 +5,7 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Response;
-using project_heelmeesters.Downstream.Models.DTO;
+using project_heelmeesters.Downstream.Models.Form;
 using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
