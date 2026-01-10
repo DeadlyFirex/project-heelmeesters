@@ -22,7 +22,6 @@ public class AppointmentController : ControllerBase
     public AppointmentController(
         SchemaDbContext schemaDbContext,
         IAuditService auditService)
-
     {
         _context = schemaDbContext;
         _auditService = auditService;

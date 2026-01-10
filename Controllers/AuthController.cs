@@ -36,24 +36,16 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Registers a new patient user.
     /// </summary>
-    /// <param name="dto">Object of Class <see cref="PatientRegisterForm"/>
-    ///     </param>
-    /// <returns>
-    ///     <list type="bullet">
-    ///         <item>
-    ///             HTTP 201 with authentication token
-    ///         </item>
-    ///         <item>
-    ///             HTTP 400 on invalid form
-    ///         </item>
-    ///         <item>
-    ///             HTTP 409 on invalid, existing data
-    ///         </item>
-    ///         <item>
-    ///             HTTP 500 on internal errors
-    ///         </item>
-    ///     </list>
-    /// </returns>
+    /// <param name="dto">
+    /// Object of Class <see cref="PatientRegisterForm"/>
+    /// </param>
+    ///   <list type="bullet">
+    ///   <item> HTTP 201 with authentication token </item> 
+    ///   <item> HTTP 400 on invalid form </item>
+    ///   <item> HTTP 409 on invalid, existing data </item> 
+    ///   <item> HTTP 500 on internal errors </item> 
+    ///   </list>
+    ///   </returns>
     [HttpPost]
     [Route("register")]
     public async Task<ActionResult<UserAuthenticationResponse>> Register([FromBody] PatientRegisterForm dto)
@@ -94,7 +86,7 @@ public class AuthController : ControllerBase
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            Gender = (UserGenderEnum)dto.Gender,
+            Gender = (UserGenderEnum) dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
         };
 
@@ -131,14 +123,8 @@ public class AuthController : ControllerBase
                 Token = token
             });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            await _auditService.LogAsync(
-                AuditTypeEnum.FailedRegister,
-                $"Internal server error: {ex.Message}",
-                null
-            );
-
             return StatusCode(500, new { error = "Internal server error during registration attempt." });
         }
     }
@@ -150,20 +136,12 @@ public class AuthController : ControllerBase
     /// <param name="dto">Object of Class <see cref="EmployeeRegisterForm"/>
     ///     </param>
     /// <returns>
-    ///     <list type="bullet">
-    ///         <item>
-    ///             HTTP 201 with authentication token
-    ///         </item>
-    ///         <item>
-    ///             HTTP 400 on invalid form
-    ///         </item>
-    ///         <item>
-    ///             HTTP 409 on invalid, existing data
-    ///         </item>
-    ///         <item>
-    ///             HTTP 500 on internal errors
-    ///         </item>
-    ///     </list>
+    ///   <list type="bullet">
+    ///   <item> HTTP 201 with authentication token </item> 
+    ///   <item> HTTP 400 on invalid form </item>
+    ///   <item> HTTP 409 on invalid, existing data </item> 
+    ///   <item> HTTP 500 on internal errors </item> 
+    ///   </list>
     /// </returns>
     [HttpPost]
     [Route("employee/register")]
@@ -182,8 +160,8 @@ public class AuthController : ControllerBase
             return Conflict(new { error = "Email already in use." });
         }
 
-        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int)UserRoleEnum.Gp);
-        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Id == (int)EmployeeSpecialismEnum.GeneralCare);
+        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int) UserRoleEnum.Gp);
+        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Id == (int) EmployeeSpecialismEnum.GeneralCare);
 
         if (role == null || spec == null)
             return StatusCode(500, new { error = "Role or specialization missing" });

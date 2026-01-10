@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Extensions;
-using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Response;
 
 namespace project_heelmeesters.Server.Controllers;
@@ -46,7 +45,6 @@ public class AuditController : ControllerBase
     public async Task<ActionResult<AuditFetchResponse>> GetAuditById([FromRoute] int id)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
-        if (currentUser == null) return Unauthorized();
 
         if (!currentUser.Roles.Any(r => r.Code == "ADM")) return Forbid();
 
@@ -96,7 +94,6 @@ public class AuditController : ControllerBase
     public async Task<ActionResult<IEnumerable<AuditFetchResponse>>> GetAudits()
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
-        if (currentUser == null) return Unauthorized();
 
         if (!currentUser.Roles.Any(r => r.Code == "ADM"))
             return Forbid();
