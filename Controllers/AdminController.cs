@@ -5,6 +5,8 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Response;
+using project_heelmeesters.Server.Models.Interface;
+using project_heelmeesters.Server.Services;
 using System.Text.Json;
 using project_heelmeesters.Server.Models.DTO;
 
@@ -17,16 +19,20 @@ public class AdminController : ControllerBase
     private readonly SchemaDbContext _context;
     private readonly IUserImportService _userImportService;
     private readonly IEmployeeImportService _employeeImportService;
+    private readonly IAuditService _auditService;
+
     public AdminController(
         SchemaDbContext schemaDbContext,
         IUserImportService userImportService,
-        IEmployeeImportService employeeImportService)
+        IEmployeeImportService employeeImportService,
+        IAuditService auditService)
     {
         _context = schemaDbContext;
         _userImportService = userImportService;
         _employeeImportService = employeeImportService;
+        _auditService = auditService;
     }
-    
+
     // PATCH /admin/user/{userId}/role/{roleId}
     /// <summary>
     /// Assigns a role to a user.
@@ -52,28 +58,34 @@ public class AdminController : ControllerBase
     public async Task<ActionResult<UserRolePatchResponse>> PatchUserAssignRoleId([FromRoute] int userId, [FromRoute] int roleId)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
-        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
         {
             return Forbid();
         }
-        
+            
+
         var user = await _context.User
-            .Where(u => u.Id == userId)
-            .Include(user => user.Roles)
-            .FirstOrDefaultAsync();
+            .Include(u => u.Roles)
+            .FirstOrDefaultAsync(u => u.Id == userId);
+
         if (user == null)
         {
             return NotFound(new { Message = $"User with ID {userId} not found." });
         }
         
-        var role = await _context.UserRole.Where(r => r.Id == roleId).FirstOrDefaultAsync();
+        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == roleId);
         if (role == null)
         {
             return NotFound(new { Message = $"Role with ID {roleId} not found." });
         }
-        
+
         user.Roles.Add(role);
         await _context.SaveChangesAsync();
+
+        await _auditService.LogAsync(
+            AuditTypeEnum.RoleAssign,
+            $"Admin {currentUser.Email} assigned role {role.Code} to user {user.Email} (UserId={user.Id})."
+        );
 
         return Ok(new UserRolePatchResponse 
         {
@@ -82,7 +94,6 @@ public class AdminController : ControllerBase
             Roles = user.Roles.Select(r => r.Code).ToList()
         });
     }
-    
     // DELETE /admin/user/{userId}/role/{roleId}
     /// <summary>
     /// Removes a role from a user.
@@ -112,24 +123,27 @@ public class AdminController : ControllerBase
         {
             return Forbid();
         }
-        
         var user = await _context.User
-            .Where(u => u.Id == userId)
-            .Include(user => user.Roles)
-            .FirstOrDefaultAsync();
+            .Include(u => u.Roles)
+            .FirstOrDefaultAsync(u => u.Id == userId);
+
         if (user == null)
         {
             return NotFound(new { Message = $"User with ID {userId} not found." });
         }
-        
-        var role = await _context.UserRole.Where(r => r.Id == roleId).FirstOrDefaultAsync();
+        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == roleId);
         if (role == null)
         {
             return NotFound(new { Message = $"Role with ID {roleId} not found." });
         }
-        
+
         user.Roles.Remove(role);
         await _context.SaveChangesAsync();
+
+        await _auditService.LogAsync(
+            AuditTypeEnum.RoleRemove,
+            $"Admin {currentUser.Email} removed role {role.Code} from user {user.Email} (UserId={user.Id})."
+        );
 
         return Ok(new UserRolePatchResponse
         {
@@ -138,8 +152,8 @@ public class AdminController : ControllerBase
             Roles = user.Roles.Select(r => r.Code).ToList()
         });
     }
-    
-    // PATCH /admin/employee/{employeeId}/specialism/{specialismId}
+
+        // PATCH /admin/employee/{employeeId}/specialism/{specialismId}
     /// <summary>
     /// Assigns an EmployeeSpecialism to an employee.
     /// </summary>
@@ -169,33 +183,37 @@ public class AdminController : ControllerBase
         {
             return Forbid();
         }
-        
-        var user = await _context.Employee
-            .Where(u => u.Id == employeeId)
-            .Include(user => user.Specializations)
-            .FirstOrDefaultAsync();
-        if (user == null)
+
+        var employee = await _context.Employee
+            .Include(e => e.Specializations)
+            .FirstOrDefaultAsync(e => e.Id == employeeId);
+
+        if (employee == null)
         {
-            return NotFound(new { Message = $"Employee with ID {employeeId} not found." });
+            return NotFound();
         }
-        
-        var role = await _context.EmployeeSpecialism.Where(r => r.Id == specialismId).FirstOrDefaultAsync();
-        if (role == null)
+
+        var specialism = await _context.EmployeeSpecialism.FirstOrDefaultAsync(s => s.Id == specialismId);
+        if (specialism == null)
         {
-            return NotFound(new { Message = $"Specialism with ID {specialismId} not found." });
+            return NotFound();
         }
-        
-        user.Specializations.Add(role);
+        employee.Specializations.Add(specialism);
         await _context.SaveChangesAsync();
 
-        return Ok(new EmployeeSpecialismPatchResponse 
+        await _auditService.LogAsync(
+            AuditTypeEnum.EmployeeSpecialismAssign,
+            $"Admin {currentUser.Email} assigned specialism {specialism.Code} to employee {employee.Id}."
+        );
+
+        return Ok(new EmployeeSpecialismPatchResponse
         {
-            Id = user.Id,
-            Specializations = user.Specializations.Select(r => r.Code).ToList()
+            Id = employee.Id,
+            Specializations = employee.Specializations.Select(s => s.Code).ToList()
         });
     }
-    
-    // DELETE /admin/employee/{employeeId}/specialism/{specialismId}
+
+        // DELETE /admin/employee/{employeeId}/specialism/{specialismId}
     /// <summary>
     /// Removes an EmployeeSpecialism from an employee.
     /// </summary>
@@ -221,36 +239,42 @@ public class AdminController : ControllerBase
         ([FromRoute] int employeeId, [FromRoute] int specialismId)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
-        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
         {
             return Forbid();
         }
-        
-        var user = await _context.Employee
-            .Where(u => u.Id == employeeId)
-            .Include(user => user.Specializations)
-            .FirstOrDefaultAsync();
-        if (user == null)
+
+        var employee = await _context.Employee
+            .Include(e => e.Specializations)
+            .FirstOrDefaultAsync(e => e.Id == employeeId);
+
+        if (employee == null)
         {
-            return NotFound(new { Message = $"Employee with ID {employeeId} not found." });
+            return NotFound();
         }
-        
-        var role = await _context.EmployeeSpecialism.Where(r => r.Id == specialismId).FirstOrDefaultAsync();
-        if (role == null)
+            
+
+        var specialism = await _context.EmployeeSpecialism.FirstOrDefaultAsync(s => s.Id == specialismId);
+        if (specialism == null)
         {
-            return NotFound(new { Message = $"Specialism with ID {specialismId} not found." });
+            return NotFound();
         }
-        
-        user.Specializations.Remove(role);
+
+        employee.Specializations.Remove(specialism);
         await _context.SaveChangesAsync();
 
-        return Ok(new EmployeeSpecialismPatchResponse 
+        await _auditService.LogAsync(
+            AuditTypeEnum.EmployeeSpecialismRemove,
+            $"Admin {currentUser.Email} removed specialism {specialism.Code} from employee {employee.Id}."
+        );
+
+        return Ok(new EmployeeSpecialismPatchResponse
         {
-            Id = user.Id,
-            Specializations = user.Specializations.Select(r => r.Code).ToList()
+            Id = employee.Id,
+            Specializations = employee.Specializations.Select(s => s.Code).ToList()
         });
     }
-    
+
     // PATCH /admin/employee/{employeeId}/active
     /// <summary>
     /// Sets an employee as active.
@@ -272,29 +296,32 @@ public class AdminController : ControllerBase
     public async Task<ActionResult<EmployeePatchActivityResponse>> PatchEmployeeActive([FromRoute] int employeeId)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
-        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
         {
             return Forbid();
         }
-        
-        var employee = await _context.Employee
-            .Where(u => u.Id == employeeId)
-            .FirstOrDefaultAsync();
+
+        var employee = await _context.Employee.FirstOrDefaultAsync(e => e.Id == employeeId);
         if (employee == null)
         {
-            return NotFound(new { Message = $"Employee with ID {employeeId} not found." });
+            return NotFound();
         }
 
         employee.Active = true;
         await _context.SaveChangesAsync();
 
-        return Ok(new EmployeePatchActivityResponse() 
+        await _auditService.LogAsync(
+            AuditTypeEnum.EmployeeActivated,
+            $"Admin {currentUser.Email} activated employee {employee.Id}."
+        );
+
+        return Ok(new EmployeePatchActivityResponse
         {
             Id = employee.Id,
-            Active = employee.Active,
+            Active = employee.Active
         });
     }
-    
+
     // PATCH /admin/employee/{employeeId}/active/unset
     /// <summary>
     /// Sets an employee as inactive.
@@ -316,28 +343,32 @@ public class AdminController : ControllerBase
     public async Task<ActionResult<EmployeePatchActivityResponse>> PatchEmployeeInactive([FromRoute] int employeeId)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
-        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
         {
             return Forbid();
         }
-        
-        var employee = await _context.Employee
-            .Where(u => u.Id == employeeId)
-            .FirstOrDefaultAsync();
+
+        var employee = await _context.Employee.FirstOrDefaultAsync(e => e.Id == employeeId);
         if (employee == null)
         {
-            return NotFound(new { Message = $"Employee with ID {employeeId} not found." });
+            return NotFound();
         }
 
         employee.Active = false;
         await _context.SaveChangesAsync();
 
-        return Ok(new EmployeePatchActivityResponse() 
+        await _auditService.LogAsync(
+            AuditTypeEnum.EmployeeDeactivated,
+            $"Admin {currentUser.Email} deactivated employee {employee.Id}."
+        );
+
+        return Ok(new EmployeePatchActivityResponse
         {
             Id = employee.Id,
-            Active = employee.Active,
+            Active = employee.Active
         });
     }
+
 
     [ApiExplorerSettings(IgnoreApi = true)]
     [HttpPost]
@@ -401,23 +432,24 @@ public class AdminController : ControllerBase
             .FirstOrDefaultAsync(p => p.Id == id);
 
         if (patient == null || patient.User == null)
-            return NotFound(new { Message = $"Patient with ID {id} not found." });
+            return NotFound();
 
-        // --- Anonimiseer User ---
         var user = patient.User;
+
         user.FirstName = "VERWIJDERD";
         user.LastName = "VERWIJDERD";
         user.Email = $"deleted_{user.Id}@example.com";
-        
-        // Optioneel: reset wachtwoord / verwijder inlogvelden
-        user.PasswordHash = "onschadelijkwachtwoord123";
-        // user.PasswordSalt = null;
+        user.PasswordHash = "onschadelijk";
 
-        // --- Anonimiseer Patient ---
-        patient.DateOfBirth = new DateTime(1900, 1, 1); // placeholder datum
+        patient.DateOfBirth = new DateTime(1900, 1, 1);
 
         await _context.SaveChangesAsync();
 
-        return Ok(new { Message = $"Patient with ID {id} and associated User has been anonymized." });
+        await _auditService.LogAsync(
+            AuditTypeEnum.PatientAnonymized,
+            $"Patient {patient.Id} (UserId={user.Id}) anonymized by admin."
+        );
+
+        return Ok(new { Message = "Patient anonymized successfully." });
     }
 }

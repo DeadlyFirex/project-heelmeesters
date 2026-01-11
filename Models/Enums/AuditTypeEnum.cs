@@ -13,5 +13,15 @@ public enum AuditTypeEnum
     RoleAssign = 8,
     RoleRemove = 9,
     Register = 10,
-    FailedRegister = 11
+    FailedRegister = 11,
+
+    EmployeeSpecialismAssign = 12,
+    EmployeeSpecialismRemove = 13,
+
+    EmployeeActivated = 14,
+    EmployeeDeactivated = 15,
+
+    SeedImport = 16,
+
+    PatientAnonymized = 17
 }
