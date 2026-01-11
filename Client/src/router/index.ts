@@ -162,7 +162,7 @@ router.beforeEach((to, from, next) => {
   }
 
   // Check if user has authorized roles
-  if (requiredRoles && user) {
+  if (requiredRoles && user && user.roles) {
     const allowedRoles = to.meta.requiredRoles as string[]
 
     const hasAccess = user.roles.some((role: string) =>

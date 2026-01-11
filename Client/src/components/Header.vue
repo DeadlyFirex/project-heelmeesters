@@ -1,11 +1,26 @@
 <script setup lang="ts">
   import ButtonLogOut from './Buttons/ButtonLogOut.vue';
   import ButtonNavigation from './Buttons/ButtonNavigation.vue';
+  import router from '@/router';
+
+  const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
   const props = defineProps<{
     title: string
     roles?: string[]
   }>()
+
+  function redirectByRole(roles: string[]) {
+    if (roles.includes('SPEC')) {
+      router.push('/specialist/dashboard')
+    } else if (roles.includes('GP')) {
+      router.push('/generalpractitioner/dashboard')
+    } else if (roles.includes('PAT')) {
+      router.push('/patient/dashboard')
+    } else {
+      router.push('/dashboard')
+    }
+  }
 </script>
 
 <template>
@@ -24,22 +39,34 @@
       </div>
 
       <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit" aria-label="Navigatie menu">
-        <ButtonNavigation v-if="roles && roles.includes('PAT')"
+        <ButtonNavigation v-if="roles && (roles.includes('PAT') || roles.includes('SPEC') || roles.includes('GP'))"
           type="button"
-          @click="$router.push('/patient/dashboard')" aria-label="Ga naar mijn dashboard">
+          @click="redirectByRole(user.roles)" aria-label="Ga naar mijn dashboard">
             Dashboard
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="roles && roles.includes('PAT')"
+        <ButtonNavigation v-if="roles && (roles.includes('PAT') || roles.includes('SPEC'))"
           type="button"
           @click="$router.push('/agenda')" aria-label="Ga naar mijn agenda">
-          Mijn agenda
+            Mijn agenda
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
-          @click="$router.push('/appointments/create')" aria-label="Ga naar da afspraakaanmaak pagina">
+          @click="$router.push('/appointments/create')" aria-label="Ga naar de afspraakaanmaak pagina">
             Afspraak maken
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="roles && roles.includes('SPEC')"
+          type="button"
+          @click="$router.push('/specialist/dossiers')" aria-label="Ga naar de patiënten dossiers">
+            Dossiërs
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="roles && roles.includes('SPEC')"
+          type="button"
+          @click="$router.push('/specialist/treatments')" aria-label="Ga naar de behandelingen">
+            Behandelingen
         </ButtonNavigation>
       </nav>
 
