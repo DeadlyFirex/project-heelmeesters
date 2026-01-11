@@ -45,8 +45,9 @@
                 <div>
                   {{ formatDateTime(appointments?.[d.appointmentId]?.startTime) }}
                 </div>
-                <div v-if="declarationLines?.[d.id]?.length"" class="text-xs text-gray-400 mt-1">
-                  <div v-for="line in declarationLines?.[d.id] ?? []" :key="line.id">>
+                <div v-if="declarationLines?.[d.id]?.length" " class="text-xs text-gray-400 mt-1">
+                  <div v-for="line in declarationLines?.[d.id] ?? []" :key="line.id">
+                    >
                     Behandeling: {{ treatments[line.treatmentId]?.description ?? '-' }}
                   </div>
                 </div>
@@ -92,7 +93,7 @@
   import Header from '@/components/Header.vue'
   import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue'
   import { useDeclaration } from '@/components/composeables/UseDeclarations.ts'
-  import ButtonBack from '@/components/Buttons/ButtonBack.vue' 
+  import ButtonBack from '@/components/Buttons/ButtonBack.vue'
 
   const router = useRouter()
 

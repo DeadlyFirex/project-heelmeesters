@@ -6,7 +6,7 @@ using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Response;
 using project_heelmeesters.Downstream.Models.Form;
-using project_heelmeesters.Server.Services;
+using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -15,20 +15,22 @@ namespace project_heelmeesters.Server.Controllers;
 public class DeclarationController : ControllerBase
 {
     private readonly SchemaDbContext _context;
-    private readonly IDeclarationService _DeclarationService;
+    private readonly IDeclarationService _declarationService;
 
     public DeclarationController(SchemaDbContext schemaDbContext, IDeclarationService insurerService)
     {
         _context = schemaDbContext;
-        _DeclarationService = insurerService;
+        _declarationService = insurerService;
     }
 
     /// <summary>
-    /// Fetches all declarations.
+    /// Fetches a specific declaration by its ID.
     /// </summary>
+    /// <param name="id">Id of the declaration to fetch, from route</param>
     /// <returns>
     ///   <list type="bullet">
-    ///     <item>HTTP 200 with List[<see cref="DeclarationFetchResponse"/>]</item>
+    ///     <item>HTTP 200 with <see cref="DeclarationFetchResponse"/></item>
+    ///     <item>HTTP 404 if the declaration does not exist</item>
     ///   </list>
     /// </returns>
     [HttpGet]
@@ -47,7 +49,21 @@ public class DeclarationController : ControllerBase
                 InsurerId = d.InsurerId,
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
-                Lines = new List<DeclarationLineResponse>()
+                Lines = _context.DeclarationLine
+                .Where(dl => dl.DeclarationId == d.Id)
+                .Join(
+                    _context.Treatment,
+                    dl => dl.TreatmentId,
+                    t => t.Id,
+                    (dl, t) => new DeclarationLineFetchResponse
+                    {
+                        Id = dl.Id,
+                        TreatmentId = t.Id,
+                        Description = t.Description,
+                        TreatmentDuration = t.Duration,
+                        TreatmentCost = t.Cost
+                    }
+                ).ToList()
             })
             .FirstOrDefaultAsync();
 
@@ -58,7 +74,7 @@ public class DeclarationController : ControllerBase
     }
 
     /// <summary>
-    /// Fetches all declarations.
+    /// Fetches a specific declaration by its ID
     /// </summary>
     /// <returns>
     ///   <list type="bullet">
@@ -80,7 +96,21 @@ public class DeclarationController : ControllerBase
                 InsurerId = d.InsurerId,
                 CreatedAt = d.CreatedAt,
                 SubmittedAt = d.SubmittedAt,
-
+                Lines = _context.DeclarationLine
+                .Where(dl => dl.DeclarationId == d.Id)
+                .Join(
+                    _context.Treatment,
+                    dl => dl.TreatmentId,
+                    t => t.Id,
+                    (dl, t) => new DeclarationLineFetchResponse
+                    {
+                        Id = dl.Id,
+                        TreatmentId = t.Id,
+                        Description = t.Description,
+                        TreatmentDuration = t.Duration,
+                        TreatmentCost = t.Cost
+                    }
+                ).ToList()
             })
             .ToListAsync();
 
@@ -95,14 +125,14 @@ public class DeclarationController : ControllerBase
     /// </param>
     /// <returns>
     ///   <list type="bullet">
-    ///     <item>HTTP 200 with List[<see cref="DeclarationLineResponse"/>]</item>
+    ///     <item>HTTP 200 with List[<see cref="DeclarationLineFetchResponse"/>]</item>
     ///     <item>HTTP 404 if the declaration does not exist</item>
     ///   </list>
     /// </returns>
     [HttpGet]
     [Route("{declarationId:int}/lines")]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<DeclarationLineResponse>>> GetDeclarationLines(
+    public async Task<ActionResult<IEnumerable<DeclarationLineFetchResponse>>> GetDeclarationLines(
         int declarationId)
     {
         var lines = await _context.DeclarationLine
@@ -111,7 +141,7 @@ public class DeclarationController : ControllerBase
                 _context.Treatment,
                 dl => dl.TreatmentId,
                 t => t.Id,
-                (dl, t) => new DeclarationLineResponse
+                (dl, t) => new DeclarationLineFetchResponse
                 {
                     Id = dl.Id,
                     TreatmentId = t.Id,
@@ -164,13 +194,12 @@ public class DeclarationController : ControllerBase
 
             var dto = new DeclarationSubmissionForm
             {
-                PolicyNumber = $"{declaration.InsurerId}-{line.Treatment.Code}",
+                PolicyNumber = $"{declaration.Insurer.Name.ToUpper().Replace(" ", "-")}-{line.Treatment.Code}",
                 TreatmentCode = line.Treatment.Code,
                 Cost = line.Treatment.Cost
             };
 
-            // downstream call
-            await _DeclarationService.SubmitAsync(dto);
+            await _declarationService.SubmitAsync(dto);
 
             submittedLines.Add(new DeclarationLineSubmissionResponse 
             {

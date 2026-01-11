@@ -1,6 +1,6 @@
 ﻿namespace project_heelmeesters.Server.Models.Response;
 
-    public class DeclarationLineResponse
+    public class DeclarationLineFetchResponse
     {
         public required int Id { get; set; }
 

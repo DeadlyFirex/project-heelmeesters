@@ -6,7 +6,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "DownstreamService": "https://localhost:64998;http://localhost:57748"
+      "DownstreamService": "http://localhost:5000"
     }
   }
 }

@@ -1,7 +1,6 @@
-﻿using System.Net.Http;
-using System.Net.Http.Json;
-using project_heelmeesters.Downstream.Models.Form;
+﻿using project_heelmeesters.Downstream.Models.Form;
 using project_heelmeesters.Downstream.Models.Response;
+using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Services;
 
