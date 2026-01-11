@@ -26,6 +26,7 @@ import DossiersView from '@/views/Specialist/dossiersView.vue'
 import GpDashboard from '@/views/generalpractitioner/GPDashboard.vue'
 import ReferralPage from '@/views/generalpractitioner/referralpage.vue'
 import GeneralPractitionerPatientsPage from '@/views/generalpractitioner/GPPatientsPage.vue'
+import ResultsPage from '@/views/generalpractitioner/GPResultsPage.vue'
 
 const routes: Array<RouteRecordRaw> = [
   /* ---------- Public ---------- */
@@ -134,6 +135,12 @@ const routes: Array<RouteRecordRaw> = [
     path: '/generalpractitioner/patients',
     name: 'generalpractitioner-patients',
     component: GeneralPractitionerPatientsPage,
+    meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
+  },
+  {
+    path: '/generalpractitioner/patients/:id/results',
+    name: 'generalpractitioner-patient-results',
+    component: ResultsPage,
     meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
 ]
