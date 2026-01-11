@@ -29,7 +29,7 @@ import GeneralPractitionerPatientsPage from '@/views/generalpractitioner/GPPatie
 import AdminManageRolesPage from '@/views/Admin/RoleManageView.vue'
 import AdminManageEmployeePage from '@/views/Admin/EmployeeManageView.vue'
 import MassImportView from '@/views/Admin/MassImportView.vue'
-
+import AdminAnonymize from '@/views/Admin/AnonymizePatient.vue'
 const routes: Array<RouteRecordRaw> = [
   /* ---------- Public ---------- */
   {
@@ -146,6 +146,12 @@ const routes: Array<RouteRecordRaw> = [
     path: '/admin/massimport',
     name: 'admin-massimport',
     component: MassImportView,
+    meta: { requiresAuth: true, requiredRole: "ADM", requiresActive: true }
+  },
+    {
+    path: '/admin/anonymize',
+    name: 'admin-anonymize',
+    component: AdminAnonymize,
     meta: { requiresAuth: true, requiredRole: "ADM", requiresActive: true }
   },
   {
