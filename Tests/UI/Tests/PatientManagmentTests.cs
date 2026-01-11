@@ -12,6 +12,7 @@ namespace project_heelmeesters.Tests.UI.Tests
         private void LoginAsAdmin()
         {
             var loginPage = new LoginPage(Driver);
+
             loginPage.GoTo()
                      .EnterEmail("admin@admin.com")
                      .EnterPassword("Admin@12345")
@@ -21,10 +22,9 @@ namespace project_heelmeesters.Tests.UI.Tests
             wait.Until(d => d.Url.Contains("/dashboard"));
         }
 
-        // =============================================
+        // =========================
         // Filters
-        // =============================================
-
+        // =========================
         [Fact]
         public void TC_SB_06_01_01_FilterById_ShouldShowCorrectPatient()
         {
@@ -32,9 +32,9 @@ namespace project_heelmeesters.Tests.UI.Tests
             var page = new PatientManagementPage(Driver);
 
             page.GoTo()
-                .FilterById("20");
+                .FilterById("16");
 
-            Assert.True(page.IsPatientDisplayed(20));
+            Assert.True(page.IsPatientDisplayed(16));
         }
 
         [Fact]
@@ -61,10 +61,9 @@ namespace project_heelmeesters.Tests.UI.Tests
             Assert.True(page.IsPatientDisplayed(1));
         }
 
-        // =============================================
+        // =========================
         // Pagination
-        // =============================================
-
+        // =========================
         [Fact]
         public void TC_SB_06_01_04_PaginationNext_ShouldShowNextPage()
         {
@@ -74,7 +73,6 @@ namespace project_heelmeesters.Tests.UI.Tests
             page.GoTo()
                 .GoToNextPage();
 
-            // Controleer dat er rijen aanwezig zijn op de volgende pagina
             Assert.True(Driver.FindElements(By.CssSelector("table tbody tr")).Count > 0);
         }
 
@@ -85,27 +83,41 @@ namespace project_heelmeesters.Tests.UI.Tests
             var page = new PatientManagementPage(Driver);
 
             page.GoTo()
-                .GoToNextPage() // eerst naar volgende pagina
-                .GoToPreviousPage(); // dan terug
+                .GoToNextPage()
+                .GoToPreviousPage();
 
-            // Controleer dat rijen aanwezig zijn op eerste pagina
             Assert.True(Driver.FindElements(By.CssSelector("table tbody tr")).Count > 0);
         }
 
-        // =============================================
-        // Anonimiseren / verwijderen
-        // =============================================
-        /*
+        // =========================
+        // Anonymize
+        // =========================
         [Fact]
         public void TC_SB_06_01_06_AnonymizePatient_ShouldRemovePatient()
         {
+            LoginAsAdmin();
+            var page = new PatientManagementPage(Driver);
+
+            page.GoTo()
+                .AnonymizePatient(22);
+
+            Assert.False(page.IsPatientDisplayed(22));
         }
 
-        // Extra scenario: Filter + Anonimiseren gecombineerd
         [Fact]
         public void TC_SB_06_01_07_FilterThenAnonymize_ShouldRemovePatient()
         {
+            LoginAsAdmin();
+            var page = new PatientManagementPage(Driver);
+
+            page.GoTo()
+                .FilterById("21");
+
+            Assert.True(page.IsPatientDisplayed(21));
+
+            page.AnonymizePatient(21);
+
+            Assert.False(page.IsPatientDisplayed(21));
         }
-        */
     }
 }

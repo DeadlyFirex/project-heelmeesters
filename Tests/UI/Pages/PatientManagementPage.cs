@@ -18,30 +18,36 @@ namespace project_heelmeesters.Tests.UI.Pages
 
         public string Url => "http://localhost:55050/admin/anonymize";
 
-        // ---- Locators ----
-        private By AnonymizeButtonInRow => By.CssSelector("button.bg-red-500");
-
+        // =========================
+        // Locators
+        // =========================
         private By TableRows => By.CssSelector("table tbody tr");
         private By FilterId => By.CssSelector("input[placeholder='ID filter']");
         private By FilterName => By.CssSelector("input[placeholder='Naam filter']");
         private By FilterEmail => By.CssSelector("input[placeholder='Email filter']");
         private By NextPageButton => By.XPath("//button[contains(text(),'Volgende')]");
         private By PrevPageButton => By.XPath("//button[contains(text(),'Vorige')]");
+        private By AnonymizeButton => By.CssSelector("button.bg-red-500");
 
-        // ---- Navigation ----
+        // =========================
+        // Navigation
+        // =========================
         public PatientManagementPage GoTo()
         {
             _driver.Navigate().GoToUrl(Url);
-            WaitUntilVisible(TableRows);
+            WaitUntilTableLoaded();
             return this;
         }
 
-        // ---- Filters ----
+        // =========================
+        // Filters
+        // =========================
         public PatientManagementPage FilterById(string id)
         {
             var input = _driver.FindElement(FilterId);
             input.Clear();
             input.SendKeys(id);
+            WaitForVueUpdate();
             return this;
         }
 
@@ -50,6 +56,7 @@ namespace project_heelmeesters.Tests.UI.Pages
             var input = _driver.FindElement(FilterName);
             input.Clear();
             input.SendKeys(name);
+            WaitForVueUpdate();
             return this;
         }
 
@@ -58,54 +65,46 @@ namespace project_heelmeesters.Tests.UI.Pages
             var input = _driver.FindElement(FilterEmail);
             input.Clear();
             input.SendKeys(email);
+            WaitForVueUpdate();
             return this;
         }
 
-        // ---- Pagination ----
+        // =========================
+        // Pagination
+        // =========================
         public PatientManagementPage GoToNextPage()
         {
-            var btn = _driver.FindElement(NextPageButton);
-            btn.Click();
+            _driver.FindElement(NextPageButton).Click();
+            WaitForVueUpdate();
             return this;
         }
 
         public PatientManagementPage GoToPreviousPage()
         {
-            var btn = _driver.FindElement(PrevPageButton);
-            btn.Click();
+            _driver.FindElement(PrevPageButton).Click();
+            WaitForVueUpdate();
             return this;
         }
 
-        // ---- Anonimiseren / verwijderen ----
+        // =========================
+        // Anonymize
+        // =========================
         public PatientManagementPage AnonymizePatient(int id)
         {
-            var row = GetRowById(id); // <-- zo vind je de rij met de juiste ID
-            var button = row.FindElement(AnonymizeButtonInRow);
-            button.Click();
+            EnsurePatientIsVisible(id);
 
-            // Wacht op confirm-alert en accepteer
-            var waitAlert = new WebDriverWait(_driver, TimeSpan.FromSeconds(5));
-            waitAlert.Until(driver =>
-            {
-                try
-                {
-                    var alert = driver.SwitchTo().Alert();
-                    alert.Accept();
-                    return true;
-                }
-                catch (NoAlertPresentException)
-                {
-                    return false;
-                }
-            });
+            var row = GetRowById(id);
+            row.FindElement(AnonymizeButton).Click();
 
-            // Wacht tot patiënt verwijderd is uit tabel
+            AcceptConfirmDialog();
             WaitUntilPatientRemoved(id);
+
             return this;
         }
 
-
-        // ---- Queries ----
+        // =========================
+        // Assertions / Queries
+        // =========================
         public bool IsPatientDisplayed(int id)
         {
             return _driver.FindElements(TableRows)
@@ -115,14 +114,25 @@ namespace project_heelmeesters.Tests.UI.Pages
         public void WaitUntilPatientRemoved(int id, int timeoutSeconds = 15)
         {
             var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(timeoutSeconds));
+
             wait.Until(driver =>
             {
-                return !_driver.FindElements(TableRows)
-                               .Any(r => r.Text.Contains(id.ToString()));
+                try
+                {
+                    return !driver.FindElements(TableRows)
+                                  .Any(row => row.Text.Contains(id.ToString()));
+                }
+                catch (StaleElementReferenceException)
+                {
+                    return false; // opnieuw proberen
+                }
             });
         }
 
-        // ---- Helpers ----
+
+        // =========================
+        // Helpers
+        // =========================
         private IWebElement GetRowById(int id)
         {
             return _driver.FindElements(TableRows)
@@ -130,13 +140,50 @@ namespace project_heelmeesters.Tests.UI.Pages
                    ?? throw new InvalidOperationException($"Patient with ID {id} not found");
         }
 
-        private void WaitUntilVisible(By locator)
+        private void EnsurePatientIsVisible(int id)
         {
-            _wait.Until(driver =>
+            if (IsPatientDisplayed(id))
+                return;
+
+            // probeer volgende pagina
+            if (_driver.FindElements(NextPageButton).Any(b => b.Enabled))
             {
-                var elements = driver.FindElements(locator);
-                return elements.Count > 0 && elements.All(e => e.Displayed);
+                GoToNextPage();
+                if (IsPatientDisplayed(id))
+                    return;
+            }
+
+            throw new InvalidOperationException($"Patient with ID {id} not visible on any page");
+        }
+
+        private void AcceptConfirmDialog()
+        {
+            var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(5));
+            wait.Until(driver =>
+            {
+                try
+                {
+                    driver.SwitchTo().Alert().Accept();
+                    return true;
+                }
+                catch (NoAlertPresentException)
+                {
+                    return false;
+                }
             });
+        }
+
+        private void WaitUntilTableLoaded()
+        {
+            _wait.Until(d =>
+                d.FindElements(TableRows).Count > 0 &&
+                d.FindElements(TableRows).All(r => r.Displayed)
+            );
+        }
+
+        private void WaitForVueUpdate()
+        {
+            System.Threading.Thread.Sleep(300); // Vue debounce/render
         }
     }
 }
