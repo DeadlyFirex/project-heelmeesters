@@ -115,16 +115,22 @@ export function useUsers(roles: Role[]) {
   /* --------------------------------
    * API
    * -------------------------------- */
-  async function fetchUsers() {
+async function fetchUsers() {
+  try {
     const res = await http.get<User[]>('/user/all')
     users.value =
-      res.data?.map(user => ({
-        ...user,
-        roles: user.roles.map(
-          r => roles.find(role => role.Id === r)?.Id ?? r
-        )
-      })) ?? []
+      res.data
+        ?.filter(user => user.firstName !== 'VERWIJDERD') // GEANONIMISEERDE USERS FILTEREN
+        .map(user => ({
+          ...user,
+          roles: user.roles.map(
+            r => roles.find(role => role.Id === r)?.Id ?? r
+          )
+        })) ?? []
+  } catch (err) {
+    console.error('Failed to fetch users', err)
   }
+}
 
   /* --------------------------------
    * Role actions

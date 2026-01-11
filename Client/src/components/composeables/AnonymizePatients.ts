@@ -91,7 +91,9 @@ export function usePatients() {
   async function fetchPatients() {
     try {
       const res = await http.get<Patient[]>('/patient/all')
-      patients.value = res.data
+      patients.value = res.data.filter(
+        p => p.firstName !== 'VERWIJDERD'
+      )
     } catch (err) {
       console.error('Failed to fetch patients', err)
     }
