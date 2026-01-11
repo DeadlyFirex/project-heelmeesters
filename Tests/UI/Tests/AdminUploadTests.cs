@@ -27,7 +27,8 @@ namespace project_heelmeesters.Tests.UI.Tests
             uploadPage.GoTo();
 
             // --- Hardcoded file ---
-            string uploadFile = @"C:\Avans\3.1\GitProjectHeelmeesters\project-heelmeesters\Tests\UI\TestData\validSeed.json";
+            string relativePath = Path.Combine("..", "..", "..", "UI", "TestData", "validSeed.json");
+            string uploadFile = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, relativePath));
 
             var fileInput = Driver.FindElement(By.Id("fileUpload"));
             fileInput.SendKeys(uploadFile);
@@ -57,7 +58,8 @@ namespace project_heelmeesters.Tests.UI.Tests
             uploadPage.GoTo();
 
             // --- Hardcoded invalid file ---
-            string uploadFile = @"C:\Avans\3.1\GitProjectHeelmeesters\project-heelmeesters\Tests\UI\TestData\invalidSeed.txt";
+            string relativePath = Path.Combine("..", "..", "..", "UI", "TestData", "invalidSeed.txt");
+            string uploadFile = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, relativePath));
 
             var fileInput = Driver.FindElement(By.Id("fileUpload"));
             fileInput.SendKeys(uploadFile);
