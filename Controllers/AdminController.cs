@@ -393,7 +393,7 @@ public class AdminController : ControllerBase
     // PATCH /patient/{id}/anonymize
     [HttpPatch]
     [Route("{id:int}/anonymize")]
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public async Task<IActionResult> AnonymizePatient([FromRoute] int id)
     {
         var patient = await _context.Patient
