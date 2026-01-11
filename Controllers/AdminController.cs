@@ -389,4 +389,35 @@ public class AdminController : ControllerBase
             Employees = data.Employees.Count
         });
     }
+
+    // PATCH /patient/{id}/anonymize
+    [HttpPatch]
+    [Route("{id:int}/anonymize")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> AnonymizePatient([FromRoute] int id)
+    {
+        var patient = await _context.Patient
+            .Include(p => p.User)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (patient == null || patient.User == null)
+            return NotFound(new { Message = $"Patient with ID {id} not found." });
+
+        // --- Anonimiseer User ---
+        var user = patient.User;
+        user.FirstName = "VERWIJDERD";
+        user.LastName = "VERWIJDERD";
+        user.Email = $"deleted_{user.Id}@example.com";
+        
+        // Optioneel: reset wachtwoord / verwijder inlogvelden
+        user.PasswordHash = "onschadelijkwachtwoord123";
+        // user.PasswordSalt = null;
+
+        // --- Anonimiseer Patient ---
+        patient.DateOfBirth = new DateTime(1900, 1, 1); // placeholder datum
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new { Message = $"Patient with ID {id} and associated User has been anonymized." });
+    }
 }
