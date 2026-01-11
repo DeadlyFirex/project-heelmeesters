@@ -93,15 +93,15 @@ public class AppointmentEditTests : BaseTest
         System.Threading.Thread.Sleep(2000);
 
         // Step 3: Navigate to June and ensure day 1 is visible
-        _dashboard.NavigateToMonthAndDayInCalendar("juni", "1");
+        _dashboard.NavigateToMonthAndDayInCalendar("maart", "2");
 
-        // Step 4: Check if there is an appointment on June 1 at 14:00
-        var hasAppointment = _dashboard.HasAppointmentOnDate("1 juni", "14:00");
+        // Step 4: Check if there is an appointment on March 2 at 14:00
+        var hasAppointment = _dashboard.HasAppointmentOnDate("2 maart", "14:00");
         Assert.True(hasAppointment,
-                    "Should have an appointment on June 1, 2026 at 14:00");
+                    "Should have an appointment on March 2, 2026 at 14:00");
 
         // Expected result verification:
-        // ✓ Successfully navigated to June 1 in calendar
+        // ✓ Successfully navigated to March 2 in calendar
         // ✓ Appointment is visible at 14:00
     }
 }
