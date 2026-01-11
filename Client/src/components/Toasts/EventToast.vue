@@ -20,12 +20,27 @@ function formatTime(date: Date | undefined) {
 </script>
 
 <template>
-  <Toast autoclose @close="emit('close')">
-    <div class="flex flex-col">
-      <p class="text-sm text-gray-800">{{ formatTime(props.start) }} - {{ formatTime(props.end) }}</p>
-      <p class="font-semibold text-base mt-0.5">Afspraak met {{ props.title }}</p>
-      <p class="font-semibold text-base mt-0.5">{{ props.treatment }}</p>
-      <p class="text-gray-400 text-base mt-0.5">{{ props.specialism }}</p>
+  <Toast @close="emit('close')">
+    <div
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      :aria-label="`Afspraak met ${props.title}, ${props.treatment}, ${props.specialism}, van ${formatTime(props.start)} tot ${formatTime(props.end)}`"
+    >
+      <div aria-hidden="true">
+        <p class="text-sm text-gray-800">
+          {{ formatTime(props.start) }} - {{ formatTime(props.end) }}
+        </p>
+        <p class="font-semibold text-base mt-0.5">
+          Afspraak met {{ props.title }}
+        </p>
+        <p class="font-semibold text-base mt-0.5">
+          {{ props.treatment }}
+        </p>
+        <p class="text-gray-400 text-base mt-0.5">
+          {{ props.specialism }}
+        </p>
+      </div>
     </div>
   </Toast>
 </template>

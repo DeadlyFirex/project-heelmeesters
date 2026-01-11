@@ -5,8 +5,6 @@
   const props = defineProps<{
     title: string
     roles?: string[]
-    showNavigation?: boolean
-    showLogout?: boolean
   }>()
 </script>
 
@@ -25,27 +23,27 @@
         </h1>
       </div>
 
-      <nav v-if="props.showNavigation !== false" class="inline-flex items-center gap-4 px-4 py-2 w-fit">
+      <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit" aria-label="Navigatie menu">
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
-          @click="$router.push('/patient/dashboard')">
+          @click="$router.push('/patient/dashboard')" aria-label="Ga naar mijn dashboard">
             Dashboard
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
-          @click="$router.push('/patient/agenda')">
+          @click="$router.push('/agenda')" aria-label="Ga naar mijn agenda">
           Mijn agenda
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
-          @click="$router.push('/appointments/create')">
+          @click="$router.push('/appointments/create')" aria-label="Ga naar da afspraakaanmaak pagina">
             Afspraak maken
         </ButtonNavigation>
       </nav>
 
-      <ButtonLogOut v-if="props.showLogout !== false">Log uit</ButtonLogOut>
+      <ButtonLogOut aria-label="Uitloggen">Log uit</ButtonLogOut>
     </div>
   </header>
 </template>
