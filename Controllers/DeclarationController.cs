@@ -169,7 +169,6 @@ public class DeclarationController : ControllerBase
                 Cost = line.Treatment.Cost
             };
 
-            // downstream call
             await _DeclarationService.SubmitAsync(dto);
 
             submittedLines.Add(new DeclarationLineSubmissionResponse 
