@@ -13,6 +13,7 @@ import { type Specialism } from '@/types/specialism'
 import { type Appointment } from '@/types/appointment'
 
 export function useAgenda(){
+
     const selectedEvent = ref<Event | null>(null)
 
     const calendarOptions = ref({
@@ -36,8 +37,9 @@ export function useAgenda(){
         start: info.event.start ?? undefined,
         end: info.event.end ?? undefined,
         treatment: info.event.extendedProps.treatment,
-        specialism: info.event.extendedProps.specialism
-        }
+        specialism: info.event.extendedProps.specialism,
+        appointmentId: info.event.extendedProps.appointmentId as number
+        } as Event
     }
     })
 
@@ -57,7 +59,7 @@ export function useAgenda(){
             const patients = JSON.parse(localStorage.getItem("patients") ?? "[]")
             patients.forEach((p: Patient) => patientMap.set(p.id, p))
         }
-        
+
         const referrals = JSON.parse(localStorage.getItem("referrals") ?? "[]")
         const referralMap = new Map<number, Referral>()
         referrals.forEach((r: Referral) => referralMap.set(r.id, r))
@@ -81,7 +83,7 @@ export function useAgenda(){
             else{
                 title = patientMap.get(appointment.patientId)
             }
-            
+
             const referral = referralMap.get(appointment.referralId)
             const treatment = referral ? treatmentMap.get(referral?.treatmentId) : undefined
             const specialism = referral ? specialismMap.get(referral?.specialismId) : undefined
@@ -92,7 +94,8 @@ export function useAgenda(){
                 end: appointment.endTime,
                 extendedProps: {
                     treatment: treatment?.description,
-                    specialism: specialism?.name
+                    specialism: specialism?.name,
+                    appointmentId: appointment.id
                 }
             }
         })

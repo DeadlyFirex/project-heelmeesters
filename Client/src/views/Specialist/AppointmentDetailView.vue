@@ -39,15 +39,15 @@
           </div>
           <div class="detail-row">
             <span class="label">Datum:</span>
-            <span class="value">{{ formatDate(appointment.startTime) }}</span>
+            <span class="value">{{ formatDate(typeof appointment.startTime === 'string' ? appointment.startTime : appointment.startTime.toISOString()) }}</span>
           </div>
           <div class="detail-row">
             <span class="label">Starttijd:</span>
-            <span class="value">{{ formatTime(appointment.startTime) }}</span>
+            <span class="value">{{ formatTime(typeof appointment.startTime === 'string' ? appointment.startTime : appointment.startTime.toISOString()) }}</span>
           </div>
           <div class="detail-row">
             <span class="label">Eindtijd:</span>
-            <span class="value">{{ formatTime(appointment.endTime) }}</span>
+            <span class="value">{{ formatTime(typeof appointment.endTime === 'string' ? appointment.endTime : appointment.endTime.toISOString()) }}</span>
           </div>
           <div v-if="appointment.remark" class="detail-row">
             <span class="label">Opmerking:</span>
