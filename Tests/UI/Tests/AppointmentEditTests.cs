@@ -61,8 +61,8 @@ public class AppointmentEditTests : BaseTest
 
         // Step 3: Navigate to June and select day 1 at 14:00 on the edit page
         _appointmentEdit
-            .ClickNextWeekUntilMonth("juni")
-            .SelectDateAndTime("1", "14:00");
+            .ClickNextWeekUntilMonth("maart")
+            .SelectDateAndTime("2", "14:00");
 
         // Step 4: Click "Bevestig wijziging"
         _appointmentEdit.ConfirmModification();
