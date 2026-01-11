@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using OpenQA.Selenium.Chrome;
-using OpenQA.Selenium.DevTools;
 
 namespace project_heelmeesters.Tests.UI.Pages;
 
