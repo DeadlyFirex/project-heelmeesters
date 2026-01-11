@@ -64,6 +64,12 @@ const routes: Array<RouteRecordRaw> = [
     component: ForbiddenPage,
     meta: { requiresAuth: true, requiresActive: false }
   },
+  // {
+  //   path: '/inactive',
+  //   name: 'inactive',
+  //   component: InactiveAccount,
+  //   meta: { requiresAuth: true, requiresActive: false }
+  // },
 
   /* ---------- Patient ---------- */
   {
@@ -130,12 +136,6 @@ const routes: Array<RouteRecordRaw> = [
     component: GeneralPractitionerPatientsPage,
     meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
-  // {
-  //   path: '/inactive',
-  //   name: 'inactive',
-  //   component: InactiveAccount,
-  //   meta: { requiresAuth: true, requiresActive: false }
-  // }
 ]
 
 const router = createRouter({
