@@ -15,7 +15,7 @@ namespace project_heelmeesters.Server.Controllers;
 public class DeclarationController : ControllerBase
 {
     private readonly SchemaDbContext _context;
-    private readonly IDeclarationService _DeclarationService;
+    private readonly IDeclarationService _declarationService;
 
     public DeclarationController(SchemaDbContext schemaDbContext, IDeclarationService insurerService)
     {
