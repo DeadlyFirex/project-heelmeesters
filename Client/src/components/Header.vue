@@ -12,8 +12,8 @@
   <header class="bg-red-700 text-white p-4 border-b-4 border-red-800">
     <div class="flex items-center justify-between w-full">
       <div class="flex items-center gap-6">
-        <img 
-          src="@/assets/logoheelmeesters.png" 
+        <img
+          src="@/assets/logoheelmeesters.png"
           class="h-16 w-auto object-contain"
           alt="Heelmeesters logo"
         />
@@ -34,6 +34,30 @@
           type="button"
           @click="$router.push('/patient/agenda')">
           Mijn agenda
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="roles && roles.includes('ADM')"
+          type="button"
+          @click="$router.push('/admin/manageroles')">
+            Rollen Beheren
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="roles && roles.includes('ADM')"
+          type="button"
+          @click="$router.push('/admin/employeemanage')">
+            Personeel Beheren
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="roles && roles.includes('ADM')"
+          type="button"
+          @click="$router.push('/admin/massimport')">
+            Personeelslijst Importeren
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="roles && roles.includes('ADM')"
+          type="button"
+          @click="$router.push('/admin/anonymize')">
+            Patienten Anonimiseren
         </ButtonNavigation>
 
         <ButtonNavigation v-if="roles && roles.includes('PAT')"
