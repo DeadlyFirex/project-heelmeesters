@@ -5,6 +5,8 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Response;
+using System.Text.Json;
+using project_heelmeesters.Server.Models.DTO;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -13,11 +15,16 @@ namespace project_heelmeesters.Server.Controllers;
 public class AdminController : ControllerBase
 {
     private readonly SchemaDbContext _context;
-
+    private readonly IUserImportService _userImportService;
+    private readonly IEmployeeImportService _employeeImportService;
     public AdminController(
-        SchemaDbContext schemaDbContext)
+        SchemaDbContext schemaDbContext,
+        IUserImportService userImportService,
+        IEmployeeImportService employeeImportService)
     {
         _context = schemaDbContext;
+        _userImportService = userImportService;
+        _employeeImportService = employeeImportService;
     }
     
     // PATCH /admin/user/{userId}/role/{roleId}
@@ -329,6 +336,57 @@ public class AdminController : ControllerBase
         {
             Id = employee.Id,
             Active = employee.Active,
+        });
+    }
+
+    [ApiExplorerSettings(IgnoreApi = true)]
+    [HttpPost]
+    [Route("seed/import")]
+    [Authorize]
+    public async Task<IActionResult> ImportSeedFile([FromForm] IFormFile file)
+    {
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
+        {
+            return Forbid();
+        }
+
+        if (file == null || file.Length == 0)
+        {
+            return BadRequest(new { Message = "No file uploaded." });
+        }
+
+        ImportDto? data;
+
+        try
+        {
+            using var stream = file.OpenReadStream();
+            data = await JsonSerializer.DeserializeAsync<ImportDto>(
+                stream,
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+        }
+        catch
+        {
+            return BadRequest(new { Message = "Invalid JSON file." });
+        }
+
+        if (data == null)
+        {
+            return BadRequest(new { Message = "Invalid seed structure." });
+        }
+
+        // BELANGRIJKE VOLGORDE
+        await _userImportService.ImportAsync(data.Users);
+        await _employeeImportService.ImportAsync(data.Employees);
+
+        return Ok(new
+        {
+            Message = "Seed import completed successfully.",
+            Users = data.Users.Count,
+            Employees = data.Employees.Count
         });
     }
 }

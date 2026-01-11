@@ -26,11 +26,15 @@
 
       <button
         class="mt-4 w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded transition"
-        :disabled="!selectedFile"
+        :disabled="!selectedFile || uploading"
         @click="submitFile"
       >
         Uploaden
       </button>
+
+      <p v-if="uploading" class="mt-2 text-blue-500 text-center">Uploaden...</p>
+      <p v-if="success" class="mt-2 text-green-500 text-center">Upload succesvol!</p>
+      <p v-if="error" class="mt-2 text-red-500 text-center">{{ error }}</p>
     </div>
   </div>
 </template>
@@ -58,5 +62,5 @@ const currentUser = ref<User>(
 )
 
 // File upload composable
-const { selectedFile, handleFileUpload, submitFile } = useFileUpload()
+const { selectedFile, handleFileUpload, submitFile, uploading, success, error } = useFileUpload()
 </script>

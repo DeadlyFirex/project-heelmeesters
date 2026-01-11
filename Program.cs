@@ -42,6 +42,8 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
+    builder.Services.AddScoped<IUserImportService, UserImportService>();
+    builder.Services.AddScoped<IEmployeeImportService, EmployeeImportService>();
 }
 
 
