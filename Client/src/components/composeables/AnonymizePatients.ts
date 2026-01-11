@@ -102,13 +102,11 @@ export function usePatients() {
 
     try {
       await http.patch(`/admin/${id}/anonymize`)
-      alert(`Patient ${id} is geanonimiseerd`)
 
       // verwijder direct uit tabel
       patients.value = patients.value.filter(p => p.id !== id)
     } catch (err) {
       console.error('Failed to anonymize patient', err)
-      alert('Kon patiënt niet anonimiseren')
     }
   }
 
