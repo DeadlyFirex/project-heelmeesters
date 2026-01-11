@@ -12,9 +12,9 @@ public class DeclarationsTests : BaseTest
     public void TC_AD_02_01_Declaratielijst_Bekijken()
     {
         new LoginPage(Driver).GoTo()
-                 .EnterEmail("administration@administration.com")
-                 .EnterPassword("Admin@12345")
-                 .Submit();
+                    .EnterEmail("administration@administration.com")
+                    .EnterPassword("Admin@12345")
+                    .Submit();
 
         var declPage = new DeclarationPage(Driver);
 
@@ -26,16 +26,23 @@ public class DeclarationsTests : BaseTest
     }
 
     [Fact]
-public void TC_AD_02_02_Declaratie_Versturen()
-{
-    var declPage = new DeclarationPage(Driver);
-    declPage.GoToDashboard().ClickDeclarationsNavigation();
+    public void TC_AD_02_02_Declaratie_Versturen()
+    {
+        new LoginPage(Driver).GoTo()
+                    .EnterEmail(AdminEmail)
+                    .EnterPassword(AdminPassword)
+                    .Submit();
 
-    declPage.ClickSubmitOnFirstAvailable();
+        var declPage = new DeclarationPage(Driver);
+        Driver.Manage().Window.Maximize();
 
-    declPage.WaitForStatusToChange(0, "Ingediend");
+        declPage.GoToDashboard().ClickDeclarationsNavigation();
 
-    var statuses = declPage.GetAllStatuses();
-    Assert.Equal("Ingediend", statuses[0]);
-}
+        int clickedRowIndex = declPage.ClickSubmitOnFirstAvailable();
+
+        declPage.WaitForStatusToChange(clickedRowIndex, "Ingediend");
+
+        var statuses = declPage.GetAllStatuses();
+        Assert.Equal("Ingediend", statuses[clickedRowIndex], ignoreCase: true);
+    }
 }

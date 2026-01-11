@@ -1,8 +1,5 @@
 ﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace project_heelmeesters.Tests.UI.Pages;
 
@@ -36,26 +33,28 @@ public class DeclarationPage
     {
         var btn = _wait.Until(d => d.FindElement(DeclarationsNavButton));
         btn.Click();
+
         _wait.Until(d => d.FindElement(PageTitle).Displayed);
+
+        _wait.Until(d => d.FindElements(By.XPath("//p[contains(., 'worden geladen')]")).Count == 0);
     }
 
     // ---- Interacties ----
-    public void ClickSubmitOnFirstAvailable()
+    public int ClickSubmitOnFirstAvailable()
     {
-        var submitButton = By.XPath("//table/tbody/tr//button[contains(., 'Versturen')]");
+        _wait.Until(d => d.FindElements(By.XPath("//p[contains(., 'worden geladen')]")).Count == 0);
+        var rows = _wait.Until(d => d.FindElements(By.XPath("//table/tbody/tr")));
 
-        var btn = _wait.Until(d => 
+        for (int i = 0; i < rows.Count; i++)
         {
-            try 
+            var buttons = rows[i].FindElements(By.XPath(".//button[contains(., 'Versturen')]"));
+            if (buttons.Count > 0 && buttons[0].Displayed && buttons[0].Enabled)
             {
-                var el = d.FindElement(submitButton);
-                return (el.Displayed && el.Enabled) ? el : null;
+                buttons[0].Click();
+                return i;
             }
-            catch (NoSuchElementException) { return null; }
-            catch (StaleElementReferenceException) { return null; }
-        }) ?? throw new NoSuchElementException("De 'Versturen' knop kon niet worden gevonden of was niet klikbaar.");
-
-        btn.Click();
+        }
+        throw new NoSuchElementException("Geen beschikbare 'Versturen' knop gevonden.");
     }
 
     // ---- Validaties & Status ----
@@ -63,7 +62,11 @@ public class DeclarationPage
     {
         try
         {
-            return _wait.Until(d => d.FindElement(Table).Displayed);
+            return _wait.Until(d =>
+            {
+                var elements = d.FindElements(Table);
+                return elements.Count > 0 && elements[0].Displayed;
+            });
         }
         catch (WebDriverTimeoutException)
         {
@@ -73,11 +76,14 @@ public class DeclarationPage
 
     public List<string> GetAllStatuses()
     {
-        _wait.Until(d => d.FindElements(By.XPath("//table/tbody/tr")).Count > 0);
+        _wait.Until(d => d.FindElements(By.XPath("//p[contains(., 'worden geladen')]")).Count == 0);
 
-        var statusCells = _driver.FindElements(By.XPath("//table/tbody/tr/td[9]//span"));
-        
-        return statusCells.Select(cell => cell.Text.Trim()).ToList();
+        return _wait.Until(d => {
+            var statusCells = d.FindElements(By.XPath("//table/tbody/tr/td[9]//span"));
+            return statusCells.Count > 0
+                ? statusCells.Select(cell => cell.Text.Trim()).ToList()
+                : null;
+        });
     }
 
     public void WaitForStatusToChange(int rowIndex, string expectedStatus)
