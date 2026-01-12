@@ -217,15 +217,6 @@ const completeAppointment = async () => {
   transform: translateY(1px);
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 30px;
-  border-bottom: 2px solid #42b983;
-  padding-bottom: 20px;
-}
-
 .header h1 {
   margin: 0;
   color: #333;
