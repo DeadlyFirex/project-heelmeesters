@@ -50,6 +50,7 @@ public class TreatmentSeeder : IDataSeeder
             
             context.Treatment.Add(new Treatment
             {
+                Id = dto.Id,
                 Code = dto.Code,
                 SpecialismId = dto.SpecialismId,
                 Description = dto.Description,

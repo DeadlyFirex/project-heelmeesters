@@ -74,10 +74,6 @@ public class EmployeeSeeder : IDataSeeder
                 PropertyNameCaseInsensitive = true
             }) ?? new List<EmployeeDto>();
 
-        await using var transaction = await context.Database.BeginTransactionAsync();
-
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Employee ON");
-
         foreach (var dto in items)
         {
             var exists = await context.Employee.AnyAsync(u => u.BigNumber == dto.BigNumber);
@@ -106,9 +102,5 @@ public class EmployeeSeeder : IDataSeeder
             context.Employee.Add(employee);
         }
         await context.SaveChangesAsync();
-
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Employee OFF");
-
-        await transaction.CommitAsync();
     }
 }

@@ -42,10 +42,6 @@ public class ReferralSeeder :IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<ReferralDto>>(json) ?? new List<ReferralDto>();
 
-        await using var transaction = await context.Database.BeginTransactionAsync();
-
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Referral ON");
-
         foreach (var dto in items)
         {
             var exists = await context.Referral.AnyAsync(r => r.Id == dto.Id);
@@ -63,9 +59,5 @@ public class ReferralSeeder :IDataSeeder
             });
         }
         await context.SaveChangesAsync();
-
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Referral OFF");
-
-        await transaction.CommitAsync();
     }
 }

@@ -78,6 +78,7 @@ public class UserSeeder : IDataSeeder
 
             var user = new User
             {
+                Id = dto.Id,
                 FirstName = dto.FirstName,
                 LastName = dto.LastName,
                 Email = dto.Email,

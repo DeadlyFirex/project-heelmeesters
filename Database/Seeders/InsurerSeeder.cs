@@ -50,6 +50,7 @@ public class InsurerSeeder : IDataSeeder
 
             context.Insurer.Add(new Insurer
             {
+                Id = dto.Id,
                 Name = dto.Name,
                 PhoneNumber = dto.PhoneNumber,
                 Email = dto.Email,

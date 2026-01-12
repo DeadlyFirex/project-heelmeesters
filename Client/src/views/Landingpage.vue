@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-red-100 via-white to-red-50 px-4">
     <!-- Logo -->
-    <img src="/logoheelmeesters.png" alt="De Zachte Heelmeesters" class="h-32 mb-6" />
+    <img src="@/assets/logoheelmeesters.png" alt="De Zachte Heelmeesters" class="h-32 mb-6" />
 
     <!-- Titel -->
     <h1 class="text-5xl font-extrabold text-red-900 mb-4 text-center drop-shadow-md">

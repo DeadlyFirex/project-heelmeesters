@@ -127,11 +127,7 @@ export function useRegister() {
         ? '/auth/register'
         : '/auth/employee/register'
 
-        console.log(form)
-
     const payload = buildPayload(form, role.value, selectedDoctor.value, selectedInsurer.value)
-
-    console.log(payload)
 
     try {
       const res = await http.post<RegisterResponse>(endpoint, payload)
