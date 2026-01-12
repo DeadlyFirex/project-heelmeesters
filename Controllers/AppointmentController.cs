@@ -338,7 +338,7 @@ public class AppointmentController : ControllerBase
                 .ThenInclude(s => s!.User)
             .Include(a => a.Referral)
                 .ThenInclude(r => r!.Treatment)
-            .Where(a => a.PatientId == patientId && a.StartTime >= DateTime.Now)
+            .Where(a => a.PatientId == patientId)
             .OrderBy(a => a.StartTime)
             .AsNoTracking()
             .Select(a => new PatientOwnAppointmentResponse
