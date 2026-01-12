@@ -452,4 +452,33 @@ public class AdminController : ControllerBase
 
         return Ok(new { Message = "Patient anonymized successfully." });
     }
+    
+    // GET /admin/audit
+    /// <summary>
+    /// Returns all audit trail entries (Admin only).
+    /// </summary>
+    [HttpGet]
+    [Route("audit")]
+    [Authorize]
+    public async Task<ActionResult<List<AuditDto>>> GetAllAudits()
+    {
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
+        {
+            return Forbid();
+        }
+
+        var audits = await _context.Audit
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => new AuditDto
+            {
+                Id = a.Id,
+                CreatedAt = a.CreatedAt,
+                TypeEnum = a.TypeEnum,
+                Details = a.Details
+            })
+            .ToListAsync();
+
+        return Ok(audits);
+    }
 }

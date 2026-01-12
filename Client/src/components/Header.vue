@@ -39,6 +39,12 @@
           Mijn agenda
         </ButtonNavigation>
 
+        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/audittrails'"
+          type="button"
+          @click="$router.push('/admin/audittrails')">
+            AuditTrails inzien
+        </ButtonNavigation>
+
         <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/manageroles'"
           type="button"
           @click="$router.push('/admin/manageroles')">

@@ -30,6 +30,8 @@ import AdminManageRolesPage from '@/views/Admin/RoleManageView.vue'
 import AdminManageEmployeePage from '@/views/Admin/EmployeeManageView.vue'
 import MassImportView from '@/views/Admin/MassImportView.vue'
 import AdminAnonymize from '@/views/Admin/AnonymizePatient.vue'
+import AdminAudittrails from '@/views/Admin/AuditTrail.vue'
+
 const routes: Array<RouteRecordRaw> = [
   /* ---------- Public ---------- */
   {
@@ -148,10 +150,16 @@ const routes: Array<RouteRecordRaw> = [
     component: MassImportView,
     meta: { requiresAuth: true, requiredRole: "ADM", requiresActive: true }
   },
-    {
+  {
     path: '/admin/anonymize',
     name: 'admin-anonymize',
     component: AdminAnonymize,
+    meta: { requiresAuth: true, requiredRole: "ADM", requiresActive: true }
+  },
+      {
+    path: '/admin/audittrails',
+    name: 'admin-audittrails',
+    component: AdminAudittrails,
     meta: { requiresAuth: true, requiredRole: "ADM", requiresActive: true }
   },
   {
