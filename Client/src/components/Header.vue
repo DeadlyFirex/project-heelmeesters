@@ -1,6 +1,9 @@
 <script setup lang="ts">
   import ButtonLogOut from './Buttons/ButtonLogOut.vue';
   import ButtonNavigation from './Buttons/ButtonNavigation.vue';
+  import { useRoute } from 'vue-router'
+
+  const route = useRoute()
 
   const props = defineProps<{
     title: string
@@ -24,43 +27,43 @@
       </div>
 
       <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit">
-        <ButtonNavigation v-if="roles && roles.includes('PAT')"
+        <ButtonNavigation v-if="roles && roles.includes('PAT') && route.path !== '/patient/dashboard'"
           type="button"
           @click="$router.push('/patient/dashboard')">
             Dashboard
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="roles && roles.includes('PAT')"
+        <ButtonNavigation v-if="roles && roles.includes('PAT') && route.path !== '/patient/agenda'"
           type="button"
           @click="$router.push('/patient/agenda')">
           Mijn agenda
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="roles && roles.includes('ADM')"
+        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/manageroles'"
           type="button"
           @click="$router.push('/admin/manageroles')">
             Rollen Beheren
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="roles && roles.includes('ADM')"
+        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/employeemanage'"
           type="button"
           @click="$router.push('/admin/employeemanage')">
             Personeel Beheren
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="roles && roles.includes('ADM')"
+        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/massimport'"
           type="button"
           @click="$router.push('/admin/massimport')">
             Personeelslijst Importeren
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="roles && roles.includes('ADM')"
+        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/anonymize'"
           type="button"
           @click="$router.push('/admin/anonymize')">
             Patienten Anonimiseren
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="roles && roles.includes('PAT')"
+        <ButtonNavigation v-if="roles && roles.includes('PAT') && route.path !== '/appointments/creates'"
           type="button"
           @click="$router.push('/appointments/create')">
             Afspraak maken
