@@ -75,6 +75,11 @@ public class AuthController : ControllerBase
         if (insurer == null)
             return BadRequest(new { error = "Invalid Insurer selected." });
 
+        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int)UserRoleEnum.Patient);
+
+        if (role == null)
+            return StatusCode(500, new { error = "Role is missing" });
+
         // Build User entity
         var user = new User
         {
@@ -83,6 +88,7 @@ public class AuthController : ControllerBase
             Email = email,
             Gender = (UserGenderEnum) dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
+            Roles = new HashSet<UserRole> { role }
         };
 
         try
