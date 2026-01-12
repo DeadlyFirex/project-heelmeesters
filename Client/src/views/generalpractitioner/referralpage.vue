@@ -29,7 +29,7 @@
               <select v-model="selectedPatient" :disabled="loading" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900">
                 <option disabled value="">Selecteer een patiënt</option>
                 <option v-if="loading">Patiënten laden...</option>
-                <option v-for="p in patients" :key="p.id" :value="p.id">
+                <option v-for="p in patient" :key="p.id" :value="p.id">
                   {{ p.name }}
                 </option>
               </select>
@@ -94,7 +94,7 @@ import Header from "@/components/Header.vue";
 import { useReferral } from '../../components/composeables/useReferral.ts';
 
   const {
-    patients,
+    patient,
     selectedPatient,
     loading,
     errorMessage,
