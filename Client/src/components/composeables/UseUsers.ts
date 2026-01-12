@@ -20,7 +20,7 @@ export function useUsers(roles: Role[]) {
    * State
    * -------------------------------- */
   const users = ref<User[]>([])
-  const newRoles = reactive<Record<number, string>>({})
+  const newRoles = reactive<Record<number, number | null>>({})
 
   /* --------------------------------
    * Sorting
@@ -135,20 +135,21 @@ export function useUsers(roles: Role[]) {
    * Role actions
    * -------------------------------- */
   async function addRole(userId: number) {
-    const roleCode = newRoles[userId]
-    const role = roles.find(r => r.Code === roleCode)
+    const roleId = newRoles[userId]
     const user = users.value.find(u => u.id === userId)
 
-    if (!role || !user) return
+    if (!roleId || !user) return
 
     try {
-      const res = await http.patch<UserRolePatchResponse>(`/admin/user/${userId}/role/${role.Id}`)
+      const res = await http.patch<UserRolePatchResponse>(
+        `/admin/user/${userId}/role/${roleId}`
+      )
 
       user.roles = res.data.roles
         .map(code => roles.find(r => r.Code === code)?.Id)
         .filter((id): id is number => id !== undefined)
 
-      newRoles[userId] = ''
+      newRoles[userId] = null
     } catch (err) {
       console.error('Failed to add role', err)
     }

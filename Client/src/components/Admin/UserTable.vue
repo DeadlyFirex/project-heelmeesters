@@ -100,7 +100,7 @@ defineProps<{
   users: User[]
   roles: Role[]
   roleById: Record<number, Role>
-  newRoles: Record<number, string>
+  newRoles: Record<number, number | null>
   availableRolesForUser: (userId: number) => Role[] // ✅ prop toevoegen
 }>()
 
