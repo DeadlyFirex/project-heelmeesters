@@ -3,6 +3,7 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Models.Enums;
+using project_heelmeesters.Server.Services;
 
 public interface IUserImportService
 {
@@ -12,10 +13,12 @@ public interface IUserImportService
 public class UserImportService : IUserImportService
 {
     private readonly SchemaDbContext _context;
+    private readonly PasswordService _passwordService;
 
-    public UserImportService(SchemaDbContext context)
+    public UserImportService(SchemaDbContext context, PasswordService passwordService)
     {
         _context = context;
+        _passwordService = passwordService;
     }
 
     public async Task ImportAsync(IEnumerable<UserSeedDto> users)
@@ -32,7 +35,7 @@ public class UserImportService : IUserImportService
                 LastName = dto.LastName,
                 Email = dto.Email,
                 Gender = (UserGenderEnum)dto.Gender,
-                PasswordHash = dto.PasswordHash
+                PasswordHash = _passwordService.Hash(dto.Password)
             };
 
             if (dto.Roles.Count > 0)

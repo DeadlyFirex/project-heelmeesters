@@ -3,16 +3,16 @@
     {
       "FirstName": "Alice",
       "LastName": "Janssen",
-      "Email": "aliceTest@example.com",
+      "Email": "alice@example.com",
       "Gender": 1,
-      "PasswordHash": "hashedpassword123",
+      "Password": "hashedpassword123",
       "Roles": [3]
     }
   ],
   "Employees": [
     {
       "BigNumber": "12345678901",
-      "UserEmail": "aliceTest@example.com",
+      "UserEmail": "alice@example.com",
       "Specializations": [1,2],
       "Active": true
     }
