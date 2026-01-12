@@ -1,0 +1,19 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace project_heelmeesters.Server.Database.Models
+{
+    public class MedicalRecord
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Required]
+        public int PatientId { get; set; }
+        public Patient Patient { get; set; } = null!;
+
+        public string? Diagnoses { get; set; }
+        public string? MedicalReports { get; set; }
+
+        public ICollection<Treatment> Treatments { get; set; } = new HashSet<Treatment>();
+    }
+}

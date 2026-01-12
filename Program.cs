@@ -37,7 +37,8 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, UserSeeder>();
     builder.Services.AddScoped<IDataSeeder, EmployeeSeeder>();
     builder.Services.AddScoped<IDataSeeder, PatientSeeder>();
-    
+
+    builder.Services.AddScoped<IDataSeeder, MedicalRecordSeeder>();
     builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
