@@ -70,10 +70,10 @@
               >
                 <option disabled value="">Rol kiezen</option>
                 <option
-                  v-for="role in roles"
-                  :key="role.Code"
-                  :value="role.Code"
-                >
+                v-for="role in availableRolesForUser(user.id)"
+                :key="role.Id"
+                :value="role.Id"
+              >
                   {{ role.Name }}
                 </option>
               </select>
@@ -101,6 +101,7 @@ defineProps<{
   roles: Role[]
   roleById: Record<number, Role>
   newRoles: Record<number, string>
+  availableRolesForUser: (userId: number) => Role[] // ✅ prop toevoegen
 }>()
 
 defineEmits<{

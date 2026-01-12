@@ -21,6 +21,7 @@
       :roles="roles"
       :role-by-id="roleById"
       :new-roles="newRoles"
+      :availableRolesForUser="availableRolesForUser"
       @add-role="addRole"
       @remove-role="removeRole"
       @sort="sortBy"
@@ -73,6 +74,7 @@ const {
   sortBy,
   goToPage,
   addRole,
-  removeRole
+  removeRole,
+  availableRolesForUser
 } = useUsers(roles)
 </script>

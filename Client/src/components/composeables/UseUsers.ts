@@ -4,13 +4,12 @@ import type { User } from '@/types/user'
 import type { Role } from '@/types/role'
 
 interface UserRolePatchResponse {
-  id: number;
-  email: string;
-  roles: string[];
+  id: number
+  email: string
+  roles: string[]
 }
 
 export function useUsers(roles: Role[]) {
-
   /* --------------------------------
    * Roles helpers
    * -------------------------------- */
@@ -93,7 +92,7 @@ export function useUsers(roles: Role[]) {
   const itemsPerPage = ref(10)
 
   const totalPages = computed(() =>
-    Math.ceil(filteredUsers.value.length / itemsPerPage.value)
+    Math.max(1, Math.ceil(filteredUsers.value.length / itemsPerPage.value))
   )
 
   const paginatedUsers = computed(() => {
@@ -115,64 +114,69 @@ export function useUsers(roles: Role[]) {
   /* --------------------------------
    * API
    * -------------------------------- */
-async function fetchUsers() {
-  try {
-    const res = await http.get<User[]>('/user/all')
-    users.value =
-      res.data
-        ?.filter(user => user.firstName !== 'VERWIJDERD') // GEANONIMISEERDE USERS FILTEREN
-        .map(user => ({
-          ...user,
-          roles: user.roles.map(
-            r => roles.find(role => role.Id === r)?.Id ?? r
-          )
-        })) ?? []
-  } catch (err) {
-    console.error('Failed to fetch users', err)
+  async function fetchUsers() {
+    try {
+      const res = await http.get<User[]>('/user/all')
+      users.value =
+        res.data
+          ?.filter(user => user.firstName !== 'VERWIJDERD') // GEANONIMISEERDE USERS FILTEREN
+          .map(user => ({
+            ...user,
+            roles: user.roles
+              .map(r => roles.find(role => role.Id === r)?.Id)
+              .filter((id): id is number => id !== undefined)
+          })) ?? []
+    } catch (err) {
+      console.error('Failed to fetch users', err)
+    }
   }
-}
 
   /* --------------------------------
    * Role actions
    * -------------------------------- */
-async function addRole(userId: number) {
-  const roleCode = newRoles[userId]
-  const role = roles.find(r => r.Code === roleCode)
-  const user = users.value.find(u => u.id === userId)
+  async function addRole(userId: number) {
+    const roleCode = newRoles[userId]
+    const role = roles.find(r => r.Code === roleCode)
+    const user = users.value.find(u => u.id === userId)
 
-  if (!role || !user) return
+    if (!role || !user) return
 
-  try {
-    // Call backend
-    const res = await http.patch<UserRolePatchResponse>(`/admin/user/${userId}/role/${role.Id}`)
+    try {
+      const res = await http.patch<UserRolePatchResponse>(`/admin/user/${userId}/role/${role.Id}`)
 
-    // Update local state
-    user.roles = res.data.roles
-      .map((code: string) => roles.find(r => r.Code === code)?.Id)
-      .filter((id): id is number => id !== undefined)
+      user.roles = res.data.roles
+        .map(code => roles.find(r => r.Code === code)?.Id)
+        .filter((id): id is number => id !== undefined)
 
-    newRoles[userId] = ''
-  } catch (err) {
-    console.error('Failed to add role', err)
+      newRoles[userId] = ''
+    } catch (err) {
+      console.error('Failed to add role', err)
+    }
   }
-}
 
+  async function removeRole(userId: number, roleId: number) {
+    const user = users.value.find(u => u.id === userId)
+    if (!user) return
 
-async function removeRole(userId: number, roleId: number) {
-  const user = users.value.find(u => u.id === userId)
-  if (!user) return
+    try {
+      const res = await http.del<UserRolePatchResponse>(`/admin/user/${userId}/role/${roleId}`)
 
-  try {
-    const res = await http.del<UserRolePatchResponse>(`/admin/user/${userId}/role/${roleId}`)
-
-  user.roles = res.data.roles
-    .map((code: string) => roles.find(r => r.Code === code)?.Id)
-    .filter((id): id is number => id !== undefined)
-  } catch (err) {
-    console.error('Failed to remove role', err)
+      user.roles = res.data.roles
+        .map(code => roles.find(r => r.Code === code)?.Id)
+        .filter((id): id is number => id !== undefined)
+    } catch (err) {
+      console.error('Failed to remove role', err)
+    }
   }
-}
 
+  /* --------------------------------
+   * Nieuw: beschikbare rollen per gebruiker (dropdown)
+   * -------------------------------- */
+  function availableRolesForUser(userId: number) {
+    const user = users.value.find(u => u.id === userId)
+    if (!user) return roles
+    return roles.filter(r => !user.roles.includes(r.Id))
+  }
 
   onMounted(fetchUsers)
 
@@ -204,5 +208,8 @@ async function removeRole(userId: number, roleId: number) {
     // actions
     addRole,
     removeRole,
+
+    // extra
+    availableRolesForUser
   }
 }
