@@ -29,7 +29,7 @@
             <td class="px-4 py-2">{{ getSpecialistName(appointment) }}</td>
             <td class="px-4 py-2">{{ formatDate(appointment.startTime) }}</td>
             <td class="px-4 py-2">{{ formatTimeRange(appointment) }}</td>
-            <td class="px-4 py-2">
+            <td class="px-4 py-2 flex items-center gap-3">
               <button
                 type="button"
                 @click="openCancelModal(appointment)"
@@ -37,6 +37,13 @@
                 :disabled="isCancelling"
               >
                 Annuleer
+              </button>
+              <button
+                type="button"
+                class="px-3 py-1 text-sm font-medium text-black border-2 border-red-800 rounded-full hover:bg-red-100 transition-colors duration-200"
+                @click="$router.push(`/appointments/edit/${appointment.id}`)"
+              >
+                Afspraak verzetten
               </button>
             </td>
           </tr>
@@ -60,7 +67,7 @@
         <div class="flex justify-end gap-3">
           <button
             type="button"
-            class="px-4 py-2 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100"
+            class="px-4 py-2 rounded-full border-gray-300 text-gray-700 hover:bg-gray-100"
             @click="closeCancelModal"
             :disabled="isCancelling"
           >
@@ -71,9 +78,7 @@
             class="px-4 py-2 rounded-full bg-red-800 text-white hover:bg-red-700 disabled:opacity-60"
             @click="confirmCancel"
             :disabled="isCancelling"
-
           >
-
             {{ isCancelling ? 'Bezig...' : 'Ja, annuleren' }}
           </button>
         </div>
@@ -97,6 +102,27 @@ import { type Appointment } from '@/types/appointment';
 
 const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
+const {
+  appointments,
+  showConfirm,
+  isCancelling,
+  showToast,
+  toastMessage,
+  openCancelModal,
+  closeCancelModal,
+  confirmCancel,
+  formatDate,
+  formatTimeRange,
+  getSpecialistName,
+  getTreatmentDescription
+} = usePatient()
+
+function notify(message: string, timeoutMs = 3000) {
+  toastMessage.value = message
+  showToast.value = true
+  setTimeout(() => { showToast.value = false }, timeoutMs)
+}
+
 onMounted(async () => {
   const employeesResponse = await http.get<Employee[]>('/employee/all');
   const employees = employeesResponse.data;
@@ -114,23 +140,17 @@ onMounted(async () => {
   const specialisms = specialismsResponse.data;
   localStorage.setItem('specialisms', JSON.stringify(specialisms));
 
-  const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/patient/${user.id}`);
-  const appointments = appointmentsResponse.data;
-  localStorage.setItem('appointments', JSON.stringify(appointments));
-})
+  // Use /appointment/own to get appointments with nested specialist and referral data
+  const appointmentsResponse = await http.get<Appointment[]>('/appointment/own');
+  appointments.value = appointmentsResponse.data;
+  localStorage.setItem('appointments', JSON.stringify(appointmentsResponse.data));
 
-const {
-  appointments,
-  showConfirm,
-  isCancelling,
-  showToast,
-  toastMessage,
-  openCancelModal,
-  closeCancelModal,
-  confirmCancel,
-  formatDate,
-  formatTimeRange,
-  getSpecialistName,
-  getTreatmentDescription
-} = usePatient()
+  // Check if we came back from a successful edit
+  const urlParams = new URLSearchParams(window.location.search)
+  if (urlParams.get('updated') === 'true') {
+    notify('Afspraak succesvol gewijzigd.')
+    // Clean up URL
+    window.history.replaceState({}, '', window.location.pathname)
+  }
+})
 </script>

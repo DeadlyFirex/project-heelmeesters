@@ -14,6 +14,7 @@ import ForbiddenPage from '@/views/Auth/ForbiddenPage.vue'
 // Patient
 import PatientDashboard from '@/views/patient/patientDashboard.vue'
 import AppointmentCreate from '@/views/AppointmentCreate.vue'
+import AppointmentEdit from '@/views/AppointmentEdit.vue'
 import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
 
 // Specialist
@@ -84,6 +85,12 @@ const routes: Array<RouteRecordRaw> = [
     name: 'appointment-create',
     component: AppointmentCreate,
     meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: false }
+  },
+  {
+    path: '/appointments/edit/:id',
+    name: 'appointment-edit',
+    component: AppointmentEdit,
+    meta: { requiresAuth: true }
   },
   {
     path: '/appointments/confirm',
