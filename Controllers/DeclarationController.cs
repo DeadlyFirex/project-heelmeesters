@@ -20,7 +20,7 @@ public class DeclarationController : ControllerBase
     public DeclarationController(SchemaDbContext schemaDbContext, IDeclarationService insurerService)
     {
         _context = schemaDbContext;
-        _DeclarationService = insurerService;
+        _declarationService = insurerService;
     }
 
     /// <summary>
@@ -169,7 +169,7 @@ public class DeclarationController : ControllerBase
                 Cost = line.Treatment.Cost
             };
 
-            await _DeclarationService.SubmitAsync(dto);
+            await _declarationService.SubmitAsync(dto);
 
             submittedLines.Add(new DeclarationLineSubmissionResponse 
             {
