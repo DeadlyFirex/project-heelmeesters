@@ -1,23 +1,6 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
     <Header title="Patiënt"  :roles="user.roles">
-      <ButtonNavigation
-        type="button"
-        @click="$router.push('/patient/dashboard')">
-        Dashboard
-      </ButtonNavigation>
-
-      <ButtonNavigation
-        type="button"
-        @click="$router.push('/patient/agenda')">
-        Mijn agenda
-      </ButtonNavigation>
-
-      <ButtonNavigation
-        type="button"
-        @click="$router.push('/appointments/create')">
-        Afspraak maken
-      </ButtonNavigation>
     </Header>
     <main class="flex-grow p-6 w-full max-w-auto mx-auto">
       <div
