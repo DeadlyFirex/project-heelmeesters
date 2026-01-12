@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-gray-50 flex flex-col">
     <Header title="Patiënt"  :roles="user.roles">
     </Header>
-    <main class="flex-grow p-6 w-full max-w-auto mx-auto">
+    <main class="grow p-6 w-full max-w-auto mx-auto">
       <div
         v-if="showToast"
         class="mb-4 bg-green-600 text-white text-sm px-4 py-2 rounded shadow"
@@ -88,10 +88,9 @@
 </template>
 
 <script setup lang="ts">
-import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
-import Header from '@/components/Header.vue';
 import { usePatient } from '@/components/composeables/UsePatient'
 import { onMounted } from 'vue';
+import Header from '@/components/Header.vue';
 import http from '@/services/http';
 
 import { type Employee } from '@/types/employee';
