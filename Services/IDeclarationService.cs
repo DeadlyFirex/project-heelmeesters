@@ -5,6 +5,6 @@ namespace project_heelmeesters.Server.Services;
 
 public interface IDeclarationService
 {
-    Task<DeclarationSubmissionResponse> SubmitAsync(
+    Task<DeclarationSubmissionResponseDownstream> SubmitAsync(
         DeclarationSubmissionForm dto);
 }

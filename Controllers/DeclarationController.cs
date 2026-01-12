@@ -6,6 +6,7 @@ using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Response;
 using project_heelmeesters.Downstream.Models.Form;
+using project_heelmeesters.Downstream.Models.Response;
 using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
@@ -133,7 +134,7 @@ public class DeclarationController : ControllerBase
     /// </param>
     /// <returns>
     ///   <list type="bullet">
-    ///     <item>HTTP 200 with <see cref="DeclarationSubmissionResponse"/></item>
+    ///     <item>HTTP 200 with <see cref="DeclarationSubmissionResponseDownstream"/></item>
     ///     <item>HTTP 400 if the declaration is already submitted or invalid</item>
     ///     <item>HTTP 404 if the declaration does not exist</item>
     ///   </list>
@@ -141,7 +142,7 @@ public class DeclarationController : ControllerBase
     [HttpPost]
     [Route("{id:int}/submit")]
     [Authorize]
-    public async Task<ActionResult<DeclarationSubmissionResponse>> SubmitDeclaration([FromRoute] int id)
+    public async Task<ActionResult<DeclarationSubmissionResponseDownstream>> SubmitDeclaration([FromRoute] int id)
     {
         var declaration = await _context.Declaration
             .Include(d => d.Lines)
