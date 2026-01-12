@@ -39,7 +39,7 @@ public class RegisterTests : BaseTest
                 .SelectRole("Medewerker")
                 .FillBasics("Anna", "De Vries", RandomEmail(), "P@ss12345")
                 .SelectGender("Vrouw")
-                .FillBigNumber("12345578006")
+                .FillBigNumber("99919161530")
                 .Submit();
 
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));

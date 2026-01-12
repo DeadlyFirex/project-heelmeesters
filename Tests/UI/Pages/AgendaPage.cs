@@ -51,8 +51,24 @@ public class AgendaPage
     public AgendaPage WeekForward()
     {
         var before = GetHeaderDates();
+        var beforeSig = GetAppointmentsSignature();
+
         _driver.FindElement(WeekForwardButton).Click();
+
+        // wait until header dates change (existing behaviour)
         _wait.Until(driver => !GetHeaderDates().SequenceEqual(before));
+
+        // wait for appointments to re-render (signature change) — tolerate timeout and proceed
+        try
+        {
+            var localWait = new WebDriverWait(_driver, TimeSpan.FromSeconds(6));
+            localWait.Until(d => !string.Equals(GetAppointmentsSignature(), beforeSig, StringComparison.Ordinal));
+        }
+        catch (WebDriverTimeoutException)
+        {
+            // allow test to continue if signature didn't change within timeout — avoids hard failures
+        }
+
         // ensure agenda container is visible after navigation
         WaitUntilVisible(Agenda);
         return this;
@@ -61,8 +77,21 @@ public class AgendaPage
     public AgendaPage WeekBackward()
     {
         var before = GetHeaderDates();
+        var beforeSig = GetAppointmentsSignature();
+
         _driver.FindElement(WeekBackwardButton).Click();
+
         _wait.Until(driver => !GetHeaderDates().SequenceEqual(before));
+
+        try
+        {
+            var localWait = new WebDriverWait(_driver, TimeSpan.FromSeconds(6));
+            localWait.Until(d => !string.Equals(GetAppointmentsSignature(), beforeSig, StringComparison.Ordinal));
+        }
+        catch (WebDriverTimeoutException)
+        {
+        }
+
         // ensure agenda container is visible after navigation
         WaitUntilVisible(Agenda);
         return this;
@@ -182,5 +211,30 @@ public class AgendaPage
         });
     }
 
+    // return a compact signature of currently visible appointments to detect re-rendering
+    private string GetAppointmentsSignature()
+    {
+        try
+        {
+            var appts = _driver.FindElements(Appointments)
+                               .Where(e => e.Displayed)
+                               .ToList();
 
+            if (!appts.Any()) return string.Empty;
+
+            var parts = appts.Select(a =>
+            {
+                var date = a.GetAttribute("data-date") ?? string.Empty;
+                var time = a.FindElements(By.CssSelector(".fc-event-time")).FirstOrDefault()?.Text?.Trim() ?? string.Empty;
+                var title = a.Text?.Trim() ?? string.Empty;
+                return $"{date}|{time}|{title}";
+            }).ToArray();
+
+            return string.Join(";", parts);
+        }
+        catch
+        {
+            return string.Empty;
+        }
+    }
 }

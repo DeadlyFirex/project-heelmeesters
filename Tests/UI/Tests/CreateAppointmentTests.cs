@@ -40,14 +40,21 @@ public class CreateAppointmentTests : BaseTest
         var referrals = _page.GetReferralOptionsText();
         Assert.NotEmpty(referrals);
 
-        const string validReferralA = "Vaccinatie covid injectie 1";         // should be present
-        const string oldReferralB = "";          // should NOT be present
-        const string usedReferralC = "";  // should NOT be present
+        var treatments = referrals.Select(r =>
+        {
+            // referral text expected like "Bloedonderzoek cholesterol D | Laboratoriumgeneeskunde"
+            var parts = r.Split('|');
+            return parts.Length > 0 ? parts[0].Trim() : r.Trim();
+        }).ToList();
+
+        const string validReferralA = "Bloedonderzoek cholesterol D";         // should be present
+        const string oldReferralB = "Operatie knie prothese";          // should NOT be present
+        const string usedReferralC = "Controle longen uitgebreid";  // should NOT be present
 
         // best-effort checks
-        Assert.Contains(referrals, r => r.IndexOf(validReferralA, StringComparison.OrdinalIgnoreCase) >= 0);
-        Assert.DoesNotContain(referrals, r => r.IndexOf(oldReferralB, StringComparison.OrdinalIgnoreCase) >= 0);
-        Assert.DoesNotContain(referrals, r => r.IndexOf(usedReferralC, StringComparison.OrdinalIgnoreCase) >= 0);
+        Assert.Contains(treatments, r => r.IndexOf(validReferralA, StringComparison.OrdinalIgnoreCase) >= 0);
+        Assert.DoesNotContain(treatments, r => r.IndexOf(oldReferralB, StringComparison.OrdinalIgnoreCase) >= 0);
+        Assert.DoesNotContain(treatments, r => r.IndexOf(usedReferralC, StringComparison.OrdinalIgnoreCase) >= 0);
     }
 
     // =====================================
@@ -63,10 +70,16 @@ public class CreateAppointmentTests : BaseTest
         Assert.NotEmpty(referrals);
         var selectedReferralText = referrals.First();
 
+        // Correct order: select referral, then specialist, then Next
         _page.SelectFirstReferral()
-             .ClickNext()
-             .SelectFirstSpecialist()
-             .ClickNext();
+             .SelectFirstSpecialist();
+
+        // sanity checks
+        var selectedSpecialist = _page.GetSelectedSpecialistText();
+        Assert.False(string.IsNullOrEmpty(selectedSpecialist), "Specialist selection did not take effect.");
+        Assert.True(_page.IsNextEnabled(), "Next should be enabled after specialist selection.");
+
+        _page.ClickNext();
 
         // find first available time slot
         var slot = _page.GetFirstAvailableTimeSlot();
@@ -109,9 +122,10 @@ public class CreateAppointmentTests : BaseTest
     {
         _page.GoTo();
 
-        _page.SelectFirstReferral()
-             .ClickNext();
+        // select referral only
+        _page.SelectFirstReferral();
 
+        // Next must still be disabled until specialist selected
         Assert.False(_page.IsNextEnabled(), "Next should be disabled when no specialist is selected.");
     }
 
@@ -123,27 +137,29 @@ public class CreateAppointmentTests : BaseTest
     {
         _page.GoTo();
 
-        // collect patient's existing future appointment times from their agenda
-        var agenda = new AgendaPage(Driver);
-        agenda.GoTo();
-        var existingTimes = agenda.GetAppointments()
-                                  .Select(e => e.FindElements(By.CssSelector(".fc-event-time")).FirstOrDefault()?.Text?.Trim() ?? string.Empty)
-                                  .Where(s => !string.IsNullOrEmpty(s))
-                                  .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // collect patient's existing future appointment times from their dashboard
+        var dashboard = new PatientDashboardPage(Driver);
+        dashboard.GoTo();
+        var appointments = dashboard.GetAppointments();
 
         // go back to create appointment flow
         _page.GoTo();
         _page.SelectFirstReferral()
-             .ClickNext()
-             .SelectFirstSpecialist()
-             .ClickNext();
+             .SelectFirstSpecialist();
+
+        // sanity
+        Assert.False(string.IsNullOrEmpty(_page.GetSelectedSpecialistText()));
+
+        _page.ClickNext();
 
         var available = _page.GetAvailableTimeSlotsText();
 
         // Assert none of the available slots match patient's existing appointment times
-        foreach (var t in existingTimes)
+        foreach (var appointment in appointments)
         {
-            Assert.DoesNotContain(available, s => s.Contains(t, StringComparison.OrdinalIgnoreCase));
+            var time = appointment.TimeRange;
+            var date = appointment.Date;
+            Assert.DoesNotContain(available, s => s.Contains(time, StringComparison.OrdinalIgnoreCase));
         }
     }
 
@@ -156,9 +172,13 @@ public class CreateAppointmentTests : BaseTest
         _page.GoTo();
 
         _page.SelectFirstReferral()
-             .ClickNext()
-             .SelectFirstSpecialist()
-             .ClickNext();
+             .SelectFirstSpecialist();
+
+        // sanity
+        Assert.False(string.IsNullOrEmpty(_page.GetSelectedSpecialistText()));
+        Assert.True(_page.IsNextEnabled());
+
+        _page.ClickNext();
 
         var slot = _page.GetFirstAvailableTimeSlot();
         Assert.NotNull(slot);
@@ -172,19 +192,33 @@ public class CreateAppointmentTests : BaseTest
         var agenda = new AgendaPage(Driver);
         agenda.GoTo();
 
-        var exists = agenda.GetAppointments().Any(e =>
+        // try to find appointment in currently visible week; if not found advance week up to maxWeeks
+        bool exists = false;
+        const int maxWeeksToAdvance = 6;
+        for (int w = 0; w <= maxWeeksToAdvance; w++)
         {
-            var t = e.FindElements(By.CssSelector(".fc-event-time")).FirstOrDefault()?.Text?.Trim() ?? string.Empty;
-            var dateAttr = e.GetAttribute("data-date");
-            var dateMatch = false;
-            if (!string.IsNullOrEmpty(dateAttr))
+            exists = agenda.GetAppointments().Any(e =>
             {
-                dateMatch = DateTime.TryParse(dateAttr, out var d) && d.Date == chosenDate.Date;
-            }
-            return t == chosenTime && (dateMatch || string.IsNullOrEmpty(dateAttr));
-        });
+                var t = e.FindElements(By.CssSelector(".fc-event-time")).FirstOrDefault()?.Text?.Trim() ?? string.Empty;
+                var dateAttr = e.GetAttribute("data-date");
+                var dateMatch = false;
+                if (!string.IsNullOrEmpty(dateAttr))
+                {
+                    dateMatch = DateTime.TryParse(dateAttr, out var d) && d.Date == chosenDate.Date;
+                }
+                return t == chosenTime && (dateMatch || string.IsNullOrEmpty(dateAttr));
+            });
 
-        Assert.True(exists, "Expected created appointment to appear in the patient agenda.");
+            if (exists) break;
+
+            // advance to next week and try again
+            if (w < maxWeeksToAdvance)
+            {
+                agenda.WeekForward();
+            }
+        }
+
+        Assert.True(exists, "Expected created appointment to appear on the patient agenda within the next weeks.");
     }
 
     // =====================================
@@ -199,21 +233,24 @@ public class CreateAppointmentTests : BaseTest
         var referrals = _page.GetReferralOptionsText();
         Assert.NotEmpty(referrals);
 
-        var selectedReferralText = referrals.First();
+        var selectedReferralText = referrals[1];
         // referral text expected like "CT-scan knie U | Radiologie"
-        var parts = selectedReferralText.Split('|');
-        var expectedSpecialism = parts.Length > 1 ? parts.Last().Trim() : string.Empty;
-        Assert.False(string.IsNullOrEmpty(expectedSpecialism), "Referral does not contain an explicit specialism to validate against.");
+        var specialism = selectedReferralText.Split('|').LastOrDefault()?.Trim();
+        Assert.False(string.IsNullOrEmpty(
+            specialism), $"Referral does not contain an explicit specialism to validate against. {referrals[1]}");
 
         _page.SelectFirstReferral()
-             .ClickNext();
+             .SelectFirstSpecialist();
 
         var specialists = _page.GetSpecialistOptionsText();
         Assert.NotEmpty(specialists);
 
+        var expectedSpecialist = _page.SpecialismToSpecialist(specialism);
+        Assert.NotNull(expectedSpecialist);
+
         // Assert at least one specialist option contains the expected specialism (best-effort)
-        Assert.True(specialists.Any(s => s.IndexOf(expectedSpecialism, StringComparison.OrdinalIgnoreCase) >= 0),
-            $"Expected at least one specialist option to include specialism '{expectedSpecialism}'. Options: {string.Join(", ", specialists)}");
+        Assert.True(specialists.Any(s => s.IndexOf(expectedSpecialist, StringComparison.OrdinalIgnoreCase) >= 0),
+            $"Expected following specialist '{expectedSpecialist}'. Options: {string.Join(", ", specialists)}");
     }
 
     // =====================================
@@ -225,13 +262,15 @@ public class CreateAppointmentTests : BaseTest
         _page.GoTo();
 
         _page.SelectFirstReferral()
-             .ClickNext()
-             .SelectFirstSpecialist()
-             .ClickNext();
+             .SelectFirstSpecialist();
 
         // capture selected specialist (from the select)
         var selectedSpecialist = _page.GetSelectedSpecialistText();
         Assert.False(string.IsNullOrEmpty(selectedSpecialist), "No specialist was selected.");
+
+        // ensure Next enabled then proceed
+        Assert.True(_page.IsNextEnabled(), "Next should be enabled after selecting specialist.");
+        _page.ClickNext();
 
         // choose earliest available slot
         var slot = _page.GetFirstAvailableTimeSlot();

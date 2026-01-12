@@ -92,7 +92,7 @@ public class CreateReferralTests : BaseTest
         var referralOptions = apage.GetReferralOptionsText();
 
         // TODO: Replace with actual old referral text that should not appear
-        const string oldReferralText = "";
+        const string oldReferralText = "Operatie knie prothese | Orthopedie";
 
         Assert.DoesNotContain(referralOptions, r => r.Contains(oldReferralText, StringComparison.OrdinalIgnoreCase));
     }
