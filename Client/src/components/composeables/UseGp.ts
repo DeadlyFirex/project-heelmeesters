@@ -1,4 +1,4 @@
-﻿﻿import { ref, computed, onMounted } from 'vue'
+﻿import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '@/services/http'
 import type {Patient} from '@/types/patient'
