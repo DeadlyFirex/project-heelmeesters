@@ -9,6 +9,8 @@ namespace project_heelmeesters.Server.Database.Seeders;
 
 public class TreatmentSeeder : IDataSeeder
 {
+    public int Order => 5;
+
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
     private readonly string _basePath;
@@ -42,6 +44,10 @@ public class TreatmentSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<TreatmentDto>>(json) ?? new List<TreatmentDto>();
 
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Treatment ON");
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Treatment NOCHECK CONSTRAINT ALL");
+
         foreach (var dto in items)
         {
             var exists = await context.Treatment.AnyAsync(t => t.Id == dto.Id);
@@ -59,5 +65,9 @@ public class TreatmentSeeder : IDataSeeder
             });
         }
         await context.SaveChangesAsync();
+
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Treatment WITH CHECK CHECK CONSTRAINT ALL");
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Treatment OFF");
+        await transaction.CommitAsync();
     }
 }

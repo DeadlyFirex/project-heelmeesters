@@ -9,6 +9,8 @@ namespace project_heelmeesters.Server.Database.Seeders;
 
 public class InsurerSeeder : IDataSeeder
 {
+    public int Order => 1;
+
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
     private readonly string _basePath;
@@ -50,7 +52,6 @@ public class InsurerSeeder : IDataSeeder
 
             context.Insurer.Add(new Insurer
             {
-                Id = dto.Id,
                 Name = dto.Name,
                 PhoneNumber = dto.PhoneNumber,
                 Email = dto.Email,

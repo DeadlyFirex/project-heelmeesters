@@ -6,8 +6,10 @@ using System.Text.Json;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
-public class DeclarationsSeeder : IDataSeeder
+public class DeclarationSeeder : IDataSeeder
 {
+    public int Order => 8;
+
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
     private readonly string _basePath;
@@ -17,7 +19,7 @@ public class DeclarationsSeeder : IDataSeeder
         { "DeclarationLine", "declarationLine.json" }
     };
 
-    public DeclarationsSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
+    public DeclarationSeeder(IServiceProvider serviceProvider, IHostEnvironment env)
     {
         _serviceProvider = serviceProvider;
         _env = env;
@@ -43,6 +45,10 @@ public class DeclarationsSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<Declaration>>(json) ?? new List<Declaration>();
 
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Declaration ON");
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Declaration NOCHECK CONSTRAINT ALL");
+
         foreach (var dto in items)
         {
             var exists = await context.Declaration.AnyAsync(r => r.Id == dto.Id);
@@ -61,6 +67,10 @@ public class DeclarationsSeeder : IDataSeeder
             });
         }
         await context.SaveChangesAsync();
+
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Declaration WITH CHECK CHECK CONSTRAINT ALL");
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Declaration OFF");
+        await transaction.CommitAsync();
     }
 
         private async Task SeedDeclarationLinesAsync(SchemaDbContext context)
@@ -70,6 +80,10 @@ public class DeclarationsSeeder : IDataSeeder
 
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<DeclarationLine>>(json) ?? new List<DeclarationLine>();
+
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.DeclarationLine ON");
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE DeclarationLine NOCHECK CONSTRAINT ALL");
 
         foreach (var dto in items)
         {
@@ -86,5 +100,9 @@ public class DeclarationsSeeder : IDataSeeder
             });
         }
         await context.SaveChangesAsync();
+
+        await context.Database.ExecuteSqlRawAsync("ALTER TABLE DeclarationLine WITH CHECK CHECK CONSTRAINT ALL");
+        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.DeclarationLine OFF");
+        await transaction.CommitAsync();
     }
 }
