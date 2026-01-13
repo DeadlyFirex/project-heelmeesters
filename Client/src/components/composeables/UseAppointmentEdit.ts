@@ -23,8 +23,7 @@ export function useAppointmentEdit() {
   const currentYear = currentDate.getFullYear();
 
   const now = new Date();
-  const maxDateConstraint = new Date();
-  maxDateConstraint.setFullYear(currentYear + 2);
+  const maxDate = new Date();
 
   // Get the week number of a given date (ISO week date system)
   function getDateWeek(date = new Date()): number {
@@ -66,7 +65,7 @@ export function useAppointmentEdit() {
   const minWeek = initialWeek;
   const minYear = currentYear;
 
-  const maxYear = currentYear + 2;
+  const maxYear = currentYear + 0.5;
   const maxWeek = 52;
 
   const weekDates = computed(() => getDatesOfWeek(selectedWeek.value, selectedYear.value));
@@ -77,9 +76,15 @@ export function useAppointmentEdit() {
   });
 
   const canGoNextWeek = computed(() => {
-    if (selectedYear.value > maxYear) return false;
-    return !(selectedYear.value === maxYear && selectedWeek.value >= maxWeek);
-  });
+    const [weekStart] = weekDates.value
+
+    if (!weekStart) return false
+
+    const nextWeekStart = new Date(weekStart)
+    nextWeekStart.setDate(weekStart.getDate() + 7)
+
+    return nextWeekStart <= maxDate
+  })
 
   const monthNames = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
   const selectedMonth = computed(() => {
@@ -214,6 +219,8 @@ export function useAppointmentEdit() {
   }
 
   onMounted(async () => {
+    maxDate.setMonth(maxDate.getMonth() + 6)
+
     await loadAppointment();
   });
 
@@ -228,7 +235,7 @@ export function useAppointmentEdit() {
     canGoPrevWeek,
     canGoNextWeek,
     now,
-    maxDateConstraint,
+    maxDate,
     appointmentDuration,
     nextWeek,
     prevWeek,

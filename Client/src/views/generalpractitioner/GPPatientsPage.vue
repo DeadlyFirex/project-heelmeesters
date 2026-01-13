@@ -88,9 +88,9 @@
 
  <script setup lang="ts">
   import { useRouter } from 'vue-router'
-  import { useGp } from '../../components/composeables/UseGp.ts'
+  import { useGp } from '@/components/composeables/UseGp'
 
-  import Header from '../../components/Header.vue'
+  import Header from '@/components/Header.vue'
 
   const router = useRouter()
   const user = JSON.parse(localStorage.getItem("user") ?? "[]")

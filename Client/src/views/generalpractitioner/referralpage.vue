@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-  import { useReferral } from '../../components/composeables/useReferral.ts';
+  import { useReferral } from '@/components/composeables/useReferral';
   import Header from "@/components/Header.vue";
 
   const user = JSON.parse(localStorage.getItem("user") ?? "[]")

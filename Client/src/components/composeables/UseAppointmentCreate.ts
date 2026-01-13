@@ -27,7 +27,6 @@ export function useAppointmentCreate() {
 
   const now = ref(new Date());
   const maxDate = new Date();
-  maxDate.setFullYear(currentYear + 2);
 
   const initialWeek = getDateWeek();
   const selectedWeek = ref<number>(initialWeek);
@@ -69,9 +68,15 @@ export function useAppointmentCreate() {
   });
 
   const canGoNextWeek = computed(() => {
-    if (selectedYear.value > maxYear) return false;
-    return !(selectedYear.value === maxYear && selectedWeek.value >= maxWeek);
-  });
+    const [weekStart] = weekDates.value
+
+    if (!weekStart) return false
+
+    const nextWeekStart = new Date(weekStart)
+    nextWeekStart.setDate(weekStart.getDate() + 7)
+
+    return nextWeekStart <= maxDate
+  })
 
   const selectedMonth = computed(() => {
     const mon = weekDates.value[0];
@@ -263,6 +268,7 @@ export function useAppointmentCreate() {
   }
 
   onMounted(async () => {
+    maxDate.setMonth(maxDate.getMonth() + 6)
     getReferrals();
 
     const specialismsResponse = await http.get('/specialism/all');

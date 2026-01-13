@@ -36,7 +36,7 @@ services:
       - proxy
 networks:
     my-project-network:
-      name: team-h-network
+      name: ${Team_name}-network
       external: true
     proxy:
       external: true
