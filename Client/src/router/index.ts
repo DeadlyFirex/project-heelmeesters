@@ -183,22 +183,29 @@ router.beforeEach((to, from, next) => {
   const userRaw = localStorage.getItem('user')
   const user = userRaw ? JSON.parse(userRaw) : null
   console.log(user)
-  // 🔐 Auth
+  //  Auth
   if (requiresAuth && !user) {
     return next({ name: 'login' })
   }
 
-  // 🟢 Active
+  //  Active
   if (requiresActive && user && user.active === false) {
     return next({ name: 'inactive' }) // of 'inactive'
   }
 
-  // 🧑‍⚖️ Role
-  if (requiredRole && user) {
-    if (!user.roles?.includes(requiredRole)) {
-      return next({ name: 'dashboard' })
-    }
+  //  Role
+if (requiredRole && user?.roles?.length) {
+  const roleStr = String(requiredRole).toUpperCase(); // cast naar string
+  const userRoles = user.roles.map((r: any) =>
+    typeof r === 'string' ? r.toUpperCase() : String(r.code ?? "").toUpperCase()
+  );
+
+  // Als de gebruiker requiredRole niet heeft en geen ADM
+  if (!userRoles.includes(roleStr) && !userRoles.includes("ADM")) {
+    return next({ name: 'dashboard' });
   }
+}
+
 
   next()
 })

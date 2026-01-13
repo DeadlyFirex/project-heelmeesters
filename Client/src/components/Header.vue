@@ -1,15 +1,41 @@
 <script setup lang="ts">
-  import ButtonLogOut from './Buttons/ButtonLogOut.vue';
-  import ButtonNavigation from './Buttons/ButtonNavigation.vue';
-  import { useRoute } from 'vue-router'
+import ButtonLogOut from './Buttons/ButtonLogOut.vue';
+import ButtonNavigation from './Buttons/ButtonNavigation.vue';
+import { useRoute, useRouter } from 'vue-router'
 
-  const route = useRoute()
+const route = useRoute()
+const router = useRouter()
 
-  const props = defineProps<{
-    title: string
-    roles?: string[]
-  }>()
+// Haal gebruiker uit localStorage
+const userRaw = localStorage.getItem('user')
+const user = userRaw ? JSON.parse(userRaw) : null
+
+const normalizedRoles = user?.roles?.map((r: any) => typeof r === 'string' ? r.toUpperCase() : r.code.toUpperCase()) || []
+console.log(user)
+interface NavLink {
+  label: string
+  path: string
+  roles: string[]
+}
+
+const navLinks: NavLink[] = [
+  { label: 'Dashboard', path: '/patient/dashboard', roles: ['PAT'] },
+  { label: 'Mijn agenda', path: '/patient/agenda', roles: ['PAT'] },
+  { label: 'Afspraak maken', path: '/appointments/create', roles: ['PAT'] },
+
+  { label: 'AuditTrails inzien', path: '/admin/audittrails', roles: ['ADM'] },
+  { label: 'Rollen Beheren', path: '/admin/manageroles', roles: ['ADM'] },
+  { label: 'Personeel Beheren', path: '/admin/employeemanage', roles: ['ADM'] },
+  { label: 'Personeelslijst Importeren', path: '/admin/massimport', roles: ['ADM'] },
+  { label: 'Patienten Anonimiseren', path: '/admin/anonymize', roles: ['ADM'] },
+]
+
+const visibleLinks = navLinks.filter(link =>
+  link.roles.some((r: string) => normalizedRoles.includes(r)) &&
+  route.path !== link.path
+)
 </script>
+
 
 <template>
   <header class="bg-red-700 text-white p-4 border-b-4 border-red-800">
@@ -20,59 +46,16 @@
           class="h-16 w-auto object-contain"
           alt="Heelmeesters logo"
         />
-
-        <h1 class="text-2xl font-bold bg-linear-to-r from-white to-red-100 bg-clip-text text-transparent">
-            {{ title }}
-        </h1>
       </div>
 
       <nav class="inline-flex items-center gap-4 px-4 py-2 w-fit">
-        <ButtonNavigation v-if="roles && roles.includes('PAT') && route.path !== '/patient/dashboard'"
+        <ButtonNavigation
+          v-for="link in visibleLinks"
+          :key="link.path"
           type="button"
-          @click="$router.push('/patient/dashboard')">
-            Dashboard
-        </ButtonNavigation>
-
-        <ButtonNavigation v-if="roles && roles.includes('PAT') && route.path !== '/patient/agenda'"
-          type="button"
-          @click="$router.push('/patient/agenda')">
-          Mijn agenda
-        </ButtonNavigation>
-
-        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/audittrails'"
-          type="button"
-          @click="$router.push('/admin/audittrails')">
-            AuditTrails inzien
-        </ButtonNavigation>
-
-        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/manageroles'"
-          type="button"
-          @click="$router.push('/admin/manageroles')">
-            Rollen Beheren
-        </ButtonNavigation>
-
-        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/employeemanage'"
-          type="button"
-          @click="$router.push('/admin/employeemanage')">
-            Personeel Beheren
-        </ButtonNavigation>
-
-        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/massimport'"
-          type="button"
-          @click="$router.push('/admin/massimport')">
-            Personeelslijst Importeren
-        </ButtonNavigation>
-
-        <ButtonNavigation v-if="roles && roles.includes('ADM') && route.path !== '/admin/anonymize'"
-          type="button"
-          @click="$router.push('/admin/anonymize')">
-            Patienten Anonimiseren
-        </ButtonNavigation>
-
-        <ButtonNavigation v-if="roles && roles.includes('PAT') && route.path !== '/appointments/creates'"
-          type="button"
-          @click="$router.push('/appointments/create')">
-            Afspraak maken
+          @click="router.push(link.path)"
+        >
+          {{ link.label }}
         </ButtonNavigation>
       </nav>
 

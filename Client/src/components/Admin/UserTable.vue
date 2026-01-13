@@ -101,7 +101,7 @@ defineProps<{
   roles: Role[]
   roleById: Record<number, Role>
   newRoles: Record<number, number | null>
-  availableRolesForUser: (userId: number) => Role[] // ✅ prop toevoegen
+  availableRolesForUser: (userId: number) => Role[]
 }>()
 
 defineEmits<{

@@ -9,7 +9,7 @@ using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Services;
 using System.Text.Json;
 using project_heelmeesters.Server.Models.DTO;
-
+using project_heelmeesters.Server.Database.Models;
 namespace project_heelmeesters.Server.Controllers;
 
 [ApiController]
@@ -52,6 +52,7 @@ public class AdminController : ControllerBase
     /// <item> HTTP 404 if Role with Id not found </item>
     /// </list>
     /// </returns>
+    // PATCH /admin/user/{userId}/role/{roleId}
     [HttpPatch]
     [Route("user/{userId:int}/role/{roleId:int}")]
     [Authorize]
@@ -59,27 +60,62 @@ public class AdminController : ControllerBase
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
         if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
-        {
             return Forbid();
-        }
-            
 
         var user = await _context.User
             .Include(u => u.Roles)
+            .Include(u => u.Employee!)
+                .ThenInclude(e => e.Specializations)
+            .Include(u => u.Patient)
             .FirstOrDefaultAsync(u => u.Id == userId);
 
         if (user == null)
-        {
             return NotFound(new { Message = $"User with ID {userId} not found." });
-        }
-        
+
         var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == roleId);
         if (role == null)
-        {
             return NotFound(new { Message = $"Role with ID {roleId} not found." });
+
+        if (!user.Roles.Any(r => r.Id == role.Id))
+            user.Roles.Add(role);
+
+        // --- Employee aanmaken indien nodig ---
+        var rolesRequiringEmployee = new[] { (int)UserRoleEnum.Gp, (int)UserRoleEnum.Specialist, (int)UserRoleEnum.Administration };
+        if (rolesRequiringEmployee.Contains(role.Id) && user.Employee == null)
+        {
+            var newEmployee = new Employee
+            {
+                UserId = user.Id,
+                BigNumber = "11111111110",
+                Active = true
+            };
+            _context.Employee.Add(newEmployee);
+            await _context.SaveChangesAsync();
+            user.Employee = newEmployee;
         }
 
-        user.Roles.Add(role);
+        // --- Patient aanmaken indien nodig ---
+        var rolesRequiringPatient = new[] { (int)UserRoleEnum.Patient };
+        if (rolesRequiringPatient.Contains(role.Id) && user.Patient == null)
+        {
+            var dob = DateTime.Today.AddYears(-new Random().Next(18, 66));
+            var insurer = await _context.Insurer.FirstOrDefaultAsync() 
+                        ?? throw new InvalidOperationException("No Insurer exists in DB.");
+            var generalPractitioner = user.Employee ?? await _context.Employee.FirstOrDefaultAsync();
+            var generalPractitionerId = generalPractitioner?.Id ?? 0;
+
+            var newPatient = new Patient
+            {
+                UserId = user.Id,
+                DateOfBirth = dob,
+                InsurerId = insurer.Id,
+                GeneralPractitionerId = generalPractitionerId
+            };
+            _context.Patient.Add(newPatient);
+            await _context.SaveChangesAsync();
+            user.Patient = newPatient;
+        }
+
         await _context.SaveChangesAsync();
 
         await _auditService.LogAsync(
@@ -119,7 +155,7 @@ public class AdminController : ControllerBase
     public async Task<ActionResult<UserRolePatchResponse>> PatchUserRemoveRoleId([FromRoute] int userId, [FromRoute] int roleId)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
-        if (currentUser == null || currentUser.Roles.Any(r => r.Id != (int) UserRoleEnum.Admin))
+        if (currentUser == null || currentUser.Roles.All(r => r.Id != (int) UserRoleEnum.Admin))
         {
             return Forbid();
         }
@@ -135,6 +171,15 @@ public class AdminController : ControllerBase
         if (role == null)
         {
             return NotFound(new { Message = $"Role with ID {roleId} not found." });
+        }
+        
+        // 🚫 Admin-rol mag nooit verwijderd worden
+        if (role.Id == (int)UserRoleEnum.Admin)
+        {
+            return BadRequest(new
+            {
+                Message = "The Admin role cannot be removed from a user."
+            });
         }
 
         user.Roles.Remove(role);
@@ -370,6 +415,21 @@ public class AdminController : ControllerBase
     }
 
 
+    // PATCH /admin/employee/{employeeId}/active/unset
+    /// <summary>
+    /// Sets an employee as inactive.
+    /// </summary>
+    /// <param name="employeeId">
+    /// Id of Employee to update, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with <see cref="EmployeePatchActivityResponse"/> </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 403 if current user is not an Admin </item>
+    /// <item> HTTP 404 if Employee with Id not found </item>
+    /// </list>
+    /// </returns>
     [ApiExplorerSettings(IgnoreApi = true)]
     [HttpPost]
     [Route("seed/import")]
@@ -422,6 +482,19 @@ public class AdminController : ControllerBase
     }
 
     // PATCH /patient/{id}/anonymize
+    /// <summary>
+    /// Anonymizes a patient and the linked user account.
+    /// </summary>
+    /// <param name="id">
+    /// Id of Patient to anonymize, from route
+    /// </param>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 if patient anonymized successfully </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 404 if Patient with Id not found </item>
+    /// </list>
+    /// </returns>
     [HttpPatch]
     [Route("{id:int}/anonymize")]
     [Authorize]
@@ -453,10 +526,16 @@ public class AdminController : ControllerBase
         return Ok(new { Message = "Patient anonymized successfully." });
     }
     
-    // GET /admin/audit
     /// <summary>
-    /// Returns all audit trail entries (Admin only).
+    /// Returns all audit trail entries.
     /// </summary>
+    /// <returns>
+    /// <list type="bullet">
+    /// <item> HTTP 200 with a list of <see cref="AuditDto"/> </item>
+    /// <item> HTTP 401 if not authenticated </item>
+    /// <item> HTTP 403 if current user is not an Admin </item>
+    /// </list>
+    /// </returns>
     [HttpGet]
     [Route("audit")]
     [Authorize]

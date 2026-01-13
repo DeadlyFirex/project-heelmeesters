@@ -102,9 +102,3 @@ const {
   auditTypeLabels
 } = useAudits()
 </script>
-
-<style scoped>
-table th, table td {
-  text-align: left;
-}
-</style>
