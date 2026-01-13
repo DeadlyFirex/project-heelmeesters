@@ -18,20 +18,10 @@ public class SchemaDbContextFactory : IDesignTimeDbContextFactory<SchemaDbContex
             .AddEnvironmentVariables()
             .Build();
 
-        var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            
-            optionsBuilder.UseSqlite($"Data Source=Output/project_heelmeesters.db", 
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
+        optionsBuilder.UseSqlServer(connectionString,
                 sql => sql.MigrationsAssembly("project_heelmeesters.Server")
-                ).EnableSensitiveDataLogging();
-        }
-        else
-        {
-            optionsBuilder.UseSqlServer(connectionString, 
-                sql => sql.MigrationsAssembly("project_heelmeesters.Server")
-                );
-        }
+        );
 
         return new SchemaDbContext(optionsBuilder.Options);
     }
