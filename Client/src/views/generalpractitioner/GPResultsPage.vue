@@ -53,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-  import Header from '../../components/Header.vue'
+  import Header from '@/components/Header.vue'
   import { useResults } from '@/components/composeables/UseResults'
 
   const user = JSON.parse(localStorage.getItem("user") ?? "[]")
