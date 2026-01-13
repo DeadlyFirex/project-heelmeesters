@@ -11,6 +11,13 @@ namespace project_heelmeesters.Server.Database.Models
         public int PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
 
+        [Required]
+        public required int SpecialistId { get; set; }
+        public Employee? Specialist { get; set; }
+
+        [Required]
+        public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public string? Diagnoses { get; set; }
         public string? MedicalReports { get; set; }
 

@@ -2,181 +2,233 @@
   {
     "Id": 1,
     "PatientId": 1,
+    "SpecialistId": 37,
+    "CreatedAt": "2025-11-05T10:15:00Z",
     "Diagnoses": "Hypertensie, verhoogd cholesterol",
-    "MedicalReports": "Patiënt klaagt over hoofdpijn en vermoeidheid. Bloeddruk meerdere malen verhoogd gemeten."
+    "MedicalReports": "PatiÃ«nt klaagt over hoofdpijn en vermoeidheid. Bloeddruk meerdere malen verhoogd gemeten."
   },
   {
     "Id": 2,
     "PatientId": 2,
+    "SpecialistId": 40,
+    "CreatedAt": "2025-11-08T09:30:00Z",
     "Diagnoses": "Astma",
     "MedicalReports": "Kortademigheid bij inspanning. Inhalatiemedicatie voorgeschreven."
   },
   {
     "Id": 3,
     "PatientId": 3,
+    "SpecialistId": 44,
+    "CreatedAt": "2025-11-12T14:00:00Z",
     "Diagnoses": "Angina pectoris",
     "MedicalReports": "Pijn op de borst bij inspanning. Doorverwezen naar cardioloog."
   },
   {
     "Id": 4,
     "PatientId": 4,
+    "SpecialistId": 41,
+    "CreatedAt": "2025-11-15T11:45:00Z",
     "Diagnoses": "Migraine",
     "MedicalReports": "Regelmatige migraineaanvallen, vooral bij stress."
   },
   {
     "Id": 5,
     "PatientId": 5,
+    "SpecialistId": 45,
+    "CreatedAt": "2025-11-18T08:30:00Z",
     "Diagnoses": "Diabetes type 2",
     "MedicalReports": "Verhoogde glucosewaarden. Leefstijladvies en medicatie gestart."
   },
   {
     "Id": 6,
     "PatientId": 6,
+    "SpecialistId": 39,
+    "CreatedAt": "2025-11-22T16:10:00Z",
     "Diagnoses": "Artrose knie",
     "MedicalReports": "Chronische kniepijn, vooral bij lopen en traplopen."
   },
   {
     "Id": 7,
     "PatientId": 7,
+    "SpecialistId": 46,
+    "CreatedAt": "2025-11-25T13:25:00Z",
     "Diagnoses": "IJzertekort",
     "MedicalReports": "Vermoeidheidsklachten. Bloedonderzoek toont ijzertekort."
   },
   {
     "Id": 8,
     "PatientId": 8,
+    "SpecialistId": 42,
+    "CreatedAt": "2025-11-28T09:00:00Z",
     "Diagnoses": "Rugklachten",
     "MedicalReports": "Aspecifieke lage rugpijn. Fysiotherapie geadviseerd."
   },
   {
     "Id": 9,
     "PatientId": 9,
+    "SpecialistId": 43,
+    "CreatedAt": "2025-12-01T15:40:00Z",
     "Diagnoses": "Allergische rhinitis",
     "MedicalReports": "Seizoensgebonden klachten, antihistaminica voorgeschreven."
   },
   {
     "Id": 10,
     "PatientId": 10,
+    "SpecialistId": 49,
+    "CreatedAt": "2025-12-03T10:20:00Z",
     "Diagnoses": "Overgewicht",
     "MedicalReports": "BMI boven normaal. Leefstijlbegeleiding gestart."
   },
   {
     "Id": 11,
     "PatientId": 11,
+    "SpecialistId": 37,
+    "CreatedAt": "2025-12-05T11:10:00Z",
     "Diagnoses": "Chronische schouderklachten",
     "MedicalReports": "Beperkte mobiliteit rechter schouder, doorverwijzing fysiotherapie."
   },
   {
     "Id": 12,
     "PatientId": 12,
+    "SpecialistId": 40,
+    "CreatedAt": "2025-12-07T14:45:00Z",
     "Diagnoses": "Maagklachten",
     "MedicalReports": "Brandend maagzuur. Protonpompremmer gestart."
   },
   {
     "Id": 13,
     "PatientId": 13,
+    "SpecialistId": 44,
+    "CreatedAt": "2025-12-09T09:35:00Z",
     "Diagnoses": "Hoge bloeddruk",
     "MedicalReports": "Bloeddruk structureel verhoogd, medicatie aangepast."
   },
   {
     "Id": 14,
     "PatientId": 14,
+    "SpecialistId": 41,
+    "CreatedAt": "2025-12-11T16:00:00Z",
     "Diagnoses": "Angstklachten",
-    "MedicalReports": "Patiënt ervaart spanningsklachten. Gesprek en begeleiding gestart."
+    "MedicalReports": "PatiÃ«nt ervaart spanningsklachten. Gesprek en begeleiding gestart."
   },
   {
     "Id": 15,
     "PatientId": 15,
+    "SpecialistId": 45,
+    "CreatedAt": "2025-12-13T10:50:00Z",
     "Diagnoses": "COPD",
     "MedicalReports": "Rookgeschiedenis, longfunctie verminderd."
   },
   {
     "Id": 16,
     "PatientId": 16,
+    "SpecialistId": 39,
+    "CreatedAt": "2025-12-15T08:20:00Z",
     "Diagnoses": "Nekklachten",
     "MedicalReports": "Spanningsgerelateerde nekpijn, oefeningen meegegeven."
   },
   {
     "Id": 17,
     "PatientId": 17,
+    "SpecialistId": 46,
+    "CreatedAt": "2025-12-17T14:10:00Z",
     "Diagnoses": "Hartfalen",
     "MedicalReports": "Kortademigheid en enkeloedeem. Medicatie aangepast."
   },
   {
     "Id": 18,
     "PatientId": 18,
+    "SpecialistId": 42,
+    "CreatedAt": "2025-12-18T11:30:00Z",
     "Diagnoses": "Menstruatieklachten",
     "MedicalReports": "Ernstige buikpijn rondom menstruatie."
   },
   {
     "Id": 19,
     "PatientId": 19,
+    "SpecialistId": 43,
+    "CreatedAt": "2025-12-20T15:00:00Z",
     "Diagnoses": "Slaapproblemen",
-    "MedicalReports": "Moeite met inslapen, slaaphygiëne besproken."
+    "MedicalReports": "Moeite met inslapen, slaaphygiÃ«ne besproken."
   },
   {
     "Id": 20,
     "PatientId": 20,
+    "SpecialistId": 49,
+    "CreatedAt": "2025-12-21T09:10:00Z",
     "Diagnoses": "Sportblessure enkel",
     "MedicalReports": "Verzwikking tijdens sport, rust en tape geadviseerd."
   },
   {
     "Id": 21,
     "PatientId": 21,
-    "Diagnoses": "Reumatoïde artritis",
+    "SpecialistId": 37,
+    "CreatedAt": "2025-12-22T13:40:00Z",
+    "Diagnoses": "ReumatoÃ¯de artritis",
     "MedicalReports": "Ontstekingsklachten in meerdere gewrichten."
   },
   {
     "Id": 22,
     "PatientId": 22,
+    "SpecialistId": 40,
+    "CreatedAt": "2025-12-23T10:25:00Z",
     "Diagnoses": "Hoofdpijnklachten",
     "MedicalReports": "Spanningshoofdpijn, geen neurologische afwijkingen."
   },
   {
     "Id": 23,
     "PatientId": 23,
+    "SpecialistId": 44,
+    "CreatedAt": "2025-12-24T16:05:00Z",
     "Diagnoses": "Eczeem",
     "MedicalReports": "Jeukende huidafwijkingen, zalf voorgeschreven."
   },
   {
     "Id": 24,
     "PatientId": 24,
+    "SpecialistId": 41,
+    "CreatedAt": "2025-12-26T09:45:00Z",
     "Diagnoses": "Buikklachten",
     "MedicalReports": "Wisselende stoelgang, verder onderzoek gepland."
   },
   {
     "Id": 25,
     "PatientId": 25,
+    "SpecialistId": 45,
+    "CreatedAt": "2025-12-27T11:15:00Z",
     "Diagnoses": "Chronische vermoeidheid",
     "MedicalReports": "Geen directe lichamelijke oorzaak gevonden."
   },
   {
     "Id": 26,
     "PatientId": 26,
+    "SpecialistId": 39,
+    "CreatedAt": "2025-12-28T14:30:00Z",
     "Diagnoses": "Depressieve klachten",
     "MedicalReports": "Somberheid en energieverlies, begeleiding gestart."
   },
   {
     "Id": 27,
     "PatientId": 27,
+    "SpecialistId": 46,
+    "CreatedAt": "2025-12-29T10:00:00Z",
     "Diagnoses": "Nierstenen",
     "MedicalReports": "Hevige flankpijn, doorverwezen naar uroloog."
   },
   {
     "Id": 28,
     "PatientId": 28,
+    "SpecialistId": 42,
+    "CreatedAt": "2025-12-30T15:20:00Z",
     "Diagnoses": "Keelpijn",
     "MedicalReports": "Virale infectie, geen antibiotica nodig."
   },
   {
     "Id": 29,
     "PatientId": 29,
+    "SpecialistId": 43,
+    "CreatedAt": "2025-12-31T09:35:00Z",
     "Diagnoses": "Duizeligheid",
     "MedicalReports": "Kortdurende duizeligheidsaanvallen, waarschijnlijk BPPD."
-  },
-  {
-    "Id": 30,
-    "PatientId": 30,
-    "Diagnoses": "Polsklachten",
-    "MedicalReports": "Overbelasting door werk, brace geadviseerd."
   }
 ]
