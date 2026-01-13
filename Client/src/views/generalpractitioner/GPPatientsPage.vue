@@ -54,7 +54,6 @@
               v-for="patient in filteredPatients"
               :key="patient.id"
               :class="[ 'hover:bg-gray-100', 'transition-colors', 'cursor-pointer', { 'bg-yellow-50': searchQueryDob && isDobMatch(patient) } ]"
-              @click="goToPatient(patient.id)"
               role="button"
               :title="searchQueryDob && isDobMatch(patient) ? 'Geboortedatum matcht filter' : ''"
             >
@@ -93,6 +92,6 @@
   getGender,
   getInsurerName,
   isDobMatch,
-  goToPatient
+  goToResults
  } = useGp()
  </script>
