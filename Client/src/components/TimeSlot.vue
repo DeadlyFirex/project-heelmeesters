@@ -25,9 +25,11 @@
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    handleClick()
+    if (props.disabled) return
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      handleClick()
   }
 }
 </script>
