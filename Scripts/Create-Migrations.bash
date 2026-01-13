@@ -67,7 +67,7 @@ echo
 
 for ctx in "${contexts[@]}"; do
   echo "Creating migration for context: $ctx"
-  dotnet ef migrations add Default --context "$ctx" --project "$PROJECT_CSPROJ" --startup-project "$PROJECT_CSPROJ" --output-dir "$MIGRATION_DIR" --verbose
+  EF_Migration_Type="SQLite" dotnet ef migrations add Default --context "$ctx" --project "$PROJECT_CSPROJ" --startup-project "$PROJECT_CSPROJ" --output-dir "$MIGRATION_DIR" --verbose
   echo
 done
 
