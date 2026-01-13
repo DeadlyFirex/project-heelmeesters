@@ -21,7 +21,7 @@ const {
   canGoPrevWeek,
   canGoNextWeek,
   now,
-  maxDateConstraint,
+  maxDate,
   appointmentDuration,
   nextWeek,
   prevWeek,
@@ -33,19 +33,7 @@ const {
 
 <template>
   <!-- Template blijft hetzelfde, maar vervang grid-cols-7 door grid-cols-5 -->
-  <Header title="Patiënt" :roles="user.roles">
-    <ButtonNavigation type="button" @click="$router.push('/patient/dashboard')">
-      Dashboard
-    </ButtonNavigation>
-
-    <ButtonNavigation type="button" @click="$router.push('/patient/agenda')">
-      Mijn agenda
-    </ButtonNavigation>
-
-    <ButtonNavigation type="button" @click="$router.push('/appointments/create')">
-      Afspraak maken
-    </ButtonNavigation>
-  </Header>
+  <Header title="Patiënt" :roles="user.roles"></Header>
 
   <main class="flex w-screen">
     <div v-if="!existingAppointment" class="flex flex-col items-center justify-center w-full p-6">
@@ -99,7 +87,7 @@ const {
             :key="day.toISOString()"
             :date="day"
             :minDate="now"
-            :maxDate="maxDateConstraint"
+            :maxDate="maxDate"
             :schedule="getScheduleForDate(day)"
             :duration="appointmentDuration"
             @select="(slot) => { handleSlotSelect(slot) }"
