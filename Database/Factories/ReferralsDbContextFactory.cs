@@ -1,24 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Models.Enums;
 
 namespace project_heelmeesters.Server.Database.Factories;
 
 public class ReferallsDbContextFactory : IDesignTimeDbContextFactory<ReferralsContext>
 {
-    public enum SQLType
-    {
-        SQLServer,
-        SQLite
-    }
-
     public ReferralsContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<ReferralsContext>();
 
         // Retrieve EF migration type environmental variable and parse to enum SQLType
         var EFMigrationType = Environment.GetEnvironmentVariable("EF_Migration_Type") ?? "SQLServer";
-        if (!Enum.TryParse<SQLType>(EFMigrationType, true, out var SQLProvider))
+        if (!Enum.TryParse<SQLTypeEnum>(EFMigrationType, true, out var SQLProvider))
         {
             throw new Exception($"Invalid EF_Migration_Type: {EFMigrationType}");
         }
@@ -34,14 +29,14 @@ public class ReferallsDbContextFactory : IDesignTimeDbContextFactory<ReferralsCo
             .Build();
 
         var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
-        if (SQLProvider == SQLType.SQLite)
+        if (SQLProvider == SQLTypeEnum.SQLite)
         {
 
             optionsBuilder.UseSqlite($"Data Source=Output/project_heelmeesters.db",
                 sql => sql.MigrationsAssembly("project_heelmeesters.Server")
                 ).EnableSensitiveDataLogging();
         }
-        else if (!string.IsNullOrWhiteSpace(connectionString) && SQLProvider == SQLType.SQLServer)
+        else if (!string.IsNullOrWhiteSpace(connectionString) && SQLProvider == SQLTypeEnum.SQLServer)
         {
             optionsBuilder.UseSqlServer(connectionString,
                 sql => sql.MigrationsAssembly("project_heelmeesters.Server")

@@ -1,15 +1,16 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.DTO;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Interface;
+using System.Text.Json;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
 public class AppointmentSeeder : IDataSeeder
 {
-    public int Order => 7;
+    public SeederOrderEnum Order => SeederOrderEnum.Appointment;
 
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
@@ -46,8 +47,11 @@ public class AppointmentSeeder : IDataSeeder
         var items = JsonSerializer.Deserialize<List<AppointmentDto>>(json) ?? new List<AppointmentDto>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Appointment ON");
-        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Appointment NOCHECK CONSTRAINT ALL");
+        if (_env.IsProduction())
+        {
+            await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Appointment ON");
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE Appointment NOCHECK CONSTRAINT ALL");
+        }
 
         foreach (var dto in items)
         {
@@ -70,8 +74,11 @@ public class AppointmentSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
-        await context.Database.ExecuteSqlRawAsync("ALTER TABLE Appointment WITH CHECK CHECK CONSTRAINT ALL");
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Appointment OFF");
+        if (_env.IsProduction())
+        {
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE Appointment WITH CHECK CHECK CONSTRAINT ALL");
+            await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Appointment OFF");
+        }
         await transaction.CommitAsync();
     }
 }

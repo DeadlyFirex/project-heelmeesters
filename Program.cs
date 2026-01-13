@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Seeders;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Services;
 using project_heelmeesters.Server.Utilities;
@@ -52,15 +53,15 @@ Console.WriteLine($"Connection string: {connectionString}");
 // Chose SQL server type
 var databaseProvider =
     !builder.Environment.IsDevelopment()
-        ? DatabaseUtilities.DatabaseProvider.SQLServer
-        : DatabaseUtilities.DatabaseProvider.SQLite;
+        ? SQLTypeEnum.SQLServer
+        : SQLTypeEnum.SQLite;
 
 switch (databaseProvider)
 {
-    case DatabaseUtilities.DatabaseProvider.SQLite:
+    case SQLTypeEnum.SQLite:
         Console.WriteLine("Using SQLite database");
         break;
-    case DatabaseUtilities.DatabaseProvider.SQLServer:
+    case SQLTypeEnum.SQLServer:
         Console.WriteLine($"Using SQL Server database");
         break;
 }

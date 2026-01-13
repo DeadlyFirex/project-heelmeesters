@@ -1,15 +1,16 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.DTO;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Interface;
+using System.Text.Json;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
 public class PatientSeeder : IDataSeeder
 {
-    public int Order => 4;
+    public SeederOrderEnum Order => SeederOrderEnum.Patient;
 
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
@@ -45,8 +46,7 @@ public class PatientSeeder : IDataSeeder
         var items = JsonSerializer.Deserialize<List<PatientDto>>(json) ?? new List<PatientDto>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Patient ON");
+        if (_env.IsProduction()) await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Patient ON");
 
         foreach (var dto in items)
         {
@@ -65,8 +65,7 @@ public class PatientSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Patient OFF");
-
+        if (_env.IsProduction()) await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.Patient OFF");
         await transaction.CommitAsync();
     }
 }

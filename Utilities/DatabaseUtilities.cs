@@ -1,19 +1,12 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Microsoft.EntityFrameworkCore.Storage;
+using project_heelmeesters.Server.Models.Enums;
 
 namespace project_heelmeesters.Server.Utilities;
 
 public static class DatabaseUtilities
 {
-
-    public enum DatabaseProvider
-    {
-        SQLite,
-        SQLServer
-    }
-
     public static bool TestDatabaseConnection(string connectionString)
     {
         try
@@ -34,7 +27,7 @@ public static class DatabaseUtilities
 
     public static void RegisterDbContext<TContext>(
         WebApplicationBuilder builder,
-        DatabaseProvider provider,
+        SQLTypeEnum SQLType,
         string? connectionString
     ) where TContext : DbContext
     {
@@ -44,7 +37,7 @@ public static class DatabaseUtilities
                 w.Ignore(RelationalEventId.PendingModelChangesWarning))
                 .EnableSensitiveDataLogging();
 
-            if (provider == DatabaseProvider.SQLite)
+            if (SQLType == SQLTypeEnum.SQLite)
             {
                 options.UseSqlite(
                     "Data Source=Output/project_heelmeesters.db",

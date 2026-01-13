@@ -1,7 +1,9 @@
 namespace project_heelmeesters.Server.Models.Interface;
 
+using project_heelmeesters.Server.Models.Enums;
+
 public interface IDataSeeder
 {
-    int Order { get; }
+    SeederOrderEnum Order { get; }
     Task SeedAsync();
 }
