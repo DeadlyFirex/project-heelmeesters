@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Huisarts" />
+    <Header title="Huisarts" :roles="user.roles"></Header>
 
-    <main class="flex-grow p-6 w-full max-w-auto mx-auto">
+    <main class="grow p-6 w-full max-w-auto mx-auto">
       <button
         type="button"
         @click="$router.push('/generalpractitioner/dashboard')"
@@ -47,27 +47,35 @@
               <th class="px-4 py-2 text-left">Geboortedatum</th>
               <th class="px-4 py-2 text-left">Geslacht</th>
               <th class="px-4 py-2 text-left">Verzekeraar</th>
+              <th class="px-4 py-2 text-left">Acties</th>
             </tr>
           </thead>
           <tbody>
-            <tr
-              v-for="patient in filteredPatients"
-              :key="patient.id"
-              :class="[ 'hover:bg-gray-100', 'transition-colors', 'cursor-pointer', { 'bg-yellow-50': searchQueryDob && isDobMatch(patient) } ]"
-              role="button"
-              :title="searchQueryDob && isDobMatch(patient) ? 'Geboortedatum matcht filter' : ''"
-            >
-               <td class="px-4 py-2">
-                 <div class="flex items-baseline gap-2">
-                   <span>{{ patient.firstName }} {{ patient.lastName }}</span>
-                   <span class="text-xs text-gray-400">#{{ patient.id }}</span>
-                 </div>
-               </td>
-               <td class="px-4 py-2">{{ getAge(patient.dateOfBirth) }}</td>
-               <td :class="['px-4 py-2 text-sm', searchQueryDob && isDobMatch(patient) ? 'text-gray-800 font-semibold' : 'text-gray-600']">{{ formatDateForLabel(patient.dateOfBirth) }}</td>
-               <td class="px-4 py-2">{{ getGender(patient.gender) }}</td>
-               <td class="px-4 py-2">{{ getInsurerName(patient.insurerId) }}</td>
-             </tr>
+            <tr v-for="patient in filteredPatients"
+                :key="patient.id"
+                :class="[ 'hover:bg-gray-100', 'transition-colors', 'cursor-pointer', { 'bg-yellow-50': searchQueryDob && isDobMatch(patient) } ]"
+                role="button"
+                :title="searchQueryDob && isDobMatch(patient) ? 'Geboortedatum matcht filter' : ''">
+              <td class="px-4 py-2">
+                <div class="flex items-baseline gap-2">
+                  <span>{{ patient.firstName }} {{ patient.lastName }}</span>
+                  <span class="text-xs text-gray-400">#{{ patient.id }}</span>
+                </div>
+              </td>
+              <td class="px-4 py-2">{{ getAge(patient.dateOfBirth) }}</td>
+              <td :class="['px-4 py-2 text-sm', searchQueryDob && isDobMatch(patient) ? 'text-gray-800 font-semibold' : 'text-gray-600']">{{ formatDateForLabel(patient.dateOfBirth) }}</td>
+              <td class="px-4 py-2">{{ getGender(patient.gender) }}</td>
+              <td class="px-4 py-2">{{ getInsurerName(patient.insurerId) }}</td>
+              <td class="px-4 py-2">
+                <button
+                  @click.stop="goToResults(patient.id)"
+                  class="px-3 py-1 text-xs font-semibold text-white bg-red-800 rounded-full hover:bg-red-700 transition-colors"
+                  :data-testid="`btn-view-results-${patient.id}`"
+                >
+                  Onderzoeksresultaten bekijken
+                </button>
+              </td>
+            </tr>
              <tr v-if="filteredPatients.length === 0">
                <td colspan="5" class="text-center py-4 text-gray-500">Geen patiënten gevonden</td>
              </tr>
@@ -79,19 +87,27 @@
  </template>
 
  <script setup lang="ts">
- import { useGp } from '../../components/composeables/UseGp.ts'
- import Header from '../../components/Header.vue'
- const {
-  insurers,
-  searchQueryNameId,
-  searchQueryDob,
-  filterInsurer,
-  filteredPatients,
-  getAge,
-  formatDateForLabel,
-  getGender,
-  getInsurerName,
-  isDobMatch,
-  goToResults
- } = useGp()
+  import { useRouter } from 'vue-router'
+  import { useGp } from '../../components/composeables/UseGp.ts'
+
+  import Header from '../../components/Header.vue'
+
+  const router = useRouter()
+  const user = JSON.parse(localStorage.getItem("user") ?? "[]")
+
+  const {
+    insurers,
+    searchQueryNameId,
+    searchQueryDob,
+    filterInsurer,
+    filteredPatients,
+    getAge,
+    formatDateForLabel,
+    getGender,
+    getInsurerName,
+    isDobMatch,
+    goToResults
+  } = useGp()
+
+  
  </script>

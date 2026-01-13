@@ -1,25 +1,8 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Patiënt"  :roles="user.roles">
-      <ButtonNavigation
-        type="button"
-        @click="$router.push('/patient/dashboard')">
-        Dashboard
-      </ButtonNavigation>
+    <Header title="Patiënt"  :roles="user.roles"></Header>
 
-      <ButtonNavigation
-        type="button"
-        @click="$router.push('/patient/agenda')">
-        Mijn agenda
-      </ButtonNavigation>
-
-      <ButtonNavigation
-        type="button"
-        @click="$router.push('/appointments/create')">
-        Afspraak maken
-      </ButtonNavigation>
-    </Header>
-    <main class="flex-grow p-6 w-full max-w-auto mx-auto">
+    <main class="grow p-6 w-full max-w-auto mx-auto">
       <div
         v-if="showToast"
         class="mb-4 bg-green-600 text-white text-sm px-4 py-2 rounded shadow"
@@ -41,12 +24,12 @@
           </tr>
           </thead>
           <tbody>
-          <tr v-for="appointment in appointments" :key="appointment.id" class="hover:bg-gray-100 transition-colors">
+          <tr v-for="appointment in futureAppointments" :key="appointment.id" class="hover:bg-gray-100 transition-colors">
             <td class="px-4 py-2">{{ getTreatmentDescription(appointment) }}</td>
             <td class="px-4 py-2">{{ getSpecialistName(appointment) }}</td>
             <td class="px-4 py-2">{{ formatDate(appointment.startTime) }}</td>
             <td class="px-4 py-2">{{ formatTimeRange(appointment) }}</td>
-            <td class="px-4 py-2">
+            <td class="px-4 py-2 flex items-center gap-3">
               <button
                 type="button"
                 @click="openCancelModal(appointment)"
@@ -55,10 +38,17 @@
               >
                 Annuleer
               </button>
+              <button
+                type="button"
+                class="px-3 py-1 text-sm font-medium text-black border-2 border-red-800 rounded-full hover:bg-red-100 transition-colors duration-200"
+                @click="$router.push(`/appointments/edit/${appointment.id}`)"
+              >
+                Afspraak verzetten
+              </button>
             </td>
           </tr>
-          <tr v-if="appointments.length === 0">
-            <td colspan="5" class="text-center py-4 text-gray-500">Geen afspraken gevonden</td>
+          <tr v-if="futureAppointments.length === 0">
+            <td colspan="5" class="text-center py-4 text-gray-500">Geen toekomstige afspraken gevonden</td>
           </tr>
           </tbody>
         </table>
@@ -77,7 +67,7 @@
         <div class="flex justify-end gap-3">
           <button
             type="button"
-            class="px-4 py-2 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100"
+            class="px-4 py-2 rounded-full border-gray-300 text-gray-700 hover:bg-gray-100"
             @click="closeCancelModal"
             :disabled="isCancelling"
           >
@@ -88,9 +78,7 @@
             class="px-4 py-2 rounded-full bg-red-800 text-white hover:bg-red-700 disabled:opacity-60"
             @click="confirmCancel"
             :disabled="isCancelling"
-
           >
-
             {{ isCancelling ? 'Bezig...' : 'Ja, annuleren' }}
           </button>
         </div>
@@ -100,10 +88,9 @@
 </template>
 
 <script setup lang="ts">
-import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
-import Header from '@/components/Header.vue';
 import { usePatient } from '@/components/composeables/UsePatient'
-import { onMounted } from 'vue';
+import { onMounted, computed } from 'vue';
+import Header from '@/components/Header.vue';
 import http from '@/services/http';
 
 import { type Employee } from '@/types/employee';
@@ -113,6 +100,34 @@ import { type Specialism } from '@/types/specialism';
 import { type Appointment } from '@/types/appointment';
 
 const user = JSON.parse(localStorage.getItem("user") ?? "[]")
+
+const {
+  appointments,
+  showConfirm,
+  isCancelling,
+  showToast,
+  toastMessage,
+  openCancelModal,
+  closeCancelModal,
+  confirmCancel,
+  formatDate,
+  formatTimeRange,
+  getSpecialistName,
+  getTreatmentDescription
+} = usePatient()
+
+function notify(message: string, timeoutMs = 3000) {
+  toastMessage.value = message
+  showToast.value = true
+  setTimeout(() => { showToast.value = false }, timeoutMs)
+}
+
+const futureAppointments = computed(() => {
+  return appointments.value.filter(a => {
+    return new Date(a.startTime) > new Date()
+  })
+})
+
 
 onMounted(async () => {
   const employeesResponse = await http.get<Employee[]>('/employee/all');
@@ -131,23 +146,16 @@ onMounted(async () => {
   const specialisms = specialismsResponse.data;
   localStorage.setItem('specialisms', JSON.stringify(specialisms));
 
-  const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/patient/${user.id}`);
-  const appointments = appointmentsResponse.data;
-  localStorage.setItem('appointments', JSON.stringify(appointments));
-})
+  const appointmentsResponse = await http.get<Appointment[]>('/appointment/own');
+  appointments.value = appointmentsResponse.data;
+  localStorage.setItem('appointments', JSON.stringify(appointmentsResponse.data));
 
-const {
-  appointments,
-  showConfirm,
-  isCancelling,
-  showToast,
-  toastMessage,
-  openCancelModal,
-  closeCancelModal,
-  confirmCancel,
-  formatDate,
-  formatTimeRange,
-  getSpecialistName,
-  getTreatmentDescription
-} = usePatient()
+  // Check if we came back from a successful edit
+  const urlParams = new URLSearchParams(window.location.search)
+  if (urlParams.get('updated') === 'true') {
+    notify('Afspraak succesvol gewijzigd.')
+    // Clean up URL
+    window.history.replaceState({}, '', window.location.pathname)
+  }
+})
 </script>

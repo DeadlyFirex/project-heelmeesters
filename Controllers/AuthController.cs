@@ -79,7 +79,7 @@ public class AuthController : ControllerBase
         var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int)UserRoleEnum.Patient);
 
         if (role == null)
-            return StatusCode(500, new { error = "Role or specialization missing" });
+            return StatusCode(500, new { error = "Role is missing" });
 
         // Build User entity
         var user = new User
@@ -87,7 +87,7 @@ public class AuthController : ControllerBase
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            Gender = (UserGenderEnum) dto.Gender,
+            Gender = (UserGenderEnum)dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
             Roles = new HashSet<UserRole> { role }
         };
@@ -137,7 +137,7 @@ public class AuthController : ControllerBase
             return StatusCode(500, new { error = "Internal server error during registration attempt." });
         }
     }
-    
+
     // POST /auth/employee/register
     /// <summary>
     /// Registers a new employee user.
@@ -165,18 +165,18 @@ public class AuthController : ControllerBase
             return Conflict(new { error = "Email already in use." });
         }
 
-        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int) UserRoleEnum.Gp);
-        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Id == (int) EmployeeSpecialismEnum.GeneralCare);
+        var role = await _context.UserRole.FirstOrDefaultAsync(r => r.Id == (int)UserRoleEnum.Gp);
+        var spec = await _context.EmployeeSpecialism.FirstOrDefaultAsync(r => r.Id == (int)EmployeeSpecialismEnum.GeneralCare);
 
         if (role == null || spec == null)
             return StatusCode(500, new { error = "Role or specialization missing" });
-        
+
         var user = new User
         {
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             Email = email,
-            Gender = (UserGenderEnum) dto.Gender,
+            Gender = (UserGenderEnum)dto.Gender,
             PasswordHash = _passwordService.Hash(dto.Password),
             Roles = new HashSet<UserRole> { role }
         };
@@ -187,7 +187,7 @@ public class AuthController : ControllerBase
         {
             _context.User.Add(user);
             await _context.SaveChangesAsync();
-            
+
             var employee = new Employee
             {
                 Id = user.Id,
@@ -225,7 +225,7 @@ public class AuthController : ControllerBase
             Token = token
         });
     }
-    
+
     // POST /auth/login
     /// <summary>
     /// Login a user (patient or employee).
@@ -245,7 +245,7 @@ public class AuthController : ControllerBase
     {
         var email = form.Email.Trim().ToLower();
         var user = await _context.User.Include(user => user.Roles).FirstOrDefaultAsync(u => u.Email == email);
-    
+
         if (user == null || !_passwordService.Verify(form.Password, user.PasswordHash))
         {
             await _auditService.LogAsync(AuditTypeEnum.FailedLogin, $"{email} has failed to login.");
@@ -254,7 +254,7 @@ public class AuthController : ControllerBase
 
         var token = _jwtService.GenerateToken(user);
         await _auditService.LogAsync(AuditTypeEnum.Login, $"{email} has successfully logged in.");
-    
+
         return Ok(new UserAuthenticationResponse
         {
             Id = user.Id,
