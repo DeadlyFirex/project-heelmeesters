@@ -41,18 +41,19 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
-    builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
+    builder.Services.AddScoped<IDataSeeder, DeclarationSeeder>();
 }
 
 
 // Retrieve the connection string from environment variable
-var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
+var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
 // TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
 Console.WriteLine($"Connection string: {connectionString}");
 
 // Decide whether to use a remote SQL Server or local SQLite
 var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
                    DatabaseUtilities.TestDatabaseConnection(connectionString);
+
 // Register DbContexts
 Console.WriteLine(useSqlServer ? "Using SQL Server database" : "Using SQLite database");
 DatabaseUtilities.RegisterDbContext<SchemaDbContext>(builder, connectionString);
@@ -115,7 +116,7 @@ using (var scope = app.Services.CreateScope())
             {
                 Console.WriteLine("Max migration attempts reached.");
             }
-            Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
+            Console.WriteLine($"Migration attempt {attempts + 1}/{maxRetries} failed: {ex.Message}");
             Thread.Sleep(delay);
         }
     }
@@ -124,18 +125,15 @@ using (var scope = app.Services.CreateScope())
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
+    var seeders = scope.ServiceProvider
+        .GetServices<IDataSeeder>()
+        .OrderBy(s => s.Order)
+        .ToList();
 
     foreach (var seeder in seeders)
     {
-        try
-        {
-            await seeder.SeedAsync();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error running seeder {seeder.GetType().Name}: {ex.Message}");
-        }
+        await seeder.SeedAsync();
+        Console.WriteLine("Yo im seeding bruh!");
     }
 }
 
