@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Seeders;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Services;
 using project_heelmeesters.Server.Utilities;
@@ -47,16 +48,26 @@ builder.Services.AddHttpLogging(o => { });
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
-// TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
 Console.WriteLine($"Connection string: {connectionString}");
 
-// Decide whether to use a remote SQL Server or local SQLite
-var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
-                   DatabaseUtilities.TestDatabaseConnection(connectionString);
+// Chose SQL server type
+var databaseProvider =
+    !builder.Environment.IsDevelopment()
+        ? SQLTypeEnum.SQLServer
+        : SQLTypeEnum.SQLite;
 
-// Register DbContexts
-Console.WriteLine(useSqlServer ? "Using SQL Server database" : "Using SQLite database");
-DatabaseUtilities.RegisterDbContext<SchemaDbContext>(builder, connectionString);
+switch (databaseProvider)
+{
+    case SQLTypeEnum.SQLite:
+        Console.WriteLine("Using SQLite database");
+        break;
+    case SQLTypeEnum.SQLServer:
+        Console.WriteLine($"Using SQL Server database");
+        break;
+}
+
+// Register the DB context
+DatabaseUtilities.RegisterDbContext<SchemaDbContext>(builder, databaseProvider, connectionString);
 
 // Register services
 builder.Services.AddScoped<PasswordService>();

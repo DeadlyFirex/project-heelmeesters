@@ -19,17 +19,20 @@ public class AuthController : ControllerBase
     private readonly PasswordService _passwordService;
     private readonly JwtService _jwtService;
     private readonly IAuditService _auditService;
+    private readonly IHostEnvironment _env;
 
     public AuthController(
         SchemaDbContext schemaDbContext,
         PasswordService passwordService,
         JwtService jwtService,
-        IAuditService auditService)
+        IAuditService auditService,
+        IHostEnvironment env)
     {
         _context = schemaDbContext;
         _passwordService = passwordService;
         _jwtService = jwtService;
         _auditService = auditService;
+        _env = env;
     }
     
     // POST /auth/register
@@ -108,14 +111,12 @@ public class AuthController : ControllerBase
                 InsurerId = insurer.Id
             };
 
-            await _context.Database.ExecuteSqlRawAsync(
-                "SET IDENTITY_INSERT Patient ON");
+            if (_env.IsProduction()) await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT Patient ON");
 
             _context.Patient.Add(patient);
             await _context.SaveChangesAsync();
 
-            await _context.Database.ExecuteSqlRawAsync(
-                "SET IDENTITY_INSERT Patient OFF");
+            if (_env.IsProduction()) await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT Patient OFF");
 
             await transaction.CommitAsync();
 
@@ -196,14 +197,12 @@ public class AuthController : ControllerBase
                 Specializations = new HashSet<EmployeeSpecialism> { spec }
             };
 
-            await _context.Database.ExecuteSqlRawAsync(
-                "SET IDENTITY_INSERT Employee ON");
+            if (_env.IsProduction()) await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT Employee ON");
 
             _context.Employee.Add(employee);
             await _context.SaveChangesAsync();
 
-            await _context.Database.ExecuteSqlRawAsync(
-                "SET IDENTITY_INSERT Employee OFF");
+            if (_env.IsProduction()) await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT Employee OFF");
 
             await transaction.CommitAsync();
 

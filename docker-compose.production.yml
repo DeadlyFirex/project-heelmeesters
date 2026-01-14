@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile.production
     environment:
+      - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__MyConnection=${ConnectionStrings__MyConnection}
     networks:
     - my-project-network
