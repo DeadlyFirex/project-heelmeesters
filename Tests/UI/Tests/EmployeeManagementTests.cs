@@ -57,7 +57,7 @@ namespace project_heelmeesters.Tests.UI.Tests
                  .Submit();
 
             var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(10));
-            wait.Until(d => d.Url.Contains("/admin/audittrails"));
+            wait.Until(d => d.Url.Contains("/patient/dashboard"));
 
             // Act – probeer Employee Management te openen
             Driver.Navigate().GoToUrl("http://localhost:55050/admin/employeemanage");
