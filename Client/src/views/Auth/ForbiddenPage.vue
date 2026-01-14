@@ -17,9 +17,9 @@
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-red-100 via-white to-red-50 px-4 py-12">
+  <div class="min-h-screen flex flex-col items-center justify-center bg-linear-to-b from-red-100 via-white to-red-50 px-4 py-12">
     <!-- Logo -->
-    <img src="@/assets/logoheelmeesters.png" alt="De Zachte Heelmeesters" class="h-32 mb-12" />
+    <img src="/logoheelmeesters.png" alt="De Zachte Heelmeesters" class="h-32 mb-12" />
 
     <!-- Titel -->
     <h1 id="403" class="text-5xl font-extrabold text-red-900 mb-8 text-center drop-shadow-md">

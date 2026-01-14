@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Huisarts" />
+    <Header title="Huisarts" :roles="user.roles"></Header>
 
-    <main class="flex-grow p-6 w-full max-w-auto mx-auto">
+    <main class="grow p-6 w-full max-w-auto mx-auto">
       <button
         type="button"
         @click="$router.push('/generalpractitioner/dashboard')"
@@ -54,7 +54,6 @@
             <tr v-for="patient in filteredPatients"
                 :key="patient.id"
                 :class="[ 'hover:bg-gray-100', 'transition-colors', 'cursor-pointer', { 'bg-yellow-50': searchQueryDob && isDobMatch(patient) } ]"
-                @click="goToPatient(patient.id)"
                 role="button"
                 :title="searchQueryDob && isDobMatch(patient) ? 'Geboortedatum matcht filter' : ''">
               <td class="px-4 py-2">
@@ -88,27 +87,27 @@
  </template>
 
  <script setup lang="ts">
- import { useRouter } from 'vue-router'
- import { useGp } from '../../components/composeables/UseGp.ts'
- import Header from '../../components/Header.vue'
+  import { useRouter } from 'vue-router'
+  import { useGp } from '@/components/composeables/UseGp'
 
- const router = useRouter()
+  import Header from '@/components/Header.vue'
 
- const {
-  insurers,
-  searchQueryNameId,
-  searchQueryDob,
-  filterInsurer,
-  filteredPatients,
-  getAge,
-  formatDateForLabel,
-  getGender,
-  getInsurerName,
-  isDobMatch,
-  goToPatient
- } = useGp()
+  const router = useRouter()
+  const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
- function goToResults(patientId: number) {
-    router.push(`/generalpractitioner/patients/${patientId}/results`)
- }
+  const {
+    insurers,
+    searchQueryNameId,
+    searchQueryDob,
+    filterInsurer,
+    filteredPatients,
+    getAge,
+    formatDateForLabel,
+    getGender,
+    getInsurerName,
+    isDobMatch,
+    goToResults
+  } = useGp()
+
+  
  </script>
