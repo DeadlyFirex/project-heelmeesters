@@ -10,7 +10,7 @@ namespace project_heelmeesters.Server.Database.Seeders;
 
 public class UserSeeder : IDataSeeder
 {
-    public int Order => 2;
+    public SeederOrderEnum Order => SeederOrderEnum.User;
 
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;
@@ -48,7 +48,7 @@ public class UserSeeder : IDataSeeder
         var items = JsonSerializer.Deserialize<List<UserRole>>(json) ?? new List<UserRole>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.UserRole ON");
+        if (_env.IsProduction()) await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.UserRole ON");
 
         foreach (var item in items)
         {
@@ -66,7 +66,7 @@ public class UserSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.UserRole OFF");
+        if (_env.IsProduction()) await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.UserRole OFF");
         await transaction.CommitAsync();
     }
 
@@ -79,7 +79,7 @@ public class UserSeeder : IDataSeeder
         var items = JsonSerializer.Deserialize<List<UserDto>>(json) ?? new List<UserDto>();
 
         await using var transaction = await context.Database.BeginTransactionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.[User] ON");
+        if (_env.IsProduction()) await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.[User] ON");
 
         foreach (var dto in items)
         {
@@ -113,7 +113,7 @@ public class UserSeeder : IDataSeeder
         }
         await context.SaveChangesAsync();
 
-        await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.[User] OFF");
+        if (_env.IsProduction()) await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.[User] OFF");
         await transaction.CommitAsync();
     }
 }

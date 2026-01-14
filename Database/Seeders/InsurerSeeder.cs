@@ -1,15 +1,16 @@
-﻿using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.DTO;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Interface;
+using System.Text.Json;
 
 namespace project_heelmeesters.Server.Database.Seeders;
 
 public class InsurerSeeder : IDataSeeder
 {
-    public int Order => 1;
+    public SeederOrderEnum Order => SeederOrderEnum.Insurer;
 
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _env;

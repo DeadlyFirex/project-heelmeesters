@@ -2,19 +2,16 @@ services:
   backend:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.production
     environment:
-      # - ASPNETCORE_ENVIRONMENT=Development
-      # - ASPNETCORE_HTTP_PORTS=8080
-      # - ASPNETCORE_URLS=http://+:8080
+      - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__MyConnection=${ConnectionStrings__MyConnection}
-      # - JWT_KEY=dit_is_een_superlange_32_bytes_ofmeer_key!
     networks:
     - my-project-network
   client:
     build:
       context: ./Client
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.production
     depends_on:
       - backend
     networks:
@@ -40,7 +37,7 @@ services:
       - proxy
 networks:
     my-project-network:
-      name: team-h-network
+      name: ${Team_name}-network
       external: true
     proxy:
       external: true

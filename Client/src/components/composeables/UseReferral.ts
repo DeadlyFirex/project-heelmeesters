@@ -1,5 +1,5 @@
 import { ref, onMounted, computed, watch } from 'vue'
-import axios from 'axios'
+import http from '@/services/http'
 
 interface PatientData {
   id: number
@@ -29,9 +29,6 @@ interface ReferralRequest {
 }
 
 export function useReferral() {
-  const API_BASE_URL = 'https://team-h.atd.avans.nl/api'
-  const token = JSON.parse(localStorage.getItem('user') ?? '').token
-  const headers = {Authorization: `Bearer ${token}`,}
   const patients = ref<Patient[]>([])
   const selectedPatient = ref<number | null>(null)
   const loading = ref(false)
@@ -70,7 +67,7 @@ export function useReferral() {
     errorMessage.value = null
 
     try {
-      const res = await axios.get(`${API_BASE_URL}/treatment/by-specialism/${specialismId}`, {headers})
+      const res = await http.get<any>(`/treatment/by-specialism/${specialismId}`)
 
       // map backend treatment data to Treatment interface
       treatments.value = res.data.map((t: any) => ({
@@ -107,7 +104,7 @@ export function useReferral() {
 
     try {
       // API call to referral/create
-      await axios.post(`${API_BASE_URL}/referral/create`, body, {headers})
+      await http.post<ReferralRequest>(`/referral/create`, body)
 
       submitMessage.value = 'Verwijzing succesvol opgeslagen!'
 
@@ -132,7 +129,7 @@ export function useReferral() {
     try {
       // fetch list of specialisms
       try {
-        const specialismsRes = await axios.get<Specialism[]>(`${API_BASE_URL}/specialism/all`,{ headers})
+        const specialismsRes = await http.get<Specialism[]>(`/specialism/all`)
         specialisms.value = Array.isArray(specialismsRes.data) ? specialismsRes.data : []
       } catch (err: any) {
         console.error('Failed to fetch specialisms:', err?.response ?? err)
@@ -141,7 +138,7 @@ export function useReferral() {
       }
       // fetch patients (protected endpoint) - include token if present
       try {
-        const patientsRes = await axios.get(`${API_BASE_URL}/employee/own/patients`, { headers })
+        const patientsRes = await http.get(`/employee/own/patients`)
 
         if (!Array.isArray(patientsRes.data)) {
           console.warn('/employee/own/patients returned unexpected body:', patientsRes.data)

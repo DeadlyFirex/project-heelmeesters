@@ -1,64 +1,64 @@
 <script lang="ts" setup>
-  import Button from '@/components/Buttons/Button.vue';
-  import ButtonBack from '@/components/Buttons/ButtonBack.vue';
-  import DaySlot from '@/components/DaySlot.vue';
-  import Header from '@/components/Header.vue';
-  import ButtonNext from '@/components/Buttons/ButtonNext.vue';
-  import AppointmentSelect from '@/components/Inputs/AppointmentSelect.vue';
-  import AppointmentFormContainer from '@/components/AppointmentFormContainer.vue';
-  import AppointmentFormItem from '@/components/AppointmentFormItem.vue';
+import Button from '@/components/Buttons/Button.vue';
+import ButtonBack from '@/components/Buttons/ButtonBack.vue';
+import ButtonNext from '@/components/Buttons/ButtonNext.vue';
+import DaySlot from '@/components/DaySlot.vue';
+import Header from '@/components/Header.vue';
+import AppointmentSelect from '@/components/Inputs/AppointmentSelect.vue';
+import AppointmentFormContainer from '@/components/AppointmentFormContainer.vue';
+import AppointmentFormItem from '@/components/AppointmentFormItem.vue';
+import { useAppointmentCreate } from '../components/composeables/UseAppointmentCreate';
 
-  import { useAppointmentCreate } from '@/components/composeables/UseAppointmentCreate';
 
-  const {
-    user,
-    creationStep,
-    validReferrals,
-    selectedReferralId,
-    specialists,
-    selectedSpecialistId,
-    specialism,
-    specialismId,
-    newAppointment,
-    duration,
-    weekDates,
-    selectedMonth,
-    selectedYear,
-    now,
-    maxDate,
-    getScheduleForDate,
-    setSpecialist,
-    nextWeek,
-    prevWeek,
-    canGoNextWeek,
-    canGoPrevWeek,
-    showTimeSlots,
-    handleSlotSelect,
-    submitAppointment
-    } = useAppointmentCreate()
+const {
+  creationStep,
+  referrals,
+  selectedReferralId,
+  specialists,
+  selectedSpecialistId,
+  user,
+  now,
+  maxDate,
+  selectedWeek,
+  selectedYear,
+  validReferrals,
+  specialism,
+  duration,
+  newAppointment,
+  weekDates,
+  canGoPrevWeek,
+  canGoNextWeek,
+  selectedMonth,
+  nextWeek,
+  prevWeek,
+  getScheduleForDate,
+  showTimeSlots,
+  handleSlotSelect,
+  submitAppointment
+} = useAppointmentCreate();
 </script>
+
 
 <template>
   <Header title="Patiënt"  :roles="user.roles"></Header>
 
   <main class="flex w-screen">
-    <!-- Select referral and specialist for appointment -->
     <AppointmentFormContainer v-if="creationStep == 1">
       <div class="flex flex-col gap-4">
         <ButtonBack @click="$router.go(-1)"></ButtonBack>
 
-        <AppointmentSelect 
-          id="Referral" 
-          :data="validReferrals" 
-          v-model="selectedReferralId" 
+        <AppointmentSelect
+          id="Referral"
+          :data="validReferrals"
+          v-model="selectedReferralId"
           label="Selecteer een doorverwijzing voor uw afspraak">
         </AppointmentSelect>
 
-        <AppointmentSelect 
-          id="Specialist" 
-          :data="specialists" 
-          v-model="selectedSpecialistId" 
-          :label="specialism 
+        <AppointmentSelect
+          id="Specialist"
+          :data="specialists"
+          v-model="selectedSpecialistId"
+          :label="specialism
             ? `Selecteer een specialist | ${specialism.name}`
             : 'Selecteer een specialist'">
             <ButtonNext :disabled="!selectedReferralId || !selectedSpecialistId" @click="showTimeSlots()"></ButtonNext>
@@ -66,24 +66,23 @@
       </div>
     </AppointmentFormContainer>
 
-    <!-- Select date and time for appointment -->
     <AppointmentFormContainer v-if="creationStep == 2">
       <ButtonBack @click="creationStep--"></ButtonBack>
 
       <div class="absolute top-29 flex justify-center items-center flex-col w-full max-w-6xl mx-auto gap-8">
         <div class="flex items-center gap-8 bg-red-50 rounded-lg p-3 shadow-sm w-auto">
-          <Button 
-            class="py-2! px-4! w-auto! whitespace-nowrap! bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed" 
-            :disabled="!canGoPrevWeek" 
+          <Button
+            class="py-2! px-4! w-auto! whitespace-nowrap! bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            :disabled="!canGoPrevWeek"
             @click="prevWeek()">
               Vorige week
           </Button>
 
           <p class="text-red-900 font-semibold text-center">{{ selectedMonth }} / {{ selectedYear }}</p>
 
-          <Button 
-            class="py-2! px-4! w-auto! whitespace-nowrap! bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed" 
-            :disabled="!canGoNextWeek"  
+          <Button
+            class="py-2! px-4! w-auto! whitespace-nowrap! bg-[#8B0000] text-white rounded-lg text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            :disabled="!canGoNextWeek"
             @click="nextWeek()">
               Volgende week
           </Button>
@@ -106,7 +105,6 @@
       </div>
     </AppointmentFormContainer>
 
-    <!-- Review selection and confirm appointment -->
     <AppointmentFormContainer v-if="creationStep == 3">
       <ButtonBack @click="creationStep--"></ButtonBack>
 
@@ -147,6 +145,7 @@
                 Bevestig afspraak
             </Button>
           </form>
+
         </div>
       </div>
     </AppointmentFormContainer>
