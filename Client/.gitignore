@@ -38,3 +38,6 @@ __screenshots__/
 # ASP
 obj/
 obj\\Debug/
+
+# Environment
+!./.env

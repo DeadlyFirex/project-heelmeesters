@@ -66,5 +66,5 @@ postman/
 *.db-wal
 *.db-shm
 
-#Deployment
+# Environment
 .env
