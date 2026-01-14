@@ -12,8 +12,8 @@ namespace project_heelmeesters.Server.Database.Models
         public Patient Patient { get; set; } = null!;
 
         [Required]
-        public required int SpecialistId { get; set; }
-        public Employee? Specialist { get; set; }
+        public required int EmployeeId { get; set; }
+        public Employee? Employee { get; set; }
 
         [Required]
         public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;

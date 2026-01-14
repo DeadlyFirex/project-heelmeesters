@@ -55,7 +55,7 @@ public class MedicalRecordSeeder : IDataSeeder
             {
                 Id = dto.Id,
                 PatientId = dto.PatientId,
-                SpecialistId = dto.SpecialistId,
+                EmployeeId = dto.EmployeeId,
                 CreatedAt = dto.CreatedAt,
                 Diagnoses = dto.Diagnoses,
                 MedicalReports = dto.MedicalReports,
