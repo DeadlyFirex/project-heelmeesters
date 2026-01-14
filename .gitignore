@@ -68,3 +68,4 @@ postman/
 
 # Environment
 .env
+!Client/.env
