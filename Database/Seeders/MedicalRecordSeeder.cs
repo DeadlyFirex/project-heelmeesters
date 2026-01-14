@@ -55,7 +55,8 @@ public class MedicalRecordSeeder : IDataSeeder
                 SpecialistId = dto.SpecialistId,
                 CreatedAt = dto.CreatedAt,
                 Diagnoses = dto.Diagnoses,
-                MedicalReports = dto.MedicalReports
+                MedicalReports = dto.MedicalReports,
+                Description = dto.Description
             });
         }
         await context.SaveChangesAsync();

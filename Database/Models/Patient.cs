@@ -23,7 +23,6 @@ public class Patient
     public Employee GeneralPractitioner { get; set; } = null!;
 
     public MedicalRecord? MedicalRecord { get; set; }
-
     public ICollection<Referral> Referrals { get; set; } = new HashSet<Referral>();
     public ICollection<Appointment> Appointments { get; set; } = new HashSet<Appointment>();
     public ICollection<Declaration> Declarations { get; set; } = new HashSet<Declaration>();

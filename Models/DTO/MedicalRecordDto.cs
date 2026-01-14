@@ -8,5 +8,6 @@ public class MedicalRecordDto
     public required DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string? Diagnoses { get; set; } = string.Empty;
     public string? MedicalReports { get; set; } = string.Empty;
+    public string? Description { get; set; } = string.Empty;
 }
 

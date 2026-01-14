@@ -20,6 +20,7 @@ namespace project_heelmeesters.Server.Database.Models
 
         public string? Diagnoses { get; set; }
         public string? MedicalReports { get; set; }
+        public string? Description { get; set; }
 
         public ICollection<Treatment> Treatments { get; set; } = new HashSet<Treatment>();
     }
