@@ -8,11 +8,19 @@
       <h2 class="text-lg font-semibold mb-4 text-center">Upload een bestand</h2>
 
       <label
-        for="fileUpload"
-        class="block w-full text-center px-4 py-6 border-2 border-dashed border-gray-300 rounded cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition"
+        tabindex="0"
+        class="block w-full text-center px-4 py-6 border-2 border-dashed
+              border-gray-300 rounded cursor-pointer
+              hover:border-blue-400 hover:bg-blue-50
+              focus:outline-none focus:ring-2 focus:ring-blue-400
+              transition"
+        @click="triggerFileUpload"
+        @keydown.enter.prevent="triggerFileUpload"
+        @keydown.space.prevent="triggerFileUpload"
       >
         Kies een bestand
         <input
+          ref="fileUploadRef"
           id="fileUpload"
           type="file"
           class="hidden"
@@ -63,4 +71,12 @@ const currentUser = ref<User>(
 
 // File upload composable
 const { selectedFile, handleFileUpload, submitFile, uploading, success, error } = useFileUpload()
+
+// ✅ TYPED file input ref
+const fileUploadRef = ref<HTMLInputElement | null>(null)
+
+// ✅ Trigger file picker (mouse + keyboard)
+const triggerFileUpload = () => {
+  fileUploadRef.value?.click()
+}
 </script>
