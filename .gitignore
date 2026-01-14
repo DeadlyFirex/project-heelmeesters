@@ -68,4 +68,5 @@ postman/
 
 # Environment
 .env
+Client/.env.production
 !Client/.env
