@@ -31,7 +31,11 @@ builder.Services.AddLogging(loggingBuilder =>
         .AddConsole()
         .SetMinimumLevel(LogLevel.Information)
 );
-builder.Services.AddHttpLogging(o => { });
+
+// Decide if database should be seeded
+var useSeeders = bool.TryParse(Environment.GetEnvironmentVariable("UseDatabaseSeeders"), out var parsed) && parsed;
+Console.WriteLine($"Using seeders: {useSeeders}");
+if (builder.Environment.IsDevelopment() || (builder.Environment.IsProduction() && useSeeders) )
 {
     builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
     
@@ -45,7 +49,6 @@ builder.Services.AddHttpLogging(o => { });
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, DeclarationSeeder>();
 }
-
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
