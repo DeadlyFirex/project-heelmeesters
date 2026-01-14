@@ -134,11 +134,11 @@ export function useGp() {
     return insurer ? insurer.name : '-'
   }
 
-  const goToPatient = (id: number) => {
-    router.push(`/patient/${id}`)
-  }
-
   onMounted(fetchData)
+
+  function goToResults(patientId: number) {
+      router.push(`/generalpractitioner/patients/${patientId}/results`)
+  }
 
   return {
     patients,
@@ -153,7 +153,7 @@ export function useGp() {
     getAge,
     getGender,
     getInsurerName,
-    goToPatient,
+    goToResults,
     fetchData
   }
 }

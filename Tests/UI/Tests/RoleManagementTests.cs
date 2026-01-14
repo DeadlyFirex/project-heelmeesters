@@ -24,14 +24,14 @@ namespace project_heelmeesters.Tests.UI.Tests
                  .Submit();
 
             var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
-            wait.Until(d => d.Url.Contains("dashboard"));
+            wait.Until(d => d.Url.Contains("/admin/audittrails"));
 
             // Act – navigeer naar role management
             var roleManagmentPage = new RoleManagmentPage(Driver);
             roleManagmentPage.GoTo();
 
             int userId = 1;
-            string roleName = "Admin";
+            string roleName = "Huisarts";
 
             // 1️⃣ Rol toevoegen
             roleManagmentPage.AddRoleToUser(userId, roleName);

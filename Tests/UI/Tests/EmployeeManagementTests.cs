@@ -20,7 +20,7 @@ namespace project_heelmeesters.Tests.UI.Tests
                  .Submit();
 
             var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(10));
-            wait.Until(d => d.Url.Contains("/dashboard"));
+            wait.Until(d => d.Url.Contains("/admin/audittrails"));
 
             // Navigeer naar Employee Management
             var employeePage = new EmployeeManagementPage(Driver);
@@ -57,7 +57,7 @@ namespace project_heelmeesters.Tests.UI.Tests
                  .Submit();
 
             var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(10));
-            wait.Until(d => d.Url.Contains("/dashboard"));
+            wait.Until(d => d.Url.Contains("/admin/audittrails"));
 
             // Act – probeer Employee Management te openen
             Driver.Navigate().GoToUrl("http://localhost:55050/admin/employeemanage");
@@ -81,7 +81,7 @@ namespace project_heelmeesters.Tests.UI.Tests
                       .Submit();
 
             var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(10));
-            wait.Until(d => d.Url.Contains("/dashboard"));
+            wait.Until(d => d.Url.Contains("/admin/audittrails"));
 
             var employeePage = new EmployeeManagementPage(Driver);
             employeePage.GoTo();

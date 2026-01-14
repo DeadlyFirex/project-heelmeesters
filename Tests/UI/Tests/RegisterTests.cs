@@ -20,7 +20,7 @@ public class RegisterTests : BaseTest
                 .SelectRole("Patiënt")
                 .FillBasics("Jan", "Jansen", RandomEmail(), "P@ss12345")
                 .SelectGender("Man")
-                .FillPatientFields("1990-01-01", "3", "2")
+                .FillPatientFields("1990-01-01", "31", "2")
                 .Submit();
 
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
@@ -75,7 +75,7 @@ public class RegisterTests : BaseTest
                 .SelectRole("Patiënt")
                 .FillBasics("Jan", "Jansen", "invalidemail@2", "P@ss12345")
                 .SelectGender("Man")
-                .FillPatientFields("1990-01-01", "3", "1")
+                .FillPatientFields("1990-01-01", "31", "1")
                 .Submit();
 
         Assert.Contains("/register", Driver.Url);
@@ -97,7 +97,7 @@ public class RegisterTests : BaseTest
         Driver.FindElement(By.Id("confirm_password")).SendKeys("Different123");
 
         register.SelectGender("Man")
-                .FillPatientFields("1990-01-01", "3", "1")
+                .FillPatientFields("1990-01-01", "31", "1")
                 .Submit();
 
         Assert.True(register.HasFieldError("confirm_password"));
@@ -156,7 +156,7 @@ public class RegisterTests : BaseTest
         register.GoTo()
                 .SelectRole("Patiënt")
                 .FillBasics("Jan", "Jansen", RandomEmail(), "P@ss12345")
-                .FillPatientFields("1990-01-01", "3", "1")
+                .FillPatientFields("1990-01-01", "31", "1")
                 .Submit();
 
         Assert.True(register.WaitForFieldError("gender"));

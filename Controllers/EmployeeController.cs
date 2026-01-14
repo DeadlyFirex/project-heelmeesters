@@ -128,7 +128,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeesFilterByGp()
     {
         return Ok(await _context.Employee
-            .Where(e => e.Specializations.Any(s => s.Id == (int) EmployeeSpecialismEnum.GeneralCare))
+            .Where(e => e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
             .Select(u => new EmployeeFetchResponse
             {
                 Id = u.Id,
@@ -150,7 +150,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<EmployeeSimpleFetchResponse>> GetEmployeesFilterByGpSimple()
     {
         return Ok(await _context.Employee
-            .Where(e => e.Specializations.Any(s => s.Id == (int) EmployeeSpecialismEnum.GeneralCare))
+            .Where(e => e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
             .Select(u => new EmployeeSimpleFetchResponse
             {
                 Id = u.Id,

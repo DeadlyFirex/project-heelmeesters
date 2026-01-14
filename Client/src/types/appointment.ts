@@ -9,7 +9,7 @@ export interface Appointment {
   startTime: string
   endTime: string
   remark?: string
-  result?: string
+  result?: string | null
   specialist?: Specialist
   referral?: Referral
 }

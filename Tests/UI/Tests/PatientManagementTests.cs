@@ -19,7 +19,7 @@ namespace project_heelmeesters.Tests.UI.Tests
                      .Submit();
 
             var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(20));
-            wait.Until(d => d.Url.Contains("/dashboard"));
+            wait.Until(d => d.Url.Contains("/admin/audittrails"));
         }
 
         // =========================

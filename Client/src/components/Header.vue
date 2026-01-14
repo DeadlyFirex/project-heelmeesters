@@ -20,9 +20,20 @@ interface NavLink {
 
 const navLinks: NavLink[] = [
   { label: 'Dashboard', path: '/patient/dashboard', roles: ['PAT'] },
-  { label: 'Mijn agenda', path: '/patient/agenda', roles: ['PAT'] },
+  { label: 'Mijn agenda', path: '/agenda', roles: ['PAT', 'SPEC'] },
   { label: 'Afspraak maken', path: '/appointments/create', roles: ['PAT'] },
 
+  // Specialist
+  { label: 'Specialist Dashboard', path: '/specialist/dashboard', roles: ['SPEC'] },
+  { label: 'Dossiers', path: '/specialist/dossiers', roles: ['SPEC'] },
+  { label: 'Behandelingen', path: '/specialist/treatments', roles: ['SPEC'] },
+
+  // General Practitioner
+  { label: 'GP Dashboard', path: '/generalpractitioner/dashboard', roles: ['GP'] },
+  { label: 'Verwijzingen', path: '/generalpractitioner/referral', roles: ['GP'] },
+  { label: 'Patienten', path: '/generalpractitioner/patients', roles: ['GP'] },
+
+  // Admin
   { label: 'AuditTrails inzien', path: '/admin/audittrails', roles: ['ADM'] },
   { label: 'Rollen Beheren', path: '/admin/manageroles', roles: ['ADM'] },
   { label: 'Personeel Beheren', path: '/admin/employeemanage', roles: ['ADM'] },
