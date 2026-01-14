@@ -12,8 +12,8 @@ using project_heelmeesters.Server.Database.Contexts;
 namespace project_heelmeesters.Server.Migrations
 {
     [DbContext(typeof(SchemaDbContext))]
-    [Migration("20260114190036_InitCreate")]
-    partial class InitCreate
+    [Migration("20260106151342_initCreate")]
+    partial class initCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
