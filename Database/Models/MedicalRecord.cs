@@ -8,7 +8,7 @@ namespace project_heelmeesters.Server.Database.Models
         public int Id { get; set; }
 
         [Required]
-        public int PatientId { get; set; }
+        public required int PatientId { get; set; }
         public Patient Patient { get; set; } = null!;
 
         [Required]
