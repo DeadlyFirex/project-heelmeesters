@@ -4,7 +4,7 @@ using project_heelmeesters.Tests.UI.Pages;
 using System.Threading;
 using Xunit;
 
-namespace project_heelmeesters.Tests.Integration.Tests;
+namespace project_heelmeesters.Tests.UI.Tests;
 
 public class LoginTests : BaseTest
 {
