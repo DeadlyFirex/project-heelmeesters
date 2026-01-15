@@ -14,6 +14,7 @@ function buildPayload(form: RegisterForm, role: RegisterRole, selectedDoctor: nu
     lastName: form.lastName,
     email: form.email,
     password: form.password,
+    confirmPassword: form.confirmPassword,
     gender: mapGender(form.gender)
   }
 
@@ -40,10 +41,10 @@ function redirectByRole(role: RegisterRole, router: ReturnType<typeof useRouter>
 
 function mapGender(gender: string): number {
   switch (gender) {
-    case 'Man': return 1;     // Male
-    case 'Vrouw': return 2;   // Female
-    case 'Anders': return 3;  // Weird
-    default: return 0;        // of throw Error
+    case 'Man': return 1;
+    case 'Vrouw': return 2;
+    case 'Anders': return 3;
+    default: return 0;
   }
 }
 
@@ -53,7 +54,7 @@ export function useRegister() {
     form.lastName = ''
     form.email = ''
     form.password = ''
-    form.confirm_password = ''
+    form.confirmPassword = ''
     form.dateOfBirth = ''
     form.gender = ''
     form.bigNumber = ''
@@ -68,7 +69,7 @@ export function useRegister() {
     lastName: '',
     email: '',
     password: '',
-    confirm_password: '',
+    confirmPassword: '',
     dateOfBirth: '',
     gender: '',
     bigNumber: ''

@@ -8,10 +8,14 @@ import RegisterPage from '@/views/Register.vue'
 // General
 import Dashboard from '@/views/Auth/AuthDashboard.vue'
 import Agenda from '@/views/Agenda.vue'
-import AppointmentCreate from '@/views/AppointmentCreate.vue'
-import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
+import ForbiddenPage from '@/views/Auth/ForbiddenPage.vue'
+//import InactiveAccount from '@/views/InactiveAccount.vue'
 
+// Patient
 import PatientDashboard from '@/views/patient/patientDashboard.vue'
+import AppointmentCreate from '@/views/AppointmentCreate.vue'
+import AppointmentEdit from '@/views/AppointmentEdit.vue'
+import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
 
 // Specialist
 import SpecialistDashboard from '@/views/Specialist/SpecialistDashboard.vue'
@@ -48,27 +52,51 @@ const routes: Array<RouteRecordRaw> = [
     path: '/dashboard',
     name: 'dashboard',
     component: Dashboard,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiresActive: false }
   },
   {
-    path: '/patient/agenda',
-    name: 'patient-agenda',
+    path: '/agenda',
+    name: 'agenda',
     component: Agenda,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiredRoles: ['PAT', 'SPEC'], requiresActive: false }
   },
+  {
+    path: '/forbidden',
+    name: '403',
+    component: ForbiddenPage,
+    meta: { requiresAuth: true, requiresActive: false }
+  },
+  // {
+  //   path: '/inactive',
+  //   name: 'inactive',
+  //   component: InactiveAccount,
+  //   meta: { requiresAuth: true, requiresActive: false }
+  // },
 
-  /* ---------- Appointments ---------- */
+  /* ---------- Patient ---------- */
+  {
+    path: '/patient/dashboard',
+    name: 'patient-dashboard',
+    component: PatientDashboard,
+    meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: false }
+  },
   {
     path: '/appointments/create',
     name: 'appointment-create',
     component: AppointmentCreate,
+    meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: false }
+  },
+  {
+    path: '/appointments/edit/:id',
+    name: 'appointment-edit',
+    component: AppointmentEdit,
     meta: { requiresAuth: true }
   },
   {
     path: '/appointments/confirm',
     name: 'appointment-confirm',
     component: AppointmentsConfirm,
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: false }
   },
 
   /* ---------- Specialist ---------- */
@@ -76,25 +104,25 @@ const routes: Array<RouteRecordRaw> = [
     path: '/specialist/dashboard',
     name: 'specialist-dashboard',
     component: SpecialistDashboard,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
   {
     path: '/specialist/agenda',
     name: 'specialist-agenda',
     component: SpecialistAgenda,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
   {
     path: '/specialist/dossiers',
     name: 'specialist-dossiers',
     component: DossiersView,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
   {
     path: '/specialist/treatments',
     name: 'specialist-treatments',
     component: TreatmentsView,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
 
   /* ---------- General Practitioner ---------- */
@@ -102,36 +130,65 @@ const routes: Array<RouteRecordRaw> = [
     path: '/generalpractitioner/dashboard',
     name: 'generalpractitioner-dashboard',
     component: GpDashboard,
-    meta: { requiresAuth: true, requiredRole: 'GP' }
+    meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
   {
     path: '/generalpractitioner/referral',
     name: 'generalpractitioner-referral',
     component: ReferralPage,
-    meta: { requiresAuth: true, requiredRole: 'GP' }
+    meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
     {
     path: '/generalpractitioner/patients',
     name: 'generalpractitioner-patients',
     component: GeneralPractitionerPatientsPage,
-    meta: { requiresAuth: true, requiredRole: 'GP' }
+    meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
   {
     path: '/generalpractitioner/patients/:id/results',
     name: 'generalpractitioner-patient-results',
     component: ResultsPage,
-    meta: { requiresAuth: true, requiredRole: 'GP' }
+    meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
-  {
-    path: '/patient/dashboard',
-    name: 'patient-dashboard',
-    component: PatientDashboard
-  }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+router.beforeEach((to, from, next) => {
+  const requiresAuth = to.meta.requiresAuth
+  const requiresActive = to.meta.requiresActive
+  const requiredRoles = to.meta.requiredRoles
+
+  const userJSON = localStorage.getItem("user")
+  const user = userJSON ? JSON.parse(userJSON) : null
+
+  // Check if user is logged in
+  if (requiresAuth && !user) {
+    return next({ name: 'login' })
+  }
+
+  // Check if user is still active
+  if (requiresActive && user && user.active === false) {
+    return next({ name: 'inactive' }) // of 'inactive'
+  }
+
+  // Check if user has authorized roles
+  if (requiredRoles && user && user.roles) {
+    const allowedRoles = to.meta.requiredRoles as string[]
+
+    const hasAccess = user.roles.some((role: string) =>
+      allowedRoles.includes(role)
+    )
+
+    if (!hasAccess) {
+      return next({ name: '403' })
+    }
+  }
+
+  next()
 })
 
 export default router

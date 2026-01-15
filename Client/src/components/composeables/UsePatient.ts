@@ -63,20 +63,20 @@ export function usePatient() {
     }
   }
 
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return '-'
+  const formatDate = (date?: Date) => {
+    if (!date) return '-'
     try {
-      const d = new Date(dateStr)
+      const d = date
       return d.toLocaleDateString('nl-NL')
     } catch {
       return '-'
     }
   }
 
-  const formatTime = (dateStr?: string) => {
-    if (!dateStr) return '-'
+  const formatTime = (date?: Date) => {
+    if (!date) return '-'
     try {
-      const d = new Date(dateStr)
+      const d = date
       return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
     } catch {
       return '-'
