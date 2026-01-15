@@ -16,7 +16,7 @@
         <input v-model="filterEmail" type="text" placeholder="Email filter" class="border p-2 rounded"/>
       </div>
 
-      <!-- Tabel Component -->
+      <!-- Table Component -->
       <PatientTable
         :patients="paginatedPatients"
         :formatDate="formatDate"
@@ -48,8 +48,6 @@ const {
   filterId,
   filterName,
   filterEmail,
-  sortKey,
-  sortAsc,
   currentPage,
   totalPages,
   paginatedPatients,

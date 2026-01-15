@@ -92,7 +92,7 @@ export function usePatients() {
     try {
       const res = await http.get<Patient[]>('/patient/all')
       patients.value = res.data.filter(
-        p => p.firstName !== 'VERWIJDERD'
+        p => !p.firstName.startsWith('deleted_')
       )
     } catch (err) {
       console.error('Failed to fetch patients', err)
@@ -105,7 +105,6 @@ export function usePatients() {
     try {
       await http.patch(`/admin/${id}/anonymize`)
 
-      // verwijder direct uit tabel
       patients.value = patients.value.filter(p => p.id !== id)
     } catch (err) {
       console.error('Failed to anonymize patient', err)
@@ -130,7 +129,6 @@ export function usePatients() {
     sortBy,
     goToPage,
     formatDate,
-    fetchPatients,
     anonymizePatient,
   }
 }

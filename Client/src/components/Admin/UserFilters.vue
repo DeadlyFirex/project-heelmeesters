@@ -30,8 +30,8 @@
       <option value="">Alle rollen</option>
       <option
         v-for="role in roles"
-        :key="role.Code"
-        :value="role.Name"
+        :key="role.Id"
+        :value="role.Id"
       >
         {{ role.Name }}
       </option>
@@ -42,28 +42,21 @@
 <script setup lang="ts">
 import type { Role } from '@/types/role'
 
-/* =======================
-   Props
-======================= */
+//  Props
 defineProps<{
   roles: Role[]
   filterId: number | null
   filterEmail: string
-  filterRole: string
+  filterRole: number | null
 }>()
-
-/* =======================
-   Emits (v-model)
-======================= */
+//  Emits (v-model)
 const emit = defineEmits<{
   (e: 'update:filterId', value: number | null): void
   (e: 'update:filterEmail', value: string): void
-  (e: 'update:filterRole', value: string): void
+  (e: 'update:filterRole', value: number | null): void
 }>()
 
-/* =======================
-   Event handlers
-======================= */
+//  Event handlers
 function onFilterId(event: Event) {
   const target = event.target as HTMLInputElement | null
   const value = target?.value
@@ -77,6 +70,7 @@ function onFilterEmail(event: Event) {
 
 function onFilterRole(event: Event) {
   const target = event.target as HTMLSelectElement
-  emit('update:filterRole', target.value)
+  const numberVal = target.value === "null" || target.value === "" ? null : Number(target.value)
+  emit('update:filterRole', numberVal)
 }
 </script>

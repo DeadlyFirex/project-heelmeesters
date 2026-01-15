@@ -2,6 +2,6 @@
 
 public class EmployeeSpecialismPatchResponse
 {
-    public int Id { get; set; }
-    public required List<string> Specializations { get; set; } = null!;
+    public required int Id { get; set; }
+    public required List<string> Specializations { get; set; }
 }

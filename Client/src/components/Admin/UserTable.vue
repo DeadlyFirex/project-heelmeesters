@@ -22,7 +22,7 @@
           </th>
 
           <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">
-            Nieuwe rol toevoegen
+            Rol toevoegen
           </th>
         </tr>
       </thead>
@@ -41,7 +41,7 @@
             {{ user.email }}
           </td>
 
-          <!-- Rollen -->
+          <!-- Roles -->
           <td class="px-4 py-3 text-sm text-gray-700">
             <div class="flex flex-wrap gap-1">
               <span
@@ -61,7 +61,7 @@
             </div>
           </td>
 
-          <!-- Nieuwe rol -->
+          <!-- Adding roles -->
           <td class="px-4 py-3 text-sm text-gray-700">
             <div class="flex gap-2 items-center">
               <select

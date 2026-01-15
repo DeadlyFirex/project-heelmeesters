@@ -38,8 +38,4 @@ defineProps<{
   patients: Patient[]
   formatDate: (date: string) => string
 }>()
-
-// Emits:
-// - 'sort' => als kolomkop wordt aangeklikt
-// - 'anonymize' => als anonimiseer-knop wordt aangeklikt
 </script>

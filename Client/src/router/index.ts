@@ -10,7 +10,6 @@ import Dashboard from '@/views/Auth/AuthDashboard.vue'
 import Agenda from '@/views/Agenda.vue'
 import InactiveAccount from '@/views/InactiveAccount.vue'
 import ForbiddenPage from '@/views/Auth/ForbiddenPage.vue'
-//import InactiveAccount from '@/views/InactiveAccount.vue'
 
 // Patient
 import PatientDashboard from '@/views/patient/patientDashboard.vue'
@@ -37,7 +36,7 @@ import AdminAnonymize from '@/views/Admin/AnonymizePatient.vue'
 import AdminAudittrails from '@/views/Admin/AuditTrail.vue'
 
 const routes: Array<RouteRecordRaw> = [
-  /* ---------- Public ---------- */
+//  Public
   {
     path: '/',
     name: 'landing',
@@ -54,7 +53,7 @@ const routes: Array<RouteRecordRaw> = [
     component: RegisterPage
   },
 
-  /* ---------- General ---------- */
+//  General
   {
     path: '/dashboard',
     name: 'dashboard',
@@ -80,7 +79,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true,  requiresActive: false }
   },
 
-  /* ---------- Patient ---------- */
+//  Patient
   {
     path: '/patient/dashboard',
     name: 'patient-dashboard',
@@ -106,7 +105,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: true }
   },
 
-  /* ---------- Specialist ---------- */
+//  Specialist
   {
     path: '/specialist/dashboard',
     name: 'specialist-dashboard',
@@ -126,7 +125,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
 
-  /* ---------- General Practitioner ---------- */
+//  General Practitioner
   {
     path: '/generalpractitioner/dashboard',
     name: 'generalpractitioner-dashboard',
@@ -153,7 +152,7 @@ const routes: Array<RouteRecordRaw> = [
 
   },
 
-  /* Administrator*/
+//  Administrator
   {
     path: '/admin/manageroles',
     name: 'admin-manageroles',
@@ -178,7 +177,7 @@ const routes: Array<RouteRecordRaw> = [
     component: AdminAnonymize,
     meta: { requiresAuth: true, requiredRoles: ["ADM"], requiresActive: true }
   },
-      {
+  {
     path: '/admin/audittrails',
     name: 'admin-audittrails',
     component: AdminAudittrails,
@@ -197,26 +196,21 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
-  // Meta flags
   const requiresAuth = to.meta.requiresAuth as boolean | undefined
   const requiresActive = to.meta.requiresActive as boolean | undefined
   const requiredRoles = to.meta.requiredRoles as string[] | undefined
 
-  // User ophalen
   const userRaw = localStorage.getItem('user')
   const user = userRaw ? JSON.parse(userRaw) : null
 
-  /* ---------------- Auth check ---------------- */
   if (requiresAuth && !user) {
     return next({ name: 'login' })
   }
 
-  /* ---------------- Active check ---------------- */
   if (requiresActive && user && user.active === false) {
     return next({ name: 'inactive' })
   }
 
-  /* ---------------- Role check ---------------- */
   if (requiredRoles && user?.roles?.length) {
     const userRoles = user.roles.map((r: any) =>
       typeof r === 'string'
@@ -234,8 +228,6 @@ router.beforeEach((to, from, next) => {
       return next({ name: '403' })
     }
   }
-
-  /* ---------------- All good ---------------- */
   next()
 })
 

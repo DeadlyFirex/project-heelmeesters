@@ -2,7 +2,7 @@
 
 public class UserRolePatchResponse
 {
-    public int Id { get; set; }
-    public string Email { get; set; } = null!;
-    public required List<string> Roles { get; set; } = null!;
+    public required int Id { get; set; }
+    public required string Email { get; set; }
+    public required List<string> Roles { get; set; }
 }

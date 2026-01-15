@@ -1,11 +1,11 @@
 import { ref, computed, onMounted } from 'vue'
 import http from '@/services/http'
-import type { AuditDto } from '@/types/audit'
-import { auditTypeLabels } from '@/utils/auditTypeLabels'
+import type { Audit } from '@/types/audit'
+import { AuditTypeLabels } from '@/utils/auditTypeLabels'
 import { AuditTypeEnum } from '@/types/enums'
 
-export function useAudits() {
-  const audits = ref<AuditDto[]>([])
+export function UseAudits() {
+  const audits = ref<Audit[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
 
@@ -43,10 +43,10 @@ export function useAudits() {
   async function fetchAudits() {
     loading.value = true
     try {
-      const res = await http.get<AuditDto[]>('/admin/audit')
+      const res = await http.get<Audit[]>('/admin/audit')
       audits.value = res.data
     } catch (err) {
-      error.value = 'Kon audit logs niet ophalen'
+      error.value = "Couldn't fetch audit logs"
     } finally {
       loading.value = false
     }
@@ -64,7 +64,7 @@ export function useAudits() {
     totalPages,
     currentPage,
     goToPage,
-    auditTypeLabels,
+    auditTypeLabels: AuditTypeLabels,
     AuditTypeEnum
   }
 }

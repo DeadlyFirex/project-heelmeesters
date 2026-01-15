@@ -5,7 +5,7 @@
       "LastName": "Janssen",
       "Email": "aliceTest@example.com",
       "Gender": 1,
-      "PasswordHash": "hashedpassword123",
+      "Password": "hashedpassword123",
       "Roles": [ 3 ]
     }
   ],

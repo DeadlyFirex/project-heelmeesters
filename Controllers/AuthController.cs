@@ -255,11 +255,9 @@ public class AuthController : ControllerBase
 
         var token = _jwtService.GenerateToken(user);
 
-        // Bepaal active status
-        bool isActive = true;
-        var employee = await _context.Employee.FirstOrDefaultAsync(e => e.UserId == user.Id);
-        if (employee != null)
-            isActive = employee.Active;
+        // Activity check
+        bool isActive = (await _context.Employee
+            .FirstOrDefaultAsync(e => e.UserId == user.Id))?.Active ?? true;
 
         await _auditService.LogAsync(AuditTypeEnum.Login, $"{email} has successfully logged in.");
         

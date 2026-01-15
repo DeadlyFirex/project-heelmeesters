@@ -53,7 +53,6 @@ import { ref } from 'vue'
 import Header from '@/components/Header.vue'
 import { useFileUpload } from '@/components/composeables/UseFileUpload'
 
-// Rollen
 const roles: Role[] = [
   { Id: 1, Name: "Patient", Description: "", Code: "PAT" },
   { Id: 2, Name: "Huisarts", Description: "", Code: "GP" },
@@ -64,18 +63,14 @@ const roles: Role[] = [
 const roleById: Record<number, Role> = {}
 roles.forEach(r => (roleById[r.Id] = r))
 
-// Current user
 const currentUser = ref<User>(
   JSON.parse(localStorage.getItem('user') ?? '{}')
 )
 
-// File upload composable
 const { selectedFile, handleFileUpload, submitFile, uploading, success, error } = useFileUpload()
 
-// ✅ TYPED file input ref
 const fileUploadRef = ref<HTMLInputElement | null>(null)
 
-// ✅ Trigger file picker (mouse + keyboard)
 const triggerFileUpload = () => {
   fileUploadRef.value?.click()
 }

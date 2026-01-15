@@ -1,6 +1,5 @@
-// /src/composables/useFileUpload.ts
 import { ref } from 'vue'
-import http from '@/services/http' // jouw axios instance
+import http from '@/services/http'
 
 export function useFileUpload() {
   const selectedFile = ref<File | null>(null)
@@ -12,6 +11,13 @@ export function useFileUpload() {
     const target = event.target as HTMLInputElement
     const file = target.files?.[0]
     if (file) {
+      if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
+        selectedFile.value = null
+        error.value = 'Only .json files are allowed'
+        success.value = false
+        return
+      }
+
       selectedFile.value = file
       success.value = false
       error.value = null
@@ -24,12 +30,11 @@ export function useFileUpload() {
     uploading.value = true
     success.value = false
     error.value = null
-
+    console.log(selectedFile)
     try {
       const formData = new FormData()
       formData.append('file', selectedFile.value)
 
-      // API call naar jouw endpoint
       const response = await http.post('/admin/seed/import', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
@@ -40,7 +45,7 @@ export function useFileUpload() {
       console.log('Upload response:', response.data)
     } catch (err: any) {
       console.error(err)
-      error.value = err.response?.data?.message || 'Er is iets misgegaan bij upload.'
+      error.value = err.response?.data?.message || 'Something has gone wrong during the upload.'
     } finally {
       uploading.value = false
     }

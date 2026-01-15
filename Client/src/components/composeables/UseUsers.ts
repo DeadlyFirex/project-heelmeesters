@@ -1,3 +1,4 @@
+// TODO refactor if there is time
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import http from '@/services/http'
 import type { User } from '@/types/user'
@@ -10,21 +11,12 @@ interface UserRolePatchResponse {
 }
 
 export function useUsers(roles: Role[]) {
-  /* --------------------------------
-   * Roles helpers
-   * -------------------------------- */
   const roleById: Record<number, Role> = {}
   roles.forEach(r => (roleById[r.Id] = r))
 
-  /* --------------------------------
-   * State
-   * -------------------------------- */
   const users = ref<User[]>([])
   const newRoles = reactive<Record<number, number | null>>({})
 
-  /* --------------------------------
-   * Sorting
-   * -------------------------------- */
   const sortKey = ref<keyof User>('id')
   const sortAsc = ref(true)
 
@@ -36,16 +28,10 @@ export function useUsers(roles: Role[]) {
     }
   }
 
-  /* --------------------------------
-   * Filters
-   * -------------------------------- */
   const filterId = ref<number | null>(null)
   const filterEmail = ref('')
-  const filterRole = ref('')
+  const filterRole = ref<number | null>(null)
 
-  /* --------------------------------
-   * Computed pipeline
-   * -------------------------------- */
   const sortedUsers = computed(() => {
     return [...users.value].sort((a, b) => {
       const aVal = a[sortKey.value]
@@ -73,21 +59,14 @@ export function useUsers(roles: Role[]) {
       const emailMatch =
         user.email.toLowerCase().includes(filterEmail.value.toLowerCase())
 
-      const roleMatch = filterRole.value
-        ? user.roles.some(rid =>
-            roleById[rid]?.Name
-              .toLowerCase()
-              .includes(filterRole.value.toLowerCase())
-          )
+      const roleMatch = filterRole.value !== null
+        ? user.roles.includes(filterRole.value)
         : true
 
       return idMatch && emailMatch && roleMatch
     })
   })
 
-  /* --------------------------------
-   * Pagination
-   * -------------------------------- */
   const currentPage = ref(1)
   const itemsPerPage = ref(10)
 
@@ -111,15 +90,12 @@ export function useUsers(roles: Role[]) {
     () => (currentPage.value = 1)
   )
 
-  /* --------------------------------
-   * API
-   * -------------------------------- */
   async function fetchUsers() {
     try {
       const res = await http.get<User[]>('/user/all')
       users.value =
         res.data
-          ?.filter(user => user.firstName !== 'VERWIJDERD') // GEANONIMISEERDE USERS FILTEREN
+          ?.filter(user => !user.firstName.startsWith('deleted_'))
           .map(user => ({
             ...user,
             roles: user.roles
@@ -131,9 +107,6 @@ export function useUsers(roles: Role[]) {
     }
   }
 
-  /* --------------------------------
-   * Role actions
-   * -------------------------------- */
   async function addRole(userId: number) {
     const roleId = newRoles[userId]
     const user = users.value.find(u => u.id === userId)
@@ -154,25 +127,24 @@ export function useUsers(roles: Role[]) {
       console.error('Failed to add role', err)
     }
   }
-
   async function removeRole(userId: number, roleId: number) {
     const user = users.value.find(u => u.id === userId)
     if (!user) return
 
     try {
-      const res = await http.del<UserRolePatchResponse>(`/admin/user/${userId}/role/${roleId}`)
+      const res = await http.del<UserRolePatchResponse>(
+        `/admin/user/${userId}/role/${roleId}`
+      )
 
       user.roles = res.data.roles
         .map(code => roles.find(r => r.Code === code)?.Id)
         .filter((id): id is number => id !== undefined)
-    } catch (err) {
-      console.error('Failed to remove role', err)
+
+    } catch (err: any) {
+      alert(`Could not delete role`)
     }
   }
 
-  /* --------------------------------
-   * Nieuw: beschikbare rollen per gebruiker (dropdown)
-   * -------------------------------- */
   function availableRolesForUser(userId: number) {
     const user = users.value.find(u => u.id === userId)
     if (!user) return roles
@@ -181,36 +153,27 @@ export function useUsers(roles: Role[]) {
 
   onMounted(fetchUsers)
 
-  /* --------------------------------
-   * Public API
-   * -------------------------------- */
   return {
-    // data
     users,
     roleById,
     newRoles,
 
-    // filters
     filterId,
     filterEmail,
     filterRole,
 
-    // sorting
     sortKey,
     sortAsc,
     sortBy,
 
-    // pagination
     currentPage,
     totalPages,
     paginatedUsers,
     goToPage,
 
-    // actions
     addRole,
     removeRole,
 
-    // extra
     availableRolesForUser
   }
 }

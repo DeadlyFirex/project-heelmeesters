@@ -1,6 +1,6 @@
 import { AuditTypeEnum } from '@/types/enums'
 
-export const auditTypeLabels: Record<AuditTypeEnum, string> = {
+export const AuditTypeLabels: Record<AuditTypeEnum, string> = {
   [AuditTypeEnum.UserCreate]: 'Gebruiker aangemaakt',
   [AuditTypeEnum.UserRead]: 'Gebruiker bekeken',
   [AuditTypeEnum.UserUpdate]: 'Gebruiker aangepast',

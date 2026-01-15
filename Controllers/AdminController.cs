@@ -12,6 +12,7 @@ using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Database.Models;
 namespace project_heelmeesters.Server.Controllers;
 
+
 [ApiController]
 [Route("admin")]
 public class AdminController : ControllerBase
@@ -79,9 +80,8 @@ public class AdminController : ControllerBase
         if (!user.Roles.Any(r => r.Id == role.Id))
             user.Roles.Add(role);
 
-        // --- Employee aanmaken indien nodig ---
-        var rolesRequiringEmployee = new[] { (int)UserRoleEnum.Gp, (int)UserRoleEnum.Specialist, (int)UserRoleEnum.Administration };
-        if (rolesRequiringEmployee.Contains(role.Id) && user.Employee == null)
+        // Create Employee if required
+        if (new[] { (int)UserRoleEnum.Gp, (int)UserRoleEnum.Specialist, (int)UserRoleEnum.Administration }.Contains(role.Id) && user.Employee == null)
         {
             var newEmployee = new Employee
             {
@@ -94,9 +94,8 @@ public class AdminController : ControllerBase
             user.Employee = newEmployee;
         }
 
-        // --- Patient aanmaken indien nodig ---
-        var rolesRequiringPatient = new[] { (int)UserRoleEnum.Patient };
-        if (rolesRequiringPatient.Contains(role.Id) && user.Patient == null)
+        // Create Patient if necessary        
+        if (!new[] { (int)UserRoleEnum.Patient }.Contains(role.Id) && user.Patient == null)
         {
             var dob = DateTime.Today.AddYears(-new Random().Next(18, 66));
             var insurer = await _context.Insurer.FirstOrDefaultAsync() 
@@ -173,7 +172,7 @@ public class AdminController : ControllerBase
             return NotFound(new { Message = $"Role with ID {roleId} not found." });
         }
         
-        // 🚫 Admin-rol mag nooit verwijderd worden
+        // Admin-rol can never be deleted
         if (role.Id == (int)UserRoleEnum.Admin)
         {
             return BadRequest(new
@@ -198,7 +197,7 @@ public class AdminController : ControllerBase
         });
     }
 
-        // PATCH /admin/employee/{employeeId}/specialism/{specialismId}
+    // PATCH /admin/employee/{employeeId}/specialism/{specialismId}
     /// <summary>
     /// Assigns an EmployeeSpecialism to an employee.
     /// </summary>
@@ -258,7 +257,7 @@ public class AdminController : ControllerBase
         });
     }
 
-        // DELETE /admin/employee/{employeeId}/specialism/{specialismId}
+    // DELETE /admin/employee/{employeeId}/specialism/{specialismId}
     /// <summary>
     /// Removes an EmployeeSpecialism from an employee.
     /// </summary>
@@ -434,18 +433,19 @@ public class AdminController : ControllerBase
     [HttpPost]
     [Route("seed/import")]
     [Authorize]
-    public async Task<IActionResult> ImportSeedFile([FromForm] IFormFile file)
+    public async Task<ActionResult<AdminFileSeedResponse>> ImportSeedFile([FromForm] IFormFile file)
     {
         var currentUser = await this.GetCurrentUserAsync(_context);
         if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
         {
             return Forbid();
         }
-
+    
         if (file == null || file.Length == 0)
-        {
             return BadRequest(new { Message = "No file uploaded." });
-        }
+
+        if (Path.GetExtension(file.FileName)?.ToLower() != ".json")
+            return BadRequest(new { Message = "Only JSON files are allowed." });
 
         ImportDto? data;
 
@@ -469,11 +469,10 @@ public class AdminController : ControllerBase
             return BadRequest(new { Message = "Invalid seed structure." });
         }
 
-        // BELANGRIJKE VOLGORDE
         await _userImportService.ImportAsync(data.Users);
         await _employeeImportService.ImportAsync(data.Employees);
 
-        return Ok(new
+        return Ok(new AdminFileSeedResponse
         {
             Message = "Seed import completed successfully.",
             Users = data.Users.Count,
@@ -498,7 +497,7 @@ public class AdminController : ControllerBase
     [HttpPatch]
     [Route("{id:int}/anonymize")]
     [Authorize]
-    public async Task<IActionResult> AnonymizePatient([FromRoute] int id)
+    public async Task<ActionResult<PatientAnonymizeResponse>> AnonymizePatient([FromRoute] int id)
     {
         var patient = await _context.Patient
             .Include(p => p.User)
@@ -509,11 +508,10 @@ public class AdminController : ControllerBase
 
         var user = patient.User;
 
-        user.FirstName = "VERWIJDERD";
-        user.LastName = "VERWIJDERD";
+        user.FirstName = $"deleted_{user.Id}";
+        user.LastName = $"deleted_{user.Id}";
         user.Email = $"deleted_{user.Id}@example.com";
-        user.PasswordHash = "onschadelijk";
-
+        user.PasswordHash = "null";
         patient.DateOfBirth = new DateTime(1900, 1, 1);
 
         await _context.SaveChangesAsync();
@@ -523,41 +521,13 @@ public class AdminController : ControllerBase
             $"Patient {patient.Id} (UserId={user.Id}) anonymized by admin."
         );
 
-        return Ok(new { Message = "Patient anonymized successfully." });
-    }
-    
-    /// <summary>
-    /// Returns all audit trail entries.
-    /// </summary>
-    /// <returns>
-    /// <list type="bullet">
-    /// <item> HTTP 200 with a list of <see cref="AuditDto"/> </item>
-    /// <item> HTTP 401 if not authenticated </item>
-    /// <item> HTTP 403 if current user is not an Admin </item>
-    /// </list>
-    /// </returns>
-    [HttpGet]
-    [Route("audit")]
-    [Authorize]
-    public async Task<ActionResult<List<AuditDto>>> GetAllAudits()
-    {
-        var currentUser = await this.GetCurrentUserAsync(_context);
-        if (currentUser == null || currentUser.Roles.All(r => r.Id != (int)UserRoleEnum.Admin))
+        var response = new PatientAnonymizeResponse
         {
-            return Forbid();
-        }
+            PatientId = patient.Id,
+            UserId = user.Id,
+            Message = "Patient anonymized successfully."
+        };
 
-        var audits = await _context.Audit
-            .OrderByDescending(a => a.CreatedAt)
-            .Select(a => new AuditDto
-            {
-                Id = a.Id,
-                CreatedAt = a.CreatedAt,
-                TypeEnum = a.TypeEnum,
-                Details = a.Details
-            })
-            .ToListAsync();
-
-        return Ok(audits);
+        return Ok(response);    
     }
 }

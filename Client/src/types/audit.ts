@@ -1,7 +1,6 @@
-// @/types/audit.ts
 import type { AuditTypeEnum } from '@/types/enums'
 
-export interface AuditDto {
+export interface Audit {
   id: number
   createdAt: string
   typeEnum: AuditTypeEnum

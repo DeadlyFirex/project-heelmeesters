@@ -18,7 +18,7 @@ public class AuditService : IAuditService
     {
         var audit = new Audit
         {
-            CreatedAt = DateTime.UtcNow.AddHours(1),
+            CreatedAt = DateTime.UtcNow,
             TypeEnum = actionTypeEnum,
             Details = details,
         };

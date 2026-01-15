@@ -69,15 +69,13 @@
 import { ref } from 'vue'
 import Header from '@/components/Header.vue'
 import AuditFilters from '@/components/Admin/AuditFilter.vue'
-import { useAudits } from '@/components/composeables/useAudits'
+import { UseAudits } from '@/components/composeables/UseAudits'
 
 import type { User } from '@/types/user'
 import type { Role } from '@/types/role'
 
-// Current user
 const currentUser = ref<User>(JSON.parse(localStorage.getItem('user') ?? '{}'))
 
-// Rollen mapping
 const roles: Role[] = [
   { Id: 1, Name: 'Patient', Description: '', Code: 'PAT' },
   { Id: 2, Name: 'Huisarts', Description: '', Code: 'GP' },
@@ -88,7 +86,6 @@ const roles: Role[] = [
 const roleById: Record<number, Role> = {}
 roles.forEach(r => (roleById[r.Id] = r))
 
-// Composable
 const {
   loading,
   error,
@@ -100,5 +97,5 @@ const {
   currentPage,
   goToPage,
   auditTypeLabels
-} = useAudits()
+} = UseAudits()
 </script>

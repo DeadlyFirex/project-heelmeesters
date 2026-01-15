@@ -4,11 +4,9 @@ using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Services;
+using project_heelmeesters.Server.Models.Interface;
 
-public interface IUserImportService
-{
-    Task ImportAsync(IEnumerable<UserSeedDto> users);
-}
+namespace project_heelmeesters.Server.Services;
 
 public class UserImportService : IUserImportService
 {
@@ -23,9 +21,15 @@ public class UserImportService : IUserImportService
 
     public async Task ImportAsync(IEnumerable<UserSeedDto> users)
     {
+        // Fetch all roles at once
+        var allRoleIds = users.SelectMany(u => u.Roles).Distinct().ToList();
+        var rolesDict = await _context.UserRole
+            .Where(r => allRoleIds.Contains(r.Id))
+            .ToDictionaryAsync(r => r.Id);
+
         foreach (var dto in users)
         {
-            // Controleer of gebruiker al bestaat op Email
+            // Skip if user already exists
             if (await _context.User.AnyAsync(u => u.Email == dto.Email))
                 continue;
 
@@ -38,14 +42,13 @@ public class UserImportService : IUserImportService
                 PasswordHash = _passwordService.Hash(dto.Password)
             };
 
-            if (dto.Roles.Count > 0)
+            // Add roles if they exist
+            foreach (var roleId in dto.Roles)
             {
-                var roles = await _context.UserRole
-                    .Where(r => dto.Roles.Contains(r.Id))
-                    .ToListAsync();
-
-                foreach (var role in roles)
+                if (rolesDict.TryGetValue(roleId, out var role))
+                {
                     user.Roles.Add(role);
+                }
             }
 
             _context.User.Add(user);

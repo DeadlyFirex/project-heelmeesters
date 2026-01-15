@@ -53,8 +53,7 @@ function parseType(event: Event): number | '' {
 }
 
 function parseDate(event: Event): string {
-  const target = event.target as HTMLInputElement
-  return target.value
+  return parseText(event)
 }
 
 function parseText(event: Event): string {

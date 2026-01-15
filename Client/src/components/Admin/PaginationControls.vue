@@ -1,8 +1,7 @@
 <template>
   <div class="flex flex-col sm:flex-row justify-between items-center mt-6 gap-4">
     <span class="text-sm text-gray-600">
-      Pagina <span class="font-semibold">{{ currentPage }}</span>
-      van <span class="font-semibold">{{ totalPages }}</span>
+      <span>{{ currentPage }}/{{ totalPages }}</span>
     </span>
 
     <div class="flex gap-2">

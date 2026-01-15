@@ -3,15 +3,13 @@ import ButtonLogOut from './Buttons/ButtonLogOut.vue'
 import ButtonNavigation from './Buttons/ButtonNavigation.vue'
 import { useRoute, useRouter } from 'vue-router'
 
-// Router
 const route = useRoute()
 const router = useRouter()
 
-// Gebruiker uit localStorage
 const userRaw = localStorage.getItem('user')
 const user = userRaw ? JSON.parse(userRaw) : null
 
-// Rollen normaliseren (string of object)
+// Normalise roles
 const normalizedRoles: string[] =
   user?.roles?.map((r: any) =>
     typeof r === 'string' ? r.toUpperCase() : r.code.toUpperCase()
@@ -23,7 +21,7 @@ interface NavLink {
   roles: string[]
 }
 
-// Alle mogelijke navigatie-items
+// All navigation paths
 const navLinks: NavLink[] = [
   // Patient
   { label: 'Dashboard', path: '/patient/dashboard', roles: ['PAT'] },
@@ -48,12 +46,10 @@ const navLinks: NavLink[] = [
   { label: 'Patienten Anonimiseren', path: '/admin/anonymize', roles: ['ADM'] },
 ]
 
-// 🔹 Alleen filteren op rol (niet op actieve route)
 const visibleLinks = navLinks.filter(link =>
   link.roles.some(role => normalizedRoles.includes(role))
 )
 
-// 🔹 Check of link actief is (ook subroutes)
 const isActive = (path: string): boolean => {
   return route.path === path || route.path.startsWith(path + '/')
 }
@@ -62,7 +58,6 @@ const isActive = (path: string): boolean => {
 <template>
 <header class="bg-red-700 text-white p-4 border-b-4 border-red-800 relative">
   <div class="flex items-center justify-between w-full">
-    <!-- LINKS: logo + email -->
     <div class="flex items-center gap-4 min-w-0">
       <img
         src="@/assets/logoheelmeesters.png"
@@ -77,7 +72,6 @@ const isActive = (path: string): boolean => {
       </span>
     </div>
 
-    <!-- NAV: gecentreerd -->
     <nav
       class="absolute left-2/5 top-2/5 -translate-x-1/3 -translate-y-1/3 flex flex-wrap justify-center gap-2 px-4 py-2 max-w-[60%]"
       style="max-width: calc(100% - 300px);"
@@ -99,7 +93,6 @@ const isActive = (path: string): boolean => {
       </ButtonNavigation>
     </nav>
 
-    <!-- RECHTS: logout -->
     <div class="flex justify-end min-w-0">
       <ButtonLogOut>Log uit</ButtonLogOut>
     </div>

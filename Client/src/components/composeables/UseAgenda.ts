@@ -43,11 +43,9 @@ export function useAgenda(){
 
     const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
-    const now = new Date();
-
     const hasEvents = computed(() => {
       return (calendarOptions.value.events as EventInput[])
-        .some(event => new Date(event.start as string) > now);
+        .some(event => new Date(event.start as string) > new Date());
     });
 
     onMounted(async () => {

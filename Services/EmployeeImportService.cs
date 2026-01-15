@@ -2,11 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.DTO;
+using project_heelmeesters.Server.Models.Interface;
 
-public interface IEmployeeImportService
-{
-    Task ImportAsync(IEnumerable<EmployeeSeedDto> employees);
-}
+namespace project_heelmeesters.Server.Services;
 
 public class EmployeeImportService : IEmployeeImportService
 {
@@ -19,32 +17,37 @@ public class EmployeeImportService : IEmployeeImportService
 
     public async Task ImportAsync(IEnumerable<EmployeeSeedDto> employees)
     {
+        // Fetch all users in one go
+        var emails = employees.Select(e => e.UserEmail).Distinct().ToList();
+        var users = await _context.User
+            .Where(u => emails.Contains(u.Email))
+            .ToDictionaryAsync(u => u.Email);
+
+        // Fetch all specialisms in one go
+        var allSpecIds = employees.SelectMany(e => e.Specializations).Distinct().ToList();
+        var specializations = await _context.EmployeeSpecialism
+            .Where(s => allSpecIds.Contains(s.Id))
+            .ToListAsync();
+
         foreach (var dto in employees)
         {
-            // Controleer of employee al bestaat op BigNumber
+            // Skip if employee already exists
             if (await _context.Employee.AnyAsync(e => e.BigNumber == dto.BigNumber))
                 continue;
 
-            var user = await _context.User.FirstOrDefaultAsync(u => u.Email == dto.UserEmail);
-            if (user == null)
-                throw new Exception($"User with email {dto.UserEmail} not found");
+            // Skip if the linked user does not exist
+            if (!users.TryGetValue(dto.UserEmail, out var user))
+                continue;
 
             var employee = new Employee
             {
                 BigNumber = dto.BigNumber,
                 UserId = user.Id,
-                Active = dto.Active
-            };
-
-            if (dto.Specializations.Count > 0)
-            {
-                var specs = await _context.EmployeeSpecialism
+                Active = dto.Active,
+                Specializations = specializations
                     .Where(s => dto.Specializations.Contains(s.Id))
-                    .ToListAsync();
-
-                foreach (var spec in specs)
-                    employee.Specializations.Add(spec);
-            }
+                    .ToList()
+            };
 
             _context.Employee.Add(employee);
         }

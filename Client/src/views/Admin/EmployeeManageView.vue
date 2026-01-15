@@ -43,20 +43,16 @@ import type { Role } from '@/types/role'
 import { ref } from 'vue'
 import { useEmployees } from '@/components/composeables/UseEmployees'
 
-// Current user
 import type { User } from '@/types/user'
 const currentUser = ref<User>(JSON.parse(localStorage.getItem('user') ?? '{}'))
 
-// Rollen
 const roles: Role[] = [
-  { Id: 1, Name: "Patient", Description: "", Code: "PAT" },
   { Id: 2, Name: "Huisarts", Description: "", Code: "GP" },
   { Id: 3, Name: "Specialist", Description: "", Code: "SPEC" },
   { Id: 4, Name: "Administration", Description: "", Code: "ADT" },
   { Id: 5, Name: "Admin", Description: "", Code: "ADM" }
 ]
 
-// Composable
 const {
   filterId,
   filterEmail,

@@ -27,11 +27,11 @@
       @sort="sortBy"
     />
 
-      <PaginationControls
-        :current-page="currentPage"
-        :total-pages="totalPages"
-        @go="goToPage"
-      />
+    <PaginationControls
+      :current-page="currentPage"
+      :total-pages="totalPages"
+      @go="goToPage"
+    />
 
     </div>
   </div>
@@ -66,8 +66,6 @@ const {
   filterId,
   filterEmail,
   filterRole,
-  sortKey,
-  sortAsc,
   paginatedUsers,
   currentPage,
   totalPages,
