@@ -11,7 +11,7 @@
   },
   {
     "Id": 2,
-    "PatientId": 1,
+    "PatientId": 2,
     "ReferralId": 2,
     "SpecialistId": 37,
     "StartTime": "2025-10-22T10:00:00",
@@ -23,7 +23,7 @@
     "Id": 3,
     "PatientId": 3,
     "ReferralId": 4,
-    "SpecialistId": 37,
+    "SpecialistId": 38,
     "StartTime": "2025-10-25T11:00:00",
     "EndTime": "2025-10-25T11:45:00",
     "Remark": "Controle longklachten",
@@ -147,7 +147,7 @@
     "Id": 15,
     "PatientId": 15,
     "ReferralId": 17,
-    "SpecialistId": 37,
+    "SpecialistId": 38,
     "StartTime": "2025-12-13T11:30:00",
     "EndTime": "2025-12-13T12:00:00",
     "Remark": "Longconsult kortademigheid",
@@ -235,7 +235,7 @@
     "Id": 23,
     "PatientId": 23,
     "ReferralId": 25,
-    "SpecialistId": 37,
+    "SpecialistId": 38,
     "StartTime": "2025-12-18T15:00:00",
     "EndTime": "2025-12-18T15:45:00",
     "Remark": "Consult ogen wazig zicht"
@@ -315,7 +315,7 @@
     "Id": 31,
     "PatientId": 1,
     "ReferralId": 34,
-    "SpecialistId": 37,
+    "SpecialistId": 38,
     "StartTime": "2026-01-12T16:00:00",
     "EndTime": "2026-01-12T17:00:00",
     "Remark": ""
@@ -323,9 +323,9 @@
 
   {
     "Id": 32,
-    "PatientId": 1,
+    "PatientId": 2,
     "ReferralId": 35,
-    "SpecialistId": 37,
+    "SpecialistId": 44,
     "StartTime": "2026-01-16T15:00:00",
     "EndTime": "2026-01-16T16:00:00",
     "Remark": ""

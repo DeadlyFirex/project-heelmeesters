@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Huisarts" />
+    <Header title="Huisarts" :roles="user.roles"></Header>
 
-    <main class="flex-grow p-6 w-full max-w-4xl mx-auto space-y-6">
+    <main class="grow p-6 w-full max-w-4xl mx-auto space-y-6">
 
       <button type="button"
               @click="$router.push('/generalpractitioner/patients')"
@@ -53,8 +53,10 @@
 </template>
 
 <script setup lang="ts">
-  import Header from '../../components/Header.vue'
+  import Header from '@/components/Header.vue'
   import { useResults } from '@/components/composeables/UseResults'
+
+  const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
   const {
     results,

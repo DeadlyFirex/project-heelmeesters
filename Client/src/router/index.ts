@@ -14,6 +14,7 @@ import ForbiddenPage from '@/views/Auth/ForbiddenPage.vue'
 // Patient
 import PatientDashboard from '@/views/patient/patientDashboard.vue'
 import AppointmentCreate from '@/views/AppointmentCreate.vue'
+import AppointmentEdit from '@/views/AppointmentEdit.vue'
 import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
 
 // Specialist
@@ -85,6 +86,12 @@ const routes: Array<RouteRecordRaw> = [
     name: 'appointment-create',
     component: AppointmentCreate,
     meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: false }
+  },
+  {
+    path: '/appointments/edit/:id',
+    name: 'appointment-edit',
+    component: AppointmentEdit,
+    meta: { requiresAuth: true }
   },
   {
     path: '/appointments/confirm',
@@ -176,7 +183,7 @@ router.beforeEach((to, from, next) => {
   }
 
   // Check if user has authorized roles
-  if (requiredRoles && user) {
+  if (requiredRoles && user && user.roles) {
     const allowedRoles = to.meta.requiredRoles as string[]
 
     const hasAccess = user.roles.some((role: string) =>

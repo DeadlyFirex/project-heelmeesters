@@ -18,7 +18,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.development
     depends_on:
       db:
         condition: service_healthy
@@ -30,7 +30,7 @@ services:
   client:
     build:
       context: ./Client
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.development
     depends_on:
       - backend
     environment:

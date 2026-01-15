@@ -127,28 +127,21 @@ export function useRegister() {
         ? '/auth/register'
         : '/auth/employee/register'
 
-        console.log(form)
-
     const payload = buildPayload(form, role.value, selectedDoctor.value, selectedInsurer.value)
-
-    console.log(payload)
 
     try {
       const res = await http.post<RegisterResponse>(endpoint, payload)
 
-      localStorage.setItem(
-        'user',
-        JSON.stringify({
-          id: res.data.id,
-          firstName: form.firstName,
-          lastName: form.lastName,
-          email: form.email,
-          role: role.value,
-          bigNumber: form.bigNumber,
-          token: res.data.token,
-          specialisms: res.data.specialisms ?? []
-        })
-      )
+      const roles = role.value === 'Patiënt'
+        ? ['PAT']
+        : ['GP']
+
+      localStorage.setItem('user', JSON.stringify({
+        id: res.data.id,
+        email: res.data.email,
+        token: res.data.token,
+        roles
+      }))
 
     resetForm()
     redirectByRole(role.value, router)

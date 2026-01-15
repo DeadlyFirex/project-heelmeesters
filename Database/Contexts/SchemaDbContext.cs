@@ -19,6 +19,7 @@ public class SchemaDbContext : DbContext
     public DbSet<Employee> Employee { get; set; }
     public DbSet<Patient> Patient { get; set; }
     
+    public DbSet<MedicalRecord> MedicalRecord { get; set; }
     public DbSet<Treatment> Treatment { get; set; }
     public DbSet<Referral> Referral { get; set; }
     public DbSet<Appointment> Appointment { get; set; }
