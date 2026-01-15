@@ -12,8 +12,8 @@ public class MedicalRecordConfiguration : IEntityTypeConfiguration<MedicalRecord
         // MedicalRecord -> Patient
         builder
             .HasOne(mr => mr.Patient)
-            .WithOne(p => p.MedicalRecord)
-            .HasForeignKey<MedicalRecord>(mr => mr.PatientId)
+            .WithMany(p => p.MedicalRecords)
+            .HasForeignKey(mr => mr.PatientId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // MedicalRecord -> Employee

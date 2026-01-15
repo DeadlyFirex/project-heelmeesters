@@ -27,8 +27,8 @@
   <header class="bg-red-700 text-white p-4 border-b-4 border-red-800" role="banner" aria-label="Hoofdnavigatie">
     <div class="flex items-center justify-between w-full">
       <div class="flex items-center gap-6">
-        <img 
-          src="/logoheelmeesters.png" 
+        <img
+          src="/logoheelmeesters.png"
           class="h-16 w-auto object-contain"
           alt="Heelmeesters logo"
         />
@@ -84,6 +84,12 @@
           type="button"
           @click="$router.push('/specialist/treatments')" aria-label="Ga naar de behandelingen">
             Behandelingen
+        </ButtonNavigation>
+
+        <ButtonNavigation v-if="roles && roles.includes('SPEC') || roles?.includes('GP')"
+          type="button"
+          @click="$router.push('/medicalrecord/create')" aria-label="Ga naar het aanmaken van een medisch dossier">
+            Medisch dossier aanvullen
         </ButtonNavigation>
       </nav>
 

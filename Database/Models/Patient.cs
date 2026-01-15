@@ -26,4 +26,5 @@ public class Patient
     public ICollection<Referral> Referrals { get; set; } = new HashSet<Referral>();
     public ICollection<Appointment> Appointments { get; set; } = new HashSet<Appointment>();
     public ICollection<Declaration> Declarations { get; set; } = new HashSet<Declaration>();
+    public ICollection<MedicalRecord> MedicalRecords { get; set; } = new HashSet<MedicalRecord>();
 }

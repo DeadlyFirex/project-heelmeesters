@@ -54,7 +54,7 @@ public class MedicalRecordController : ControllerBase
 
     [HttpPost]
     [Route("create")]
-    //[Authorize]
+    [Authorize]
     public async Task<ActionResult<MedicalRecordFetchResponse>> CreateMedicalRecord ([FromBody] MedicalRecordCreateForm dto)
     {
         if (!ModelState.IsValid)
@@ -76,8 +76,8 @@ public class MedicalRecordController : ControllerBase
             return BadRequest(new { error = "Patient not found" });
 
         //validate if patient is Gp's own patient or specialist had an appointment with patient
-        if (!(patient.GeneralPractitionerId != user.Id || 
-            await _context.Appointment.AnyAsync(u => u.PatientId == dto.PatientId && u.SpecialistId == user.Id)) == true)
+        if (!(patient.GeneralPractitionerId == user.Id || 
+            await _context.Appointment.AnyAsync(u => u.PatientId == dto.PatientId && u.SpecialistId == user.Id)))
             return Forbid();
 
         // validate the input
