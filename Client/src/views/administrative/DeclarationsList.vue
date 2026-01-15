@@ -18,13 +18,12 @@
       <p v-if="error" class="text-red-600 font-medium mb-4">{{ error }}</p>
 
       <div v-if="!isLoading && !error && declarations.length" class="overflow-hidden bg-white rounded-lg shadow-sm border border-gray-200">
-        <table class="w-full border-collapse text-left">
+        <table class="w-full border-collapse text-center">
           <thead>
             <tr class="bg-gray-50 border-bottom border-gray-200">
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">DeclarationId</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Patiënt</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Geboortedatum</th>
-              <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Email</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Afspraak</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Specialist</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Verzekeraar</th>
@@ -39,13 +38,12 @@
               <td class="p-3 text-gray-500  text-center">{{ d.id }}</td>
               <td>{{ patient[d.patientId]?.firstName }} {{ patient[d.patientId]?.lastName }}</td>
               <td>{{ formatDate(patient[d.patientId]?.dateOfBirth ?? null) }}</td>
-              <td>{{ patient[d.patientId]?.email }}</td>
 
               <td class="p-3 text-gray-600 text-center">
                 <div>
-                  {{ formatDateTime(appointments?.[d.appointmentId]?.startTime) }}
+                  {{ formatDateTime(appointments?.[d.appointmentId]?.startTime ?? null) }}
                 </div>
-                <div v-if="declarationLines?.[d.id]?.length" " class="text-xs text-gray-400 mt-1">
+                <div v-if="declarationLines?.[d.id]?.length" class="text-xs text-gray-400 mt-1">
                   <div v-for="line in declarationLines?.[d.id] ?? []" :key="line.id">
                     >
                     Behandeling: {{ treatments[line.treatmentId]?.description ?? '-' }}

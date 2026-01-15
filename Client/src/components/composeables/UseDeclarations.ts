@@ -1,6 +1,6 @@
 import http from '@/services/http'
-import type { Declaration } from '@/types/Declaration'
-import type { DeclarationLine } from '@/types/DeclarationLine'
+import type { Declaration } from '@/types/declaration'
+import type { DeclarationLine } from '@/types/declarationLine'
 import type { Treatment } from '@/types/treatment'
 import type { Patient } from '@/types/Patient'
 import type { Employee } from '@/types/employee'
