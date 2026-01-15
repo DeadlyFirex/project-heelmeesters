@@ -25,6 +25,7 @@
 
         <div class="detail-section">
           <h2>Patiënt Informatie</h2>
+
           <div class="detail-row">
             <span class="label">Patiënt ID:</span>
             <span class="value">{{ appointment.patientId }}</span>
@@ -66,6 +67,8 @@
               class="form-input"
               placeholder="Voer hier uw notities in over de afspraak..."
               rows="6"
+              :disabled="isCompleted"
+              :style="isCompleted ? 'background-color: #f3f4f6; color: #888; cursor: not-allowed;' : ''"
             ></textarea>
           </div>
 
@@ -83,9 +86,10 @@
         <button
           class="btn-complete"
           @click="completeAppointment"
-          :disabled="isSubmitting || !completeForm.result.trim()"
+          :disabled="isSubmitting || isCompleted || !completeForm.result.trim()"
+          :style="isCompleted ? 'background-color: #d1d5db; color: #666; cursor: not-allowed;' : ''"
         >
-          {{ isSubmitting ? 'Bezig met afronden...' : 'Afronden' }}
+          {{ isCompleted ? 'Afgerond' : (isSubmitting ? 'Bezig met afronden...' : 'Afronden') }}
         </button>
       </div>
     </div>
@@ -97,6 +101,7 @@ import Header from '@/components/Header.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import appointmentService from '../../services/appointmentService'
+import declarationService from '../../services/declarationService'
 import type { Appointment } from '../../types/appointment'
 
 const route = useRoute()
@@ -153,6 +158,7 @@ const goBack = () => {
 const isCompleted = computed(() => !!appointment.value?.result?.trim())
 
 const completeAppointment = async () => {
+  if (isCompleted.value) return;
   resultError.value = ''
   successMessage.value = ''
   isSubmitting.value = true
@@ -176,6 +182,28 @@ const completeAppointment = async () => {
     appointment.value.result = trimmedResult
     completeForm.value.result = trimmedResult
     successMessage.value = 'Afspraak succesvol afgerond!'
+
+    // Create declaration
+    // Declaration payload met vaste Insurer ID = 1. Dit moet later nog aangepast worden maar moet eerst wachten op het stuk vna bavli.
+    const declarationPayload = {
+      patientId: appointment.value.patientId,
+      appointmentId: appointment.value.id,
+      specialistId: appointment.value.specialistId,
+      insurerId: 1,
+      lines: [
+        {
+          treatmentId: appointment.value.referral?.treatment?.id ?? 1, // Fallback naar 1 als geen treatment
+          description: trimmedResult // Gebruik de notitie als beschrijving
+        }
+      ]
+    }
+    try {
+      await declarationService.createDeclaration(declarationPayload)
+      successMessage.value += ' Declaratie aangemaakt.'
+    } catch (err: any) {
+      resultError.value = 'Declaratie kon niet worden aangemaakt. Fout: ' + (err.response?.data?.error || err.message)
+      console.error('Declaratie error:', err)
+    }
   } catch (error: any) {
     console.error('Fout bij afronden afspraak:', error)
     resultError.value = error.response?.data?.error || 'Er is een fout opgetreden bij het afronden van de afspraak.'

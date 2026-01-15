@@ -1,5 +1,6 @@
 import type { Specialist } from './specialist'
 import type { Referral } from './referral'
+import type { Patient } from './patient'
 
 export interface Appointment {
   id: number
@@ -12,4 +13,5 @@ export interface Appointment {
   result?: string | null
   specialist?: Specialist
   referral?: Referral
+  patient?: Patient
 }
