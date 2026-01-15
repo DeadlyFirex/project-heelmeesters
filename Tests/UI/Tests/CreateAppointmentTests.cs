@@ -70,7 +70,7 @@ public class CreateAppointmentTests : BaseTest
         Assert.NotEmpty(referrals);
         var selectedReferralText = referrals.First();
 
-        // Correct order: select referral, then specialist, then Next
+        // select referral, then specialist
         _page.SelectFirstReferral()
              .SelectFirstSpecialist();
 
@@ -135,14 +135,12 @@ public class CreateAppointmentTests : BaseTest
     [Fact]
     public void TC_PA_02_02_01_UnavailableTimeSlots_NotShown()
     {
-        _page.GoTo();
-
         // collect patient's existing future appointment times from their dashboard
         var dashboard = new PatientDashboardPage(Driver);
         dashboard.GoTo();
         var appointments = dashboard.GetAppointments();
 
-        // go back to create appointment flow
+        // go to create appointment flow
         _page.GoTo();
         _page.SelectFirstReferral()
              .SelectFirstSpecialist();
