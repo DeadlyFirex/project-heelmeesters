@@ -47,7 +47,7 @@ public class CreateAppointmentTests : BaseTest
             return parts.Length > 0 ? parts[0].Trim() : r.Trim();
         }).ToList();
 
-        const string validReferralA = "Bloedonderzoek cholesterol D";         // should be present
+        const string validReferralA = "Bloedonderzoek cholesterol controle";         // should be present
         const string oldReferralB = "Operatie knie prothese";          // should NOT be present
         const string usedReferralC = "Controle longen uitgebreid";  // should NOT be present
 

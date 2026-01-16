@@ -57,13 +57,15 @@ public class ReferralSeeder :IDataSeeder
             var exists = await context.Referral.AnyAsync(r => r.Id == dto.Id);
             if (exists)
                 continue;
-            
+
+            var CreatedAt = dto.CreatedAt == null ? DateTime.UtcNow : (DateTime)dto.CreatedAt;
+
             context.Referral.Add(new Referral
             {
                 Id = dto.Id,
                 TreatmentId = dto.TreatmentId,
                 Description =  dto.Description,
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = CreatedAt,
                 GeneralPractitionerId =  dto.GeneralPractitionerId,
                 PatientId =  dto.PatientId
             });

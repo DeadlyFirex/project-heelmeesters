@@ -59,6 +59,17 @@ public class AppointmentEditPage
 
     public AppointmentEditPage ClickNextWeekUntilMonth(string monthName)
     {
+        var weekNav = _driver.FindElement(WeekNavigation);
+        if (weekNav == null)
+        {
+            throw new Exception("Week navigation is not visible");
+        }
+        var monthDisplay = _driver.FindElement(MonthYearDisplay);
+        if (monthDisplay == null)
+        {
+            throw new Exception("Month-Year display is not visible");
+        }
+
         // Wait for the week navigation to be visible
         WaitUntilVisible(WeekNavigation);
         WaitUntilVisible(MonthYearDisplay);

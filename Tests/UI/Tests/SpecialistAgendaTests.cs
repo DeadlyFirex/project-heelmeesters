@@ -124,7 +124,7 @@ public class SpecialistAgendaTests : BaseTest
         // login as Specialist
         var login = new LoginPage(Driver);
         login.GoTo()
-             .EnterEmail("specialist3@specialist.com")
+             .EnterEmail("specialist13@specialist.com")
              .EnterPassword("Specialist@12345")
              .Submit();
 

@@ -23,7 +23,7 @@ public class AppointmentEditTests : BaseTest
     private void LoginAsPatient()
     {
         _login.GoTo()
-              .EnterEmail("patient1@patient.com")
+              .EnterEmail("patient2@patient.com")
               .EnterPassword("Patient@12345")
               .Submit();
 
@@ -61,8 +61,8 @@ public class AppointmentEditTests : BaseTest
 
         // Step 3: Navigate to June and select day 1 at 14:00 on the edit page
         _appointmentEdit
-            .ClickNextWeekUntilMonth("maart")
-            .SelectDateAndTime("2", "14:00");
+            .ClickNextWeekUntilMonth("februari")
+            .SelectDateAndTime("26", "14:00");
 
         // Step 4: Click "Bevestig wijziging"
         _appointmentEdit.ConfirmModification();
@@ -84,8 +84,9 @@ public class AppointmentEditTests : BaseTest
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(10));
 
         // Step 1: Navigate directly to /agenda
-        _dashboard.NavigateToCalendar();
-        
+        var agenda = new AgendaPage(Driver);
+        agenda.GoTo();
+
         wait.Until(d => d.Url.Contains("/agenda"));
         Assert.Contains("/agenda", Driver.Url);
 
@@ -93,10 +94,10 @@ public class AppointmentEditTests : BaseTest
         System.Threading.Thread.Sleep(2000);
 
         // Step 3: Navigate to June and ensure day 1 is visible
-        _dashboard.NavigateToMonthAndDayInCalendar("maart", "2");
+        _dashboard.NavigateToMonthAndDayInCalendar("februari", "26");
 
         // Step 4: Check if there is an appointment on March 2 at 14:00
-        var hasAppointment = _dashboard.HasAppointmentOnDate("2 maart", "13:00");
+        var hasAppointment = _dashboard.HasAppointmentOnDate("26 februari", "14:00");
         Assert.True(hasAppointment,
                     "Should have an appointment on March 2, 2026 at 14:00");
 

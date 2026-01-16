@@ -208,5 +208,12 @@
     "DateOfBirth": "1993-04-04T00:00:00Z",
     "GeneralPractitionerId": 32,
     "InsurerId": 6
+  },
+  {
+    "Id": 50,
+    "UserId": 50,
+    "DateOfBirth": "1993-04-04T00:00:00Z",
+    "GeneralPractitionerId": 32,
+    "InsurerId": 6
   }
 ]
