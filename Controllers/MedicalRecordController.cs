@@ -44,11 +44,18 @@ public class MedicalRecordController : ControllerBase
 
     /*
     [HttpGet]
-    [Route("all")]
+    [Route("own")]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<MedicalRecordFetchResponse>>> GetMedicalRecords()
+    public async Task<ActionResult<IEnumerable<MedicalRecordFetchResponse>>> GetOwnMedicalRecords()
     {
-        // here comes the endpoint for getting all medicalrecords
+        // here comes the endpoint for getting own medicalrecords
+        // so here you need to validate what type of user the user is and add the medicalrecords to a list, if they have more than 1 role
+        // use getcurrentuser to get the user and with that see what the role is and what medicalrecords they can see
+        // a patient only sees his own records
+        // a GP only sees records of his own patients
+        // a specialist only sees records of patients he has had an appointment with
+        // and if someone is a patient and a gp or specialist he sees both his patients and his own
+        // also add auditservice here
     }
     */
 
@@ -62,7 +69,8 @@ public class MedicalRecordController : ControllerBase
 
         // get current user
         var user = await this.GetCurrentUserAsync(_context);
-        if (user == null) return Unauthorized();
+        if (user == null) 
+            return Unauthorized();
 
         //validate current user
         if (!user.Roles.Any(r => 
@@ -99,6 +107,11 @@ public class MedicalRecordController : ControllerBase
 
         _context.MedicalRecord.Add(medicalRecord);
         await _context.SaveChangesAsync();
+
+        await _auditService.LogAsync(
+            AuditTypeEnum.MedicalRecordCreate,
+            $"Medical record {medicalRecord.Id} created for patient {patient.Id} by employee {user.Id}"
+        );
 
         // return response with code
         return Created($"/medicalRecord/{medicalRecord.Id}", new MedicalRecordFetchResponse
