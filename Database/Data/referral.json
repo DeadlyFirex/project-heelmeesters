@@ -798,5 +798,29 @@
     "TreatmentId": 90,
     "GeneralPractitionerId": 35,
     "PatientId": 7
+  },
+  {
+    "Id": 101,
+    "Description": "Consult hart i.v.m. pijn in de borst",
+    "CreatedAt": "2025-10-18T09:30:00Z",
+    "TreatmentId": 1,
+    "GeneralPractitionerId": 33,
+    "PatientId": 1
+  },
+  {
+    "Id": 102,
+    "Description": "Consult hart i.v.m. pijn in de borst",
+    "CreatedAt": "2025-10-18T09:30:00Z",
+    "TreatmentId": 1,
+    "GeneralPractitionerId": 33,
+    "PatientId": 1
+  },
+  {
+    "Id": 103,
+    "Description": "Consult hart i.v.m. pijn in de borst",
+    "CreatedAt": "2025-10-18T09:30:00Z",
+    "TreatmentId": 1,
+    "GeneralPractitionerId": 33,
+    "PatientId": 1
   }
 ]
