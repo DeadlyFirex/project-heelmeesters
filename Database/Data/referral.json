@@ -701,23 +701,23 @@
   },
   {
     "Id": 101,
-    "Description": "Consult hart i.v.m. pijn in de borst",
-    "TreatmentId": 1,
+    "Description": "Last van irritatie rond het oog",
+    "TreatmentId": 14,
     "GeneralPractitionerId": 33,
     "PatientId": 1
   },
   {
     "Id": 102,
-    "Description": "Consult hart i.v.m. pijn in de borst",
-    "TreatmentId": 1,
+    "Description": "Verzorging van schaafwond op de rug",
+    "TreatmentId": 53,
     "GeneralPractitionerId": 33,
     "PatientId": 1
   },
   {
     "Id": 103,
-    "Description": "Consult hart i.v.m. pijn in de borst",
+    "Description": "Advies i.v.m. recente zichtsproblemen",
     "CreatedAt": "2025-07-11T09:30:00Z",
-    "TreatmentId": 1,
+    "TreatmentId": 4,
     "GeneralPractitionerId": 33,
     "PatientId": 1
   }
