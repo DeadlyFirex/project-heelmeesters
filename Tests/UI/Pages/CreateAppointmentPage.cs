@@ -29,6 +29,7 @@ public class CreateAppointmentPage
 
     private By BackButton => By.XPath("//button[normalize-space()='Terug']");
     private By ReferralSelect => By.Id("Referral");
+    private By SpecialismSelectText => By.XPath("//label[@for='Specialist']");
     private By SpecialistSelect => By.Id("Specialist");
     private By NextButton => By.XPath("//button[normalize-space()='Volgende']");
 
@@ -43,6 +44,7 @@ public class CreateAppointmentPage
 
     // Review / confirmation locators
     private By ReviewContainer => By.XPath("//p[contains(., 'Uw datum') or contains(., 'De afspraak is voor')]");
+    private By ReviewSpecialist => By.XPath("//p[normalize-space()='Uw specialist']/following-sibling::p[1]");
     private By SuccessMessage => By.XPath("//*[contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'), 'afspraak') or contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'), 'bevestig') or @role='alert']");
 
     // ---- Navigation ----
@@ -79,6 +81,16 @@ public class CreateAppointmentPage
 
         ClickOutside();
         return this;
+    }
+
+    public string ? GetSelectedSpecialism()
+    {
+        if (!_driver.FindElements(SpecialismSelectText).Any())
+            throw new InvalidOperationException("Specialism label element not found.");
+        var el = _driver.FindElements(SpecialismSelectText).FirstOrDefault();
+        var elementText = el == null || !el.Displayed ? null : el.Text.Trim();
+        var specialism = elementText.Split('|').LastOrDefault()?.Trim();
+        return specialism;
     }
 
     public List<string> GetSpecialistOptionsText()
@@ -139,7 +151,7 @@ public class CreateAppointmentPage
 
     public string? GetReviewSpecialist()
     {
-        var el = _driver.FindElements(By.XPath("//p[normalize-space()='Uw specialist']/following-sibling::p[1]")).FirstOrDefault();
+        var el = _driver.FindElements(ReviewSpecialist).FirstOrDefault();
         return el != null && el.Displayed ? el.Text.Trim() : null;
     }
 

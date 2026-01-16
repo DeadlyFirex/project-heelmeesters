@@ -231,19 +231,17 @@ public class CreateAppointmentTests : BaseTest
         var referrals = _page.GetReferralOptionsText();
         Assert.NotEmpty(referrals);
 
-        var selectedReferralText = referrals[1];
-        // referral text expected like "CT-scan knie U | Radiologie"
-        var specialism = selectedReferralText.Split('|').LastOrDefault()?.Trim();
-        Assert.False(string.IsNullOrEmpty(
-            specialism), $"Referral does not contain an explicit specialism to validate against. {referrals[1]}");
-
         _page.SelectFirstReferral()
              .SelectFirstSpecialist();
 
+        var selectedSpecialism = _page.GetSelectedSpecialism();
+        // check that referral has explicit specialism to validate against
+        Assert.False(string.IsNullOrEmpty(
+            selectedSpecialism), $"Page does not show specialism to validate against.");
         var specialists = _page.GetSpecialistOptionsText();
         Assert.NotEmpty(specialists);
 
-        var expectedSpecialist = _page.SpecialismToSpecialist(specialism);
+        var expectedSpecialist = _page.SpecialismToSpecialist(selectedSpecialism);
         Assert.NotNull(expectedSpecialist);
 
         // Assert at least one specialist option contains the expected specialism (best-effort)

@@ -83,7 +83,7 @@ public class AppointmentEditPage
             {
                 try
                 {
-                    var btn = d.FindElement(By.XPath("//button[contains(normalize-space(.), 'Volgende week')]"));
+                    var btn = d.FindElement(NextWeekButton);
                     return (btn.Displayed && btn.Enabled) ? btn : null;
                 }
                 catch
