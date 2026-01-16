@@ -1,8 +1,8 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
-    <Header title="Patiënt"  :roles="user.roles">
-    </Header>
-    <main class="flex-grow p-6 w-full max-w-auto mx-auto">
+    <Header title="Patiënt"  :roles="user.roles"></Header>
+
+    <main class="grow p-6 w-full max-w-auto mx-auto">
       <div
         v-if="showToast"
         class="mb-4 bg-green-600 text-white text-sm px-4 py-2 rounded shadow"
@@ -24,7 +24,7 @@
           </tr>
           </thead>
           <tbody>
-          <tr v-for="appointment in appointments" :key="appointment.id" class="hover:bg-gray-100 transition-colors">
+          <tr v-for="appointment in futureAppointments" :key="appointment.id" class="hover:bg-gray-100 transition-colors">
             <td class="px-4 py-2">{{ getTreatmentDescription(appointment) }}</td>
             <td class="px-4 py-2">{{ getSpecialistName(appointment) }}</td>
             <td class="px-4 py-2">{{ formatDate(appointment.startTime) }}</td>
@@ -47,8 +47,8 @@
               </button>
             </td>
           </tr>
-          <tr v-if="appointments.length === 0">
-            <td colspan="5" class="text-center py-4 text-gray-500">Geen afspraken gevonden</td>
+          <tr v-if="futureAppointments.length === 0">
+            <td colspan="5" class="text-center py-4 text-gray-500">Geen toekomstige afspraken gevonden</td>
           </tr>
           </tbody>
         </table>
@@ -88,10 +88,9 @@
 </template>
 
 <script setup lang="ts">
-import ButtonNavigation from '@/components/Buttons/ButtonNavigation.vue';
-import Header from '@/components/Header.vue';
 import { usePatient } from '@/components/composeables/UsePatient'
-import { onMounted } from 'vue';
+import { onMounted, computed } from 'vue';
+import Header from '@/components/Header.vue';
 import http from '@/services/http';
 
 import { type Employee } from '@/types/employee';
@@ -123,6 +122,13 @@ function notify(message: string, timeoutMs = 3000) {
   setTimeout(() => { showToast.value = false }, timeoutMs)
 }
 
+const futureAppointments = computed(() => {
+  return appointments.value.filter(a => {
+    return new Date(a.startTime) > new Date()
+  })
+})
+
+
 onMounted(async () => {
   const employeesResponse = await http.get<Employee[]>('/employee/all');
   const employees = employeesResponse.data;
@@ -140,7 +146,6 @@ onMounted(async () => {
   const specialisms = specialismsResponse.data;
   localStorage.setItem('specialisms', JSON.stringify(specialisms));
 
-  // Use /appointment/own to get appointments with nested specialist and referral data
   const appointmentsResponse = await http.get<Appointment[]>('/appointment/own');
   appointments.value = appointmentsResponse.data;
   localStorage.setItem('appointments', JSON.stringify(appointmentsResponse.data));
