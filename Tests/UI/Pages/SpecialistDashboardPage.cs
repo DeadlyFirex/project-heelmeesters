@@ -22,9 +22,9 @@ public class SpecialistDashboardPage
     // ---- Locators ----
     private By HeaderTitle => By.CssSelector("header h1");
     private By LogoutButton => By.XPath("//header//button[normalize-space()='Log uit']");
-    private By AgendaButton => By.XPath("//main//button[.//h3[normalize-space()='Agenda']]");
-    private By DossiersButton => By.XPath("//main//button[.//h3[normalize-space()='Dossiers']]");
-    private By TreatmentButton => By.XPath("//main//button[.//h3[normalize-space()='Behandelingen']]");
+    private By AgendaButton => By.XPath("//header//button[normalize-space()='Mijn agenda']");
+    private By DossiersButton => By.XPath("//header//button[normalize-space()='Dossiërs']");
+    private By TreatmentButton => By.XPath("//header//button[normalize-space()='Behandelingen']");
 
     // ---- Navigation ----
     public SpecialistDashboardPage GoTo()

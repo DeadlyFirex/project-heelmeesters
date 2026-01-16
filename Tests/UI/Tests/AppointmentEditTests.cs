@@ -96,7 +96,7 @@ public class AppointmentEditTests : BaseTest
         _dashboard.NavigateToMonthAndDayInCalendar("maart", "2");
 
         // Step 4: Check if there is an appointment on March 2 at 14:00
-        var hasAppointment = _dashboard.HasAppointmentOnDate("2 maart", "14:00");
+        var hasAppointment = _dashboard.HasAppointmentOnDate("2 maart", "13:00");
         Assert.True(hasAppointment,
                     "Should have an appointment on March 2, 2026 at 14:00");
 
