@@ -23,5 +23,7 @@ public enum AuditTypeEnum
 
     SeedImport = 16,
 
-    PatientAnonymized = 17
+    PatientAnonymized = 17,
+
+    GetData = 18
 }

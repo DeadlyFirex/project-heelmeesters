@@ -61,6 +61,10 @@ public class AuditController : ControllerBase
             })
             .ToListAsync();
 
+        await _auditService.LogAsync(
+            AuditTypeEnum.GetData,
+            $"Admin {currentUser.Email} Gets Table: Audits"
+        );
         return Ok(audits);
     }
 }

@@ -472,6 +472,11 @@ public class AdminController : ControllerBase
         await _userImportService.ImportAsync(data.Users);
         await _employeeImportService.ImportAsync(data.Employees);
 
+        await _auditService.LogAsync(
+            AuditTypeEnum.SeedImport,
+            $"Admin {currentUser.Email} seeded data {data.Users} and {data.Employees}."
+        );
+
         return Ok(new AdminFileSeedResponse
         {
             Message = "Seed import completed successfully.",
