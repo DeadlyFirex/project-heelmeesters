@@ -369,7 +369,8 @@ public class AppointmentController : ControllerBase
             StartTime = appointment.StartTime,
             EndTime = appointment.EndTime,
             Remark = appointment.Remark,
-            Result = appointment.Result
+            Result = appointment.Result,
+            Status = appointment.Status
         });
     }
     
