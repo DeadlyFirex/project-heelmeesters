@@ -16,6 +16,7 @@ import PatientDashboard from '@/views/patient/patientDashboard.vue'
 import AppointmentCreate from '@/views/AppointmentCreate.vue'
 import AppointmentEdit from '@/views/AppointmentEdit.vue'
 import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
+import MedicalRecordView from '@/views/MedicalRecordView.vue'
 
 // Specialist
 import SpecialistDashboard from '@/views/Specialist/SpecialistDashboard.vue'
@@ -97,6 +98,12 @@ const routes: Array<RouteRecordRaw> = [
     name: 'appointment-confirm',
     component: AppointmentsConfirm,
     meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: false }
+  },
+  {
+    path: '/medicalrecord',
+    name: 'medicalrecord',
+    component: MedicalRecordView,
+    meta: { requiresAuth: true, requiredRoles: ['PAT', 'SPEC', 'GP'], requiresActive: true }
   },
 
   /* ---------- Specialist ---------- */

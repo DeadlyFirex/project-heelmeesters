@@ -52,6 +52,57 @@ public class MedicalRecordController : ControllerBase
     }
     */
 
+    // GET /medicalRecord/own
+    [HttpGet]
+    [Route("own")]
+    [Authorize]
+
+    public async Task<ActionResult<IEnumerable<MedicalRecordFetchResponse>>> GetOwnMedicalRecords()
+    {
+        // get current user
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user == null) return Unauthorized();
+
+        //validate current user
+        var isPatient = user.Roles.Any(r => r.Id == (int)UserRoleEnum.Patient);
+        var isGp = user.Roles.Any(r => r.Id == (int)UserRoleEnum.Gp);
+        var isSpecialist = user.Roles.Any(r => r.Id == (int)UserRoleEnum.Specialist);
+
+        if (!isPatient && !isGp && !isSpecialist)
+            return Forbid();
+
+        // build query based on role
+        var query = _context.MedicalRecord.AsQueryable();
+
+        if (isPatient)
+            query = query.Where(mr => mr.Patient.Id == user.Id);
+        else if (isGp)
+            query = query.Where(mr => mr.Patient.GeneralPractitionerId == user.Id);
+        else if (isSpecialist)
+            query = query.Where(mr => _context.Appointment.Any(a => a.PatientId == mr.PatientId && a.SpecialistId == user.Id));
+
+        // execute query and project to response DTO
+        var medicalRecords = await query
+            .Select(a => new MedicalRecordFetchResponse
+            {
+                Id = a.Id,
+                PatientId = a.PatientId,
+                EmployeeId = a.EmployeeId,
+                CreatedAt = a.CreatedAt,
+                Diagnoses = a.Diagnoses,
+                MedicalReports = a.MedicalReports,
+                Description = a.Description
+            }).ToListAsync();
+
+        if (medicalRecords == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(medicalRecords);       
+    }
+
+    // POST /medicalRecord/create
     [HttpPost]
     [Route("create")]
     [Authorize]

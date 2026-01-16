@@ -60,6 +60,13 @@
             Afspraak maken
         </ButtonNavigation>
 
+        <!-- Medical Records -->
+        <ButtonNavigation v-if="roles && roles.includes('PAT')"
+          type="button"
+          @click="$router.push('/medicalrecord')" aria-label="Ga naar de patiënten dossiers">
+            Medisch Dossier
+        </ButtonNavigation>
+
         <!-- General practitioners -->
         <ButtonNavigation v-if="roles && roles.includes('GP')"
           type="button"

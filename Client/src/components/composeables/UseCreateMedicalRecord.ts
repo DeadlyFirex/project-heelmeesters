@@ -1,5 +1,6 @@
 import { reactive, ref, onMounted } from 'vue';
 import http from '@/services/http';
+import type { MedicalRecord } from '@/types/medicalrecord'
 
 export interface Patient {
   id: number;
@@ -9,16 +10,6 @@ export interface Patient {
 
 export interface MedicalRecordCreateForm {
   PatientId: number;
-  Description?: string;
-  Diagnoses?: string;
-  MedicalReports?: string;
-}
-
-export interface MedicalRecordFetchResponse {
-  Id: number;
-  PatientId: number;
-  EmployeeId: number;
-  CreatedAt: string;
   Description?: string;
   Diagnoses?: string;
   MedicalReports?: string;
@@ -34,7 +25,7 @@ export function useMedicalRecord(user: { id: number; roles: string[] }) {
 
   const patients = ref<Patient[]>([]);
   const error = ref('');
-  const success = ref<MedicalRecordFetchResponse | null>(null);
+  const success = ref<MedicalRecord | null>(null);
 
   const fetchPatients = async () => {
     try {
@@ -74,7 +65,7 @@ export function useMedicalRecord(user: { id: number; roles: string[] }) {
 
     try {
       const payload = { ...form, EmployeeId: user.id };
-      const response = await http.post<MedicalRecordFetchResponse>('/medicalRecord/create', payload);
+      const response = await http.post<MedicalRecord>('/medicalRecord/create', payload);
       success.value = response.data;
 
       form.PatientId = 0;
