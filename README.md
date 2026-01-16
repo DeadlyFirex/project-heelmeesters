@@ -11,7 +11,7 @@ Main repository for the P6 `project-heelmeesters` group project.
 </div>
 
 ## Overview
-Project Heelmeesters is a full-stack web application built by the H group to demonstrate a modern SPA + API architecture. 
+Project Heelmeesters is a full-stack web application built by Team-15EC™ to demonstrate a modern SPA + API architecture. 
 The repository contains an ASP\.NET Core (\.NET 10) back\-end implemented in C\#, 
 and a Vue\.js front\-end using TypeScript and JavaScript. 
 The app exposes a RESTful API for data operations, serves a client single\-page application, 
@@ -165,7 +165,7 @@ Migrations are expected to be present in the directories on the server, due to t
 ### Databases
 By default, the application is configured to use an `MSSQL` database. \
 If the application is run via `Docker`, an MSSQL container will be created automatically. \
-Instead, if running locally and no valid connection string is provided, a local SQLite database will be used. \
+Instead, if running locally and no valid connection string is provided, a local SQLite database will be used.
 #### Setup
 To simply create migrations with the current contexts, use the following commands:
 ```ps
@@ -178,9 +178,9 @@ or in (Git) Bash
 > These scripts will remove any existing migrations and SQLite `.db` files. After which a new SQLite migration will be created
 
 #### Development
-To create and update the database schema, use Entity Framework Core migrations. \
+To create and update the database schema, use Entity Framework Core migrations.
 > Ensure that no other instances of the application are running when applying migrations. \
-> If using SQLite locally, ensure the database file is not locked by another process. \
+> If using SQLite locally, ensure the database file is not locked by another process.
 
 To create migrations manually, a migration type can be specified using the `EF_Migration_Type` environmental variable. \
 If no variable is given, a SQLServer migration will be created. \
