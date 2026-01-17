@@ -64,7 +64,7 @@
         <ButtonNavigation v-if="roles && (roles.includes('PAT') || roles.includes('SPEC') || roles.includes('GP'))"
           type="button"
           @click="$router.push('/medicalrecord')" aria-label="Ga naar de medische dossiërs">
-            Medische dossiërs
+            Medische dossiers
         </ButtonNavigation>
 
         <!-- General practitioners -->
