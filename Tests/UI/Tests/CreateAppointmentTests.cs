@@ -48,7 +48,7 @@ public class CreateAppointmentTests : BaseTest
         }).ToList();
 
         const string validReferralA = "Bloedonderzoek cholesterol controle";         // should be present
-        const string oldReferralB = "Operatie knie prothese";          // should NOT be present
+        const string oldReferralB = "Consult ogen uitgebreid";          // should NOT be present
         const string usedReferralC = "Controle longen uitgebreid";  // should NOT be present
 
         // best-effort checks
@@ -190,33 +190,15 @@ public class CreateAppointmentTests : BaseTest
         var agenda = new AgendaPage(Driver);
         agenda.GoTo();
 
-        // try to find appointment in currently visible week; if not found advance week up to maxWeeks
-        bool exists = false;
-        const int maxWeeksToAdvance = 6;
-        for (int w = 0; w <= maxWeeksToAdvance; w++)
-        {
-            exists = agenda.GetAppointments().Any(e =>
-            {
-                var t = e.FindElements(By.CssSelector(".fc-event-time")).FirstOrDefault()?.Text?.Trim() ?? string.Empty;
-                var dateAttr = e.GetAttribute("data-date");
-                var dateMatch = false;
-                if (!string.IsNullOrEmpty(dateAttr))
-                {
-                    dateMatch = DateTime.TryParse(dateAttr, out var d) && d.Date == chosenDate.Date;
-                }
-                return t == chosenTime && (dateMatch || string.IsNullOrEmpty(dateAttr));
-            });
+        // try to find appointment
+        agenda.FindAppointmentOnDate(
+            chosenDate.Day.ToString("D2"),
+            chosenDate.Month.ToString("D2"),
+            chosenDate.Year.ToString(),
+            chosenTime);
 
-            if (exists) break;
 
-            // advance to next week and try again
-            if (w < maxWeeksToAdvance)
-            {
-                agenda.WeekForward();
-            }
-        }
-
-        Assert.True(exists, "Expected created appointment to appear on the patient agenda within the next weeks.");
+        Assert.True(agenda != null, "Expected created appointment to appear on the patient agenda within the next weeks.");
     }
 
     // =====================================

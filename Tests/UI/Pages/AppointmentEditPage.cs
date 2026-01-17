@@ -57,68 +57,6 @@ public class AppointmentEditPage
         }
     }
 
-    public AppointmentEditPage ClickNextWeekUntilMonth(string monthName)
-    {
-        var weekNav = _driver.FindElement(WeekNavigation);
-        if (weekNav == null)
-        {
-            throw new Exception("Week navigation is not visible");
-        }
-        var monthDisplay = _driver.FindElement(MonthYearDisplay);
-        if (monthDisplay == null)
-        {
-            throw new Exception("Month-Year display is not visible");
-        }
-
-        // Wait for the week navigation to be visible
-        WaitUntilVisible(WeekNavigation);
-        WaitUntilVisible(MonthYearDisplay);
-
-        var target = monthName.ToLowerInvariant();
-        var maxAttempts = 140; // plenty of weeks
-
-        for (var i = 0; i < maxAttempts; i++)
-        {
-            var currentText = _wait.Until(d =>
-            {
-                var el = d.FindElement(MonthYearDisplay);
-                return el.Displayed ? el.Text.Trim().ToLowerInvariant() : null;
-            });
-
-            if (!string.IsNullOrEmpty(currentText) && currentText.Contains(target))
-            {
-                return this; // target month reached
-            }
-
-            var nextButton = _wait.Until(d =>
-            {
-                try
-                {
-                    var btn = d.FindElement(NextWeekButton);
-                    return (btn.Displayed && btn.Enabled) ? btn : null;
-                }
-                catch
-                {
-                    return null;
-                }
-            });
-
-            if (nextButton == null)
-            {
-                throw new Exception($"Cannot navigate to month '{monthName}' because the next-week button is unavailable");
-            }
-
-            // Scroll and click via JS for reliability
-            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView({behavior:'smooth',block:'center'});", nextButton);
-            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", nextButton);
-
-            // small delay before next iteration
-            System.Threading.Thread.Sleep(200);
-        }
-
-        throw new Exception($"Could not reach month '{monthName}' after {maxAttempts} week steps");
-    }
-
     public AppointmentEditPage NavigateToMonthAndDay(string monthName, string dayNumber)
     {
         // Wait for navigation controls
@@ -175,7 +113,7 @@ public class AppointmentEditPage
         throw new Exception($"Could not find day {dayNumber} in month '{monthName}' after {maxAttempts} steps");
     }
 
-    public AppointmentEditPage SelectDateAndTime(string dayNumber, string time)
+    public AppointmentEditPage SelectDateAndTime(string dayNumber, string timeRange)
     {
         // Wait for the day slot grid to be visible
         WaitUntilVisible(DaySlotGrid);
@@ -212,17 +150,17 @@ public class AppointmentEditPage
         // Now find the time slot button within the same DaySlot column
         // The structure is: DaySlot > header > time slots
         // We need to go up to the parent DaySlot container and then find the time button
-        var daySlotContainer = daySpan.FindElement(By.XPath("ancestor::div[contains(@class, 'flex flex-col')]"));
+        var daySlotContainer = daySpan.FindElement(By.XPath("ancestor::div[contains(@class, 'flex flex-col items-center mb-6')]"));
         
         // Find the time slot button (format: "14:00 - 15:00")
         var timeButton = _wait.Until(d =>
         {
             try
             {
-                var buttons = daySlotContainer.FindElements(By.XPath($".//div[contains(text(), '{time}')]"));
+                var buttons = daySlotContainer.FindElements(By.XPath($".//div[contains(text(), '{timeRange}')]"));
                 foreach (var btn in buttons)
                 {
-                    if (btn.Displayed && btn.Text.Contains(time))
+                    if (btn.Displayed && btn.Text.Contains(timeRange))
                     {
                         return btn;
                     }
@@ -237,7 +175,7 @@ public class AppointmentEditPage
         
         if (timeButton == null)
         {
-            throw new Exception($"Could not find time slot {time} for day {dayNumber}");
+            throw new Exception($"Could not find time slot {timeRange} for day {dayNumber}");
         }
         
         timeButton.Click();

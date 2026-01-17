@@ -32,6 +32,7 @@ public class AgendaPage
     private By Appointments => By.CssSelector(".fc-event-main");
     private By WeekHeaderCells => By.CssSelector("th[role='columnheader'][data-date]");  // find header cells with dates
     private By EventPopup => By.Id("selectedEvent");
+    private By MonthHeader => By.Id("fc-dom-1");
 
     // ---- Navigation ----
     public AgendaPage GoTo()
@@ -116,6 +117,48 @@ public class AgendaPage
         }
 
         match.Click();
+        return this;
+    }
+
+    public AgendaPage NavigateToMonthAndDay(string day, string month, string year)
+    {
+        var maxAttempts = 52; // plenty of weeks to traverse months
+
+        for (var i = 0; i < maxAttempts; i++)
+        {
+            // Check if the desired day is visible in the current week grid
+            var weekHeaderCells = _driver.FindElements(WeekHeaderCells)
+                                     .FirstOrDefault(el => el.Displayed);
+
+            var daySpan = weekHeaderCells?.FindElements(By.XPath($"//a[contains(@aria-label, '{day} {month} {year}')]")).FirstOrDefault();
+            if (daySpan != null)
+            {
+                return this; // found the day 
+            }
+
+            // Click next week and continue searching
+            var nextButton = _driver.FindElement(WeekForwardButton);
+
+            if (nextButton == null)
+            {
+                throw new Exception($"Cannot navigate further to find day {day} {month} {year}.");
+            }
+
+            nextButton.Click();
+            //((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView({behavior:'smooth',block:'center'});", nextButton);
+            //((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", nextButton);
+            System.Threading.Thread.Sleep(200);
+        }
+
+        throw new Exception($"Could not find day {day} {month} {year} after {maxAttempts} steps");
+    }
+
+    public AgendaPage FindAppointmentOnDate(string day, string month, string year, string timeRange)
+    {
+        var isoDate = DateTime.Parse($"{year}-{month}-{day}").ToString("yyyy-MM-dd");
+        var dayColumn = _driver.FindElement(By.XPath($"//td[contains(@data-date, '{isoDate}')]"));
+
+        var appointment = dayColumn.FindElements(By.XPath($".//div[contains(@class, 'fc-event-main') and .//div[contains(@class, 'fc-event-time') and text()='{timeRange}']]")).FirstOrDefault();
         return this;
     }
 

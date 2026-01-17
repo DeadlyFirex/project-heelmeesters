@@ -509,5 +509,25 @@
     "StartTime": "2026-01-27T12:15:00",
     "EndTime": "2026-01-27T12:30:00",
     "Remark": ""
+  },
+
+  {
+    "Id": 51,
+    "PatientId": 1,
+    "ReferralId": 104,
+    "SpecialistId": 37,
+    "StartTime": "2026-01-22T12:15:00",
+    "EndTime": "2026-01-22T13:00:00",
+    "Remark": ""
+  },
+
+  {
+    "Id": 52,
+    "PatientId": 1,
+    "ReferralId": 105,
+    "SpecialistId": 43,
+    "StartTime": "2026-01-23T10:15:00",
+    "EndTime": "2026-01-23T10:45:00",
+    "Remark": ""
   }
 ]

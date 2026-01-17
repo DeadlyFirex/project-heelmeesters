@@ -442,7 +442,7 @@
   },
   {
     "Id": 64,
-    "Description": "Bloedonderzoek cholesterol controle",
+    "Description": "Mogelijke cholesterol problemen",
     "TreatmentId": 73,
     "GeneralPractitionerId": 34,
     "PatientId": 1
@@ -718,6 +718,20 @@
     "Description": "Advies i.v.m. recente zichtsproblemen",
     "CreatedAt": "2025-07-11T09:30:00Z",
     "TreatmentId": 4,
+    "GeneralPractitionerId": 33,
+    "PatientId": 1
+  },
+  {
+    "Id": 104,
+    "Description": "Patient heeft last van droge huid",
+    "TreatmentId": 2,
+    "GeneralPractitionerId": 33,
+    "PatientId": 1
+  },
+  {
+    "Id": 105,
+    "Description": "Wond op de been loopt risico op infectie",
+    "TreatmentId": 47,
     "GeneralPractitionerId": 33,
     "PatientId": 1
   }
