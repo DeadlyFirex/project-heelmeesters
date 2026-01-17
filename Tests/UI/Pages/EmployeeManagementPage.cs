@@ -3,83 +3,81 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Linq;
 
-namespace project_heelmeesters.Tests.UI.Pages
+namespace project_heelmeesters.Tests.UI.Pages;
+public class EmployeeManagementPage
 {
-    public class EmployeeManagementPage
+    private readonly IWebDriver _driver;
+    private readonly WebDriverWait _wait;
+
+    public EmployeeManagementPage(IWebDriver driver)
     {
-        private readonly IWebDriver _driver;
-        private readonly WebDriverWait _wait;
+        _driver = driver;
+        _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
+    }
 
-        public EmployeeManagementPage(IWebDriver driver)
+    const string Url = "http://localhost:55050/admin/employeemanage";
+
+    private By TableRows => By.CssSelector("table tbody tr");
+
+    // ---- Navigation ----
+    public EmployeeManagementPage GoTo()
+    {
+        _driver.Navigate().GoToUrl(Url);
+        WaitUntilVisible(TableRows);
+        return this;
+    }
+
+    private IWebElement GetRowByUserId(int userId)
+    {
+        return _driver.FindElements(TableRows)
+                        .FirstOrDefault(r => r.Text.Contains(userId.ToString()))
+                ?? throw new InvalidOperationException($"User with ID {userId} not found");
+    }
+
+    // ---- Actions ----
+    public void ToggleEmployee(int userId)
+    {
+        var row = GetRowByUserId(userId);
+        var button = row.FindElement(By.CssSelector("button"));
+        button.Click();
+    }
+
+    // ---- Queries ----
+    public bool IsEmployeeActive(int userId)
+    {
+        var row = GetRowByUserId(userId);
+        var text = row.FindElement(By.CssSelector("button")).Text.Trim().ToLower();
+        return text.Contains("deactiveren");
+    }
+
+    // ---- Wait helpers ----
+    public void WaitUntilEmployeeStatus(int userId, bool shouldBeActive)
+    {
+        _wait.Until(driver =>
         {
-            _driver = driver;
-            _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15)); // langer voor Vue updates
-        }
-
-        public string Url => "http://localhost:55050/admin/employeemanage";
-
-        private By TableRows => By.CssSelector("table tbody tr");
-
-        // ---- Navigation ----
-        public EmployeeManagementPage GoTo()
-        {
-            _driver.Navigate().GoToUrl(Url);
-            WaitUntilVisible(TableRows);
-            return this;
-        }
-
-        private IWebElement GetRowByUserId(int userId)
-        {
-            return _driver.FindElements(TableRows)
-                          .FirstOrDefault(r => r.Text.Contains(userId.ToString()))
-                   ?? throw new InvalidOperationException($"User with ID {userId} not found");
-        }
-
-        // ---- Actions ----
-        public void ToggleEmployee(int userId)
-        {
-            var row = GetRowByUserId(userId);
-            var button = row.FindElement(By.CssSelector("button"));
-            button.Click();
-        }
-
-        // ---- Queries ----
-        public bool IsEmployeeActive(int userId)
-        {
-            var row = GetRowByUserId(userId);
-            var text = row.FindElement(By.CssSelector("button")).Text.Trim().ToLower();
-            return text.Contains("deactiveren"); // knop toont 'Deactiveren' → medewerker actief
-        }
-
-        // ---- Wait helpers ----
-        public void WaitUntilEmployeeStatus(int userId, bool shouldBeActive)
-        {
-            _wait.Until(driver =>
+            try
             {
-                try
-                {
-                    var row = GetRowByUserId(userId);
-                    var text = row.FindElement(By.CssSelector("button")).Text.Trim().ToLower();
+                var row = GetRowByUserId(userId);
+                var text = row.FindElement(By.CssSelector("button")).Text.Trim().ToLower();
 
-                    if (shouldBeActive && text.Contains("deactiveren")) return true;
-                    if (!shouldBeActive && text.Contains("activeren")) return true;
+                if (shouldBeActive && text.Contains("deactiveren")) return true;
+                if (!shouldBeActive && text.Contains("activeren")) return true;
 
-                    return false;
-                }
-                catch
-                {
-                    return false; // DOM nog niet geüpdatet
-                }
-            });
-        }
-
-        private void WaitUntilVisible(By locator)
-        {
-            _wait.Until(driver =>
+                return false;
+            }
+            catch
             {
-                var elements = driver.FindElements(locator);
-                return elements.Count > 0 && elements.All(e => e.Displayed);
-            });
-        }
+                return false;
+            }
+        });
+    }
+
+    private void WaitUntilVisible(By locator)
+    {
+        _wait.Until(driver =>
+        {
+            var elements = driver.FindElements(locator);
+            return elements.Count > 0 && elements.All(e => e.Displayed);
+        });
     }
 }

@@ -15,7 +15,7 @@ export function useEmployees(roles: Role[]) {
   const roleById: Record<number, Role> = {}
   roles.forEach(r => (roleById[r.Id] = r))
 
-  // Helper om role codes naar IDs te mappen
+  // Helper to map role codes to IDs
   function mapRoleCodesToIds(roleCodes: string[]): number[] {
     return roleCodes
       .map(code => roles.find(r => r.Code === code)?.Id)

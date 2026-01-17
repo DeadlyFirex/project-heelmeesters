@@ -53,7 +53,6 @@ public class AdminController : ControllerBase
     /// <item> HTTP 404 if Role with Id not found </item>
     /// </list>
     /// </returns>
-    // PATCH /admin/user/{userId}/role/{roleId}
     [HttpPatch]
     [Route("user/{userId:int}/role/{roleId:int}")]
     [Authorize]

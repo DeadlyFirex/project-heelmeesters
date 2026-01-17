@@ -8,20 +8,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <None Remove="UI\TestData\invalidSeed.txt" />
-      <None Remove="UI\TestData\validSeed.json" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Content Include="UI\TestData\invalidSeed.txt">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </Content>
-      <Content Include="UI\TestData\validSeed.json">
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </Content>
-    </ItemGroup>
-
-    <ItemGroup>
         <!-- Visual Studio integration-->
         <PackageReference Include="coverlet.collector" Version="6.0.4" />
         <!-- ASP.NET Core testing libraries -->

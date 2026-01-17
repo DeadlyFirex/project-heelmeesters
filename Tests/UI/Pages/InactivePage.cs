@@ -4,34 +4,32 @@ using OpenQA.Selenium.Support.UI;
 using System;
 using System.Linq;
 
-namespace project_heelmeesters.Tests.UI.Pages
+namespace project_heelmeesters.Tests.UI.Pages;
+public class InactivePage
 {
-    public class InactivePage
+    private readonly IWebDriver _driver;
+    private readonly WebDriverWait _wait;
+
+    public InactivePage(IWebDriver driver)
     {
-        private readonly IWebDriver _driver;
-        private readonly WebDriverWait _wait;
+        _driver = driver;
+        _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
+    }
 
-        public InactivePage(IWebDriver driver)
+    private By Header => By.CssSelector("h1");
+
+    public void WaitUntilVisible()
+    {
+        _wait.Until(d =>
         {
-            _driver = driver;
-            _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
-        }
+            var h1 = d.FindElements(Header)
+                        .FirstOrDefault(el => el.Text.Contains("Je account is gedeactiveerd"));
+            return h1 != null && h1.Displayed;
+        });
+    }
 
-        private By Header => By.CssSelector("h1");
-
-        public void WaitUntilVisible()
-        {
-            _wait.Until(d =>
-            {
-                var h1 = d.FindElements(Header)
-                          .FirstOrDefault(el => el.Text.Contains("Je account is gedeactiveerd"));
-                return h1 != null && h1.Displayed;
-            });
-        }
-
-        public string GetHeaderText()
-        {
-            return _driver.FindElement(Header).Text;
-        }
+    public string GetHeaderText()
+    {
+        return _driver.FindElement(Header).Text;
     }
 }

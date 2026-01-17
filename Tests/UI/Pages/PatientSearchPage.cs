@@ -17,7 +17,7 @@ public class PatientSearchPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/generalpractitioner/patients";
+    const string Url = "http://localhost:55050/generalpractitioner/patients";
 
     // ---- Locators ----
     private By BackToDashboardButton => By.XPath("//button[normalize-space()='Back to Dashboard']");
@@ -57,7 +57,6 @@ public class PatientSearchPage
         input.Clear();
         input.SendKeys(ddMmYyyy);
 
-        // Wacht tot de eerste rij zichtbaar is of 'Geen resultaten' verschijnt
         _wait.Until(driver =>
         {
             var rows = driver.FindElements(PatientsTableRows).Where(r => r.Displayed).ToList();

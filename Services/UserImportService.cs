@@ -3,7 +3,6 @@ using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.DTO;
 using project_heelmeesters.Server.Models.Enums;
-using project_heelmeesters.Server.Services;
 using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Services;

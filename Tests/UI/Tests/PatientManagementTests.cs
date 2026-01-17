@@ -5,119 +5,113 @@ using project_heelmeesters.Tests.UI.Pages;
 using System;
 using Xunit;
 
-namespace project_heelmeesters.Tests.UI.Tests
+namespace project_heelmeesters.Tests.UI.Tests;
+public class PatientManagementTests : BaseTest
 {
-    public class PatientManagementTests : BaseTest
+    private const string AdminEmail = "admin@admin.com";
+    private const string AdminPassword = "Admin@12345";
+    private void LoginAsAdmin()
     {
-        private void LoginAsAdmin()
-        {
-            var loginPage = new LoginPage(Driver);
+        var loginPage = new LoginPage(Driver);
 
-            loginPage.GoTo()
-                     .EnterEmail("admin@admin.com")
-                     .EnterPassword("Admin@12345")
-                     .Submit();
+        loginPage.GoTo()
+                    .EnterEmail(AdminEmail)
+                    .EnterPassword(AdminPassword)
+                    .Submit();
 
-            var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(20));
-            wait.Until(d => d.Url.Contains("/admin/audittrails"));
-        }
+        var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(20));
+        wait.Until(d => d.Url.Contains("/admin/audittrails"));
+    }
 
-        // =========================
-        // Filters
-        // =========================
-        [Fact]
-        public void TC_SB_06_01_01_FilterById_ShouldShowCorrectPatient()
-        {
-            LoginAsAdmin();
-            var page = new PatientManagementPage(Driver);
+    // FilterTests
+    [Fact]
+    public void TC_SB_06_01_01_FilterById_ShouldShowCorrectPatient()
+    {
+        LoginAsAdmin();
+        var page = new PatientManagementPage(Driver);
 
-            page.GoTo()
-                .FilterById("16");
+        page.GoTo()
+            .FilterById("16");
 
-            Assert.True(page.IsPatientDisplayed(16));
-        }
+        Assert.True(page.IsPatientDisplayed(16));
+    }
 
-        [Fact]
-        public void TC_SB_06_01_02_FilterByName_ShouldShowCorrectPatient()
-        {
-            LoginAsAdmin();
-            var page = new PatientManagementPage(Driver);
+    [Fact]
+    public void TC_SB_06_01_02_FilterByName_ShouldShowCorrectPatient()
+    {
+        LoginAsAdmin();
+        var page = new PatientManagementPage(Driver);
 
-            page.GoTo()
-                .FilterByName("Geesje Vlug");
+        page.GoTo()
+            .FilterByName("Geesje Vlug");
 
-            Assert.True(page.IsPatientDisplayed(4));
-        }
+        Assert.True(page.IsPatientDisplayed(4));
+    }
 
-        [Fact]
-        public void TC_SB_06_01_03_FilterByEmail_ShouldShowCorrectPatient()
-        {
-            LoginAsAdmin();
-            var page = new PatientManagementPage(Driver);
+    [Fact]
+    public void TC_SB_06_01_03_FilterByEmail_ShouldShowCorrectPatient()
+    {
+        LoginAsAdmin();
+        var page = new PatientManagementPage(Driver);
 
-            page.GoTo()
-                .FilterByEmail("patient16@patient.com");
+        page.GoTo()
+            .FilterByEmail("patient16@patient.com");
 
-            Assert.True(page.IsPatientDisplayed(1));
-        }
+        Assert.True(page.IsPatientDisplayed(1));
+    }
 
-        // =========================
-        // Pagination
-        // =========================
-        [Fact]
-        public void TC_SB_06_01_04_PaginationNext_ShouldShowNextPage()
-        {
-            LoginAsAdmin();
-            var page = new PatientManagementPage(Driver);
+    // PaginationTests
+    [Fact]
+    public void TC_SB_06_01_04_PaginationNext_ShouldShowNextPage()
+    {
+        LoginAsAdmin();
+        var page = new PatientManagementPage(Driver);
 
-            page.GoTo()
-                .GoToNextPage();
+        page.GoTo()
+            .GoToNextPage();
 
-            Assert.True(Driver.FindElements(By.CssSelector("table tbody tr")).Count > 0);
-        }
+        Assert.True(Driver.FindElements(By.CssSelector("table tbody tr")).Count > 0);
+    }
 
-        [Fact]
-        public void TC_SB_06_01_05_PaginationPrevious_ShouldShowPreviousPage()
-        {
-            LoginAsAdmin();
-            var page = new PatientManagementPage(Driver);
+    [Fact]
+    public void TC_SB_06_01_05_PaginationPrevious_ShouldShowPreviousPage()
+    {
+        LoginAsAdmin();
+        var page = new PatientManagementPage(Driver);
 
-            page.GoTo()
-                .GoToNextPage()
-                .GoToPreviousPage();
+        page.GoTo()
+            .GoToNextPage()
+            .GoToPreviousPage();
 
-            Assert.True(Driver.FindElements(By.CssSelector("table tbody tr")).Count > 0);
-        }
+        Assert.True(Driver.FindElements(By.CssSelector("table tbody tr")).Count > 0);
+    }
 
-        // =========================
-        // Anonymize
-        // =========================
-        [Fact]
-        public void TC_SB_06_01_06_AnonymizePatient_ShouldRemovePatient()
-        {
-            LoginAsAdmin();
-            var page = new PatientManagementPage(Driver);
+    // AnonymizeTests
+    [Fact]
+    public void TC_SB_06_01_06_AnonymizePatient_ShouldRemovePatient()
+    {
+        LoginAsAdmin();
+        var page = new PatientManagementPage(Driver);
 
-            page.GoTo()
-                .AnonymizePatient(22);
+        page.GoTo()
+            .AnonymizePatient(22);
 
-            Assert.False(page.IsPatientDisplayed(22));
-        }
+        Assert.False(page.IsPatientDisplayed(22));
+    }
 
-        [Fact]
-        public void TC_SB_06_01_07_FilterThenAnonymize_ShouldRemovePatient()
-        {
-            LoginAsAdmin();
-            var page = new PatientManagementPage(Driver);
+    [Fact]
+    public void TC_SB_06_01_07_FilterThenAnonymize_ShouldRemovePatient()
+    {
+        LoginAsAdmin();
+        var page = new PatientManagementPage(Driver);
 
-            page.GoTo()
-                .FilterById("21");
+        page.GoTo()
+            .FilterById("21");
 
-            Assert.True(page.IsPatientDisplayed(21));
+        Assert.True(page.IsPatientDisplayed(21));
 
-            page.AnonymizePatient(21);
+        page.AnonymizePatient(21);
 
-            Assert.False(page.IsPatientDisplayed(21));
-        }
+        Assert.False(page.IsPatientDisplayed(21));
     }
 }

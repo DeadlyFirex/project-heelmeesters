@@ -14,7 +14,7 @@ public class RoleManagmentPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/admin/manageroles";
+    const string Url = "http://localhost:55050/admin/manageroles";
 
     // ---- Locators ----
     private By Table => By.CssSelector("table");
@@ -27,7 +27,6 @@ public class RoleManagmentPage
     public RoleManagmentPage GoTo()
     {
         _driver.Navigate().GoToUrl(Url);
-        WaitUntilVisible(Table);
         return this;
     }
 
@@ -66,7 +65,7 @@ public class RoleManagmentPage
     }
     public RoleManagmentPage RemoveRoleFromUser(int userId, string roleName)
     {
-        // Klik op de remove knop
+        // click remove button next 
         var row = GetRowByUserId(userId);
         var roleBadge = row.FindElements(By.CssSelector("span"))
                            .FirstOrDefault(span => span.Text.Contains(roleName));
@@ -77,23 +76,23 @@ public class RoleManagmentPage
             removeButton.Click();
         }
 
-        // Wacht tot de rol echt verdwenen is
+        // wait till the role is removed from the UI
         _wait.Until(driver =>
         {
             try
             {
                 var updatedRow = GetRowByUserId(userId);
-                // Check of de badge nog bestaat
+                // Check if badge is gone
                 return updatedRow.FindElements(By.CssSelector("span"))
                                  .All(span => !span.Text.Contains(roleName));
             }
             catch (StaleElementReferenceException)
             {
-                return true; // DOM geüpdatet, rol weg
+                return true; // DOM updated → rol gone
             }
             catch (InvalidOperationException)
             {
-                return true; // row niet gevonden → rol weg
+                return true; // row not found → rol gone
             }
         });
 
@@ -105,7 +104,7 @@ public class RoleManagmentPage
     {
         try
         {
-            var row = GetRowByUserId(userId); // DOM opnieuw ophalen
+            var row = GetRowByUserId(userId); // load dom again
             return row.FindElements(By.CssSelector("span"))
                       .Any(span => span.Text.Contains(roleName));
         }
