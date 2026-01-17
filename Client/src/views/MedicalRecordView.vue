@@ -36,8 +36,8 @@
             </div>
 
             <div class="text-sm text-gray-700">
-              <p><strong>Patiënt ID:</strong> {{ record.patientId }}</p>
-              <p><strong>Medewerker ID:</strong> {{ record.employeeId }}</p>
+              <p><strong>Patiënt naam:</strong> {{ patients[record.patientId] }}</p>
+              <p><strong>Medewerker naam:</strong> {{ employees[record.employeeId] }}</p>
             </div>
 
             <div v-if="record.description">
@@ -68,6 +68,13 @@
 
   const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
-  const { medicalRecords, loading, error, formatDate } = useMedicalRecords()
+  const {
+    medicalRecords,
+    loading,
+    error,
+    formatDate,
+    patients,
+    employees
+  } = useMedicalRecords()
 </script>
 

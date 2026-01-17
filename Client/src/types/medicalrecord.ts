@@ -1,9 +1,9 @@
 export interface MedicalRecord {
-  Id: number
-  PatientId: number
-  EmployeeId: number
-  CreatedAt: string
-  Description?: string
-  Diagnoses?: string
-  MedicalReports?: string
+  id: number
+  patientId: number
+  employeeId: number
+  createdAt: string
+  description?: string
+  diagnoses?: string
+  medicalReports?: string
 }
