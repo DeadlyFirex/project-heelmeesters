@@ -21,4 +21,5 @@ public class Employee
     public ICollection<Appointment> Appointments { get; set; } = new HashSet<Appointment>();
     public ICollection<Declaration> Declarations { get; set; } = new HashSet<Declaration>();
     public ICollection<MedicalRecord> MedicalRecords { get; set; } = new HashSet<MedicalRecord>();
+    public ICollection<Treatment> Treatments { get; set; } = new HashSet<Treatment>();
 }

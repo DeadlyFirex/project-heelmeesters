@@ -96,7 +96,7 @@ public class EmployeeController : ControllerBase
         [FromRoute] int specialismId)
     {
         var specialists = await _context.Employee
-            .Where(e => e.Specializations.Any(s => s.Id == specialismId))
+            .Where(e => e.Specializations.Any(s => s.Id == specialismId) && e.User != null)
             .Select(u => new EmployeeFetchResponse
             {
                 Id = u.Id,
@@ -110,7 +110,7 @@ public class EmployeeController : ControllerBase
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
             }).ToListAsync();
 
-        if (specialists == null)
+        if (specialists.Count == 0)
         {
             return NotFound(new { Message = $"No employees found with specialism ID {specialismId}." });
         }
@@ -125,7 +125,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeesFilterByGp()
     {
         return Ok(await _context.Employee
-            .Where(e => e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
+            .Where(e => e.User != null && e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
             .Select(u => new EmployeeFetchResponse
             {
                 Id = u.Id,
@@ -146,7 +146,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<EmployeeSimpleFetchResponse>> GetEmployeesFilterByGpSimple()
     {
         return Ok(await _context.Employee
-            .Where(e => e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
+            .Where(e => e.User != null && e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
             .Select(u => new EmployeeSimpleFetchResponse
             {
                 Id = u.Id,
@@ -221,5 +221,43 @@ public class EmployeeController : ControllerBase
             }).ToListAsync();
 
         return Ok(patients);
+    }
+
+    // POST /employee/{id}/assign-treatments
+    /// <summary>
+    /// Assigns treatments to an employee.
+    /// </summary>
+    /// <param name="id">Employee ID</param>
+    /// <param name="request">Request containing treatment IDs</param>
+    /// <returns>HTTP 200 if successful</returns>
+    [HttpPost]
+    [Route("{id:int}/assign-treatments")]
+    [Authorize]
+    public async Task<IActionResult> AssignTreatments([FromRoute] int id, [FromBody] AssignTreatmentsRequest request)
+    {
+        var employee = await _context.Employee.Include(e => e.Treatments).FirstOrDefaultAsync(e => e.Id == id);
+        if (employee == null)
+        {
+            return NotFound(new { Message = $"Employee with ID {id} not found." });
+        }
+
+        var treatments = await _context.Treatment.Where(t => request.TreatmentIds.Contains(t.Id)).ToListAsync();
+        if (treatments.Count != request.TreatmentIds.Count)
+        {
+            return BadRequest(new { Message = "One or more treatments not found." });
+        }
+
+        foreach (var treatment in treatments)
+        {
+            employee.Treatments.Add(treatment);
+        }
+        await _context.SaveChangesAsync();
+
+        return Ok(new { Message = "Treatments successfully assigned." });
+    }
+
+    public class AssignTreatmentsRequest
+    {
+        public List<int> TreatmentIds { get; set; } = new();
     }
 }
