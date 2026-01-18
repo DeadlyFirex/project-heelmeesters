@@ -1,4 +1,4 @@
-﻿import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '@/services/http'
 import type {Patient} from '@/types/patient'
@@ -137,6 +137,12 @@ export function useGp() {
   function goToResults(patientId: number) {
       router.push(`/generalpractitioner/patients/${patientId}/results`)
   }
+  function goToDossiers(patientId: number) {
+    router.push({
+      name: 'medicalrecord',
+      query: { patientId: patientId.toString() }
+    })
+  }
 
   return {
     patients,
@@ -152,6 +158,7 @@ export function useGp() {
     getGender,
     getInsurerName,
     goToResults,
+    goToDossiers,
     fetchData
   }
 }

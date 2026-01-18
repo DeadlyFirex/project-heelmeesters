@@ -1,10 +1,15 @@
 import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import http from '@/services/http'
 import type { MedicalRecord } from '@/types/medicalrecord'
 import type { Patient } from '@/types/patient'
 import type { Specialist } from '@/types/specialist'
 
 export function useMedicalRecords() {
+  const route = useRoute()
+
+  const patientId = route.query.patientId ? Number(route.query.patientId) : undefined
+
   const medicalRecords = ref<MedicalRecord[]>([])
   const loading = ref(true)
   const error = ref('')
@@ -38,12 +43,18 @@ export function useMedicalRecords() {
         '/medicalRecord/own'
       )
 
-      medicalRecords.value = res.data
+      let records = res.data
+
+      if (patientId) {
+        records = records.filter(r => r.patientId === patientId)
+      }
+
+      medicalRecords.value = records
 
       const patientIds = new Set<number>()
       const employeeIds = new Set<number>()
 
-      res.data.forEach(r => {
+      records.forEach(r => {
         patientIds.add(r.patientId)
         employeeIds.add(r.employeeId)
       })
@@ -68,6 +79,7 @@ export function useMedicalRecords() {
     employees,
     loading,
     error,
-    formatDate
+    formatDate,
+    patientId
   }
 }

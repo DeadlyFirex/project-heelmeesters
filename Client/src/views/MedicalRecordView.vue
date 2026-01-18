@@ -9,15 +9,16 @@
       <div class="w-full max-w-5xl space-y-8">
 
         <h2 class="text-3xl font-extrabold text-gray-900 text-center">
-          Medische dossiers
+          Medisch dossier van
+          {{ patients[patientId ?? user.id] ?? 'Onbekende patiënt' }}
         </h2>
 
         <div v-if="loading" class="text-center text-gray-500">
-          Medische dossiers laden…
+          Medisch dossier laadt
         </div>
 
         <div v-else-if="medicalRecords.length === 0" class="text-center text-gray-500">
-          Geen medische dossiers gevonden.
+          Geen medisch dossier gevonden.
         </div>
 
         <div v-else class="space-y-6 pt-8">
@@ -27,11 +28,8 @@
             <div class="bg-gray-100 px-6 py-4 flex justify-between items-center">
               <div>
                 <h3 class="text-xl font-semibold text-gray-900">
-                  {{ patients[record.patientId] ?? 'Onbekend patiënt' }}
-                </h3>
-                <p class="text-sm text-gray-600">
                   Behandelaar: {{ employees[record.employeeId] ?? 'Onbekend medewerker' }}
-                </p>
+                </h3>
               </div>
               <span class="text-sm text-gray-500">
                 {{ formatDate(record.createdAt) }}
@@ -74,6 +72,7 @@
     error,
     formatDate,
     patients,
-    employees
+    employees,
+    patientId
   } = useMedicalRecords()
 </script>

@@ -47,7 +47,8 @@
               <th class="px-4 py-2 text-left">Geboortedatum</th>
               <th class="px-4 py-2 text-left">Geslacht</th>
               <th class="px-4 py-2 text-left">Verzekeraar</th>
-              <th class="px-4 py-2 text-left">Acties</th>
+              <th class="px-4 py-2 text-left">Resultaten</th>
+              <th class="px-4 py-2 text-left">Dossiers</th>
             </tr>
           </thead>
           <tbody>
@@ -73,6 +74,14 @@
                   :data-testid="`btn-view-results-${patient.id}`"
                 >
                   Onderzoeksresultaten bekijken
+                </button>
+              </td>
+              <td class="px-4 py-2">
+                <button
+                  @click.stop="goToDossiers(patient.id)"
+                  class="px-3 py-1 text-xs font-semibold text-white bg-red-800 rounded-full hover:bg-red-700 transition-colors"
+                 >
+                  Medisch dossier bekijken
                 </button>
               </td>
             </tr>
@@ -106,7 +115,8 @@
     getGender,
     getInsurerName,
     isDobMatch,
-    goToResults
+    goToResults,
+    goToDossiers
   } = useGp()
 
   
