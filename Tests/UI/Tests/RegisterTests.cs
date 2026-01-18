@@ -3,7 +3,7 @@ using OpenQA.Selenium.Support.UI;
 using project_heelmeesters.Tests.Integration.Base;
 using project_heelmeesters.Tests.UI.Pages;
 
-namespace project_heelmeesters.Tests.Integration.Tests;
+namespace project_heelmeesters.Tests.UI.Tests;
 
 public class RegisterTests : BaseTest
 {

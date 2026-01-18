@@ -13,5 +13,7 @@ public enum AuditTypeEnum
     RoleAssign = 8,
     RoleRemove = 9,
     Register = 10,
-    FailedRegister = 11
+    FailedRegister = 11,
+    MedicalRecordCreate = 12,
+    MedicalRecordRead = 13,
 }
