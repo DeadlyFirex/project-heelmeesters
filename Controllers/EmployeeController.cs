@@ -38,6 +38,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeeById([FromRoute] int id)
     {
         var employee = await _context.Employee
+            .Include(e => e.Treatments)
             .Where(u => u.Id == id)
             .Select(u => new EmployeeFetchResponse
             {
@@ -50,6 +51,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                TreatmentIds = u.Treatments.Select(t => t.Id).ToList()
             }).FirstOrDefaultAsync();
 
         if (employee == null)
@@ -224,33 +226,45 @@ public class EmployeeController : ControllerBase
     }
 
     // POST /employee/{id}/assign-treatments
-    /// <summary>
-    /// Assigns treatments to an employee.
-    /// </summary>
-    /// <param name="id">Employee ID</param>
-    /// <param name="request">Request containing treatment IDs</param>
-    /// <returns>HTTP 200 if successful</returns>
     [HttpPost]
     [Route("{id:int}/assign-treatments")]
     [Authorize]
     public async Task<IActionResult> AssignTreatments([FromRoute] int id, [FromBody] AssignTreatmentsRequest request)
     {
-        var employee = await _context.Employee.Include(e => e.Treatments).FirstOrDefaultAsync(e => e.Id == id);
+        // 1. Include Treatments zodat we weten wat de employee al heeft
+        var employee = await _context.Employee
+            .Include(e => e.Treatments) 
+            .FirstOrDefaultAsync(e => e.Id == id);
+
         if (employee == null)
         {
             return NotFound(new { Message = $"Employee with ID {id} not found." });
         }
 
-        var treatments = await _context.Treatment.Where(t => request.TreatmentIds.Contains(t.Id)).ToListAsync();
-        if (treatments.Count != request.TreatmentIds.Count)
+        // Check of er ids zijn meegestuurd
+        if (request.TreatmentIds == null || !request.TreatmentIds.Any())
+        {
+            return BadRequest(new { Message = "No treatments provided." });
+        }
+
+        var treatments = await _context.Treatment
+            .Where(t => request.TreatmentIds.Contains(t.Id))
+            .ToListAsync();
+
+        if (treatments.Count != request.TreatmentIds.Distinct().Count()) // Gebruik Distinct() voor veiligheid
         {
             return BadRequest(new { Message = "One or more treatments not found." });
         }
 
         foreach (var treatment in treatments)
         {
-            employee.Treatments.Add(treatment);
+            // 2. CRUCIALE CHECK: Voeg alleen toe als hij nog niet bestaat
+            if (!employee.Treatments.Any(t => t.Id == treatment.Id))
+            {
+                employee.Treatments.Add(treatment);
+            }
         }
+    
         await _context.SaveChangesAsync();
 
         return Ok(new { Message = "Treatments successfully assigned." });
@@ -258,6 +272,7 @@ public class EmployeeController : ControllerBase
 
     public class AssignTreatmentsRequest
     {
+        // Zorg dat deze naam matcht met wat je vanuit Vue stuurt (case-insensitive in .NET Core, maar spelling moet kloppen)
         public List<int> TreatmentIds { get; set; } = new();
     }
 }

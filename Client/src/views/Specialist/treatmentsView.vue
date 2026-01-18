@@ -72,8 +72,12 @@ export default {
       try {
         const response = await http.get('/employee/own');
         this.employeeId = response.data.id;
+
+        if (response.data.treatmentIds) {
+          this.selectedTreatmentIds = response.data.treatmentIds;
+        }
       } catch (error) {
-        this.errorMessage = 'Er is een fout opgetreden bij het ophalen van de medewerker ID.';
+        this.errorMessage = 'Er is een fout opgetreden bij het ophalen van de medewerker gegevens.';
       }
     },
     toggleTreatmentSelection(treatment) {
@@ -94,11 +98,12 @@ export default {
       }
       try {
         await http.post(`/employee/${this.employeeId}/assign-treatments`, {
-          treatments: this.selectedTreatmentIds,
+          treatmentIds: this.selectedTreatmentIds,
         });
         this.successMessage = 'Behandelingen succesvol toegewezen.';
         this.selectedTreatmentIds = [];
       } catch (error) {
+        console.error(error); // Log de echte error in de console voor debugging
         this.errorMessage = 'Er is een fout opgetreden bij het toewijzen van de behandelingen.';
       }
     },

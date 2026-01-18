@@ -11,4 +11,5 @@ public class EmployeeFetchResponse
     public required int UserId { get; set; }
     public List<string> Roles { get; set; } = new();
     public List<string> Specializations { get; set; } = new();
+    public List<int> TreatmentIds { get; set; } = new();
 }
