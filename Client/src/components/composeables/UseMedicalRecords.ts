@@ -8,14 +8,29 @@ import type { Specialist } from '@/types/specialist'
 export function useMedicalRecords() {
   const route = useRoute()
 
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
   const patientId = route.query.patientId ? Number(route.query.patientId) : undefined
 
   const medicalRecords = ref<MedicalRecord[]>([])
   const loading = ref(true)
   const error = ref('')
+  const hasAccess = ref(true)
 
   const patients = ref<Record<number, string>>({})
   const employees = ref<Record<number, string>>({})
+
+  async function checkAccess(patientId: number, roles: string[]): Promise<boolean> {
+    if (roles.includes('PAT')) {
+      return patientId === undefined || patientId === user.patientId
+    }
+
+    if (roles.includes('GP') || roles.includes('SPEC')) {
+      const { data } = await http.get<Patient[]>('/employee/own/patients')
+      return data.some(p => p.id === patientId)
+    }
+
+    return false
+  }
 
   function formatDate(date: string) {
     return new Date(date).toLocaleDateString('nl-NL')
@@ -46,6 +61,15 @@ export function useMedicalRecords() {
       let records = res.data
 
       if (patientId) {
+        const allowed = await checkAccess(patientId, user.roles)
+
+        if (!allowed) {
+          hasAccess.value = false
+          medicalRecords.value = []
+          loading.value = false
+          return
+        }
+
         records = records.filter(r => r.patientId === patientId)
       }
 
@@ -80,6 +104,7 @@ export function useMedicalRecords() {
     loading,
     error,
     formatDate,
+    hasAccess,
     patientId
   }
 }

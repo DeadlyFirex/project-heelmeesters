@@ -8,13 +8,19 @@
     <div class="flex-1 flex justify-center px-4 py-8">
       <div class="w-full max-w-5xl space-y-8">
 
-        <h2 class="text-3xl font-extrabold text-gray-900 text-center">
+        <h2 v-if="hasAccess && medicalRecords.length > 0"
+            class="text-3xl font-extrabold text-gray-900 text-center">
           Medisch dossier van
-          {{ patients[patientId ?? user.id] ?? 'Onbekende patiënt' }}
+          {{ patients[patientId ?? user.id] }}
         </h2>
 
         <div v-if="loading" class="text-center text-gray-500">
           Medisch dossier laadt
+        </div>
+
+        <div v-else-if="!hasAccess"
+             class="bg-red-50 border border-red-200 text-red-700 p-6 rounded-xl">
+          U heeft geen toegang tot deze gegevens.
         </div>
 
         <div v-else-if="medicalRecords.length === 0" class="text-center text-gray-500">
@@ -73,6 +79,7 @@
     formatDate,
     patients,
     employees,
+    hasAccess,
     patientId
   } = useMedicalRecords()
 </script>
