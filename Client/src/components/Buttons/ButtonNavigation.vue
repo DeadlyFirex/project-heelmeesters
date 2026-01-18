@@ -1,10 +1,6 @@
 <template>
-  <Button
-    v-bind="attrs"
-    type="button"
-    class="!w-fit !p-3 !bg-white !text-black !border !border-black"
-  >
-    <slot></slot>
+  <Button v-bind="attrs" type="button">
+    <slot />
   </Button>
 </template>
 

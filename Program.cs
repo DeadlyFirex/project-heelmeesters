@@ -49,6 +49,8 @@ if (builder.Environment.IsDevelopment() || (builder.Environment.IsProduction() &
     builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, DeclarationSeeder>();
+    builder.Services.AddScoped<IUserImportService, UserImportService>();
+    builder.Services.AddScoped<IEmployeeImportService, EmployeeImportService>();
 }
 
 // Retrieve the connection string from environment variable

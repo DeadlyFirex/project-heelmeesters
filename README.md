@@ -11,7 +11,7 @@ Main repository for the P6 `project-heelmeesters` group project.
 </div>
 
 ## Overview
-Project Heelmeesters is a full-stack web application built by the H group to demonstrate a modern SPA + API architecture. 
+Project Heelmeesters is a full-stack web application built by Team-15EC™ to demonstrate a modern SPA + API architecture. 
 The repository contains an ASP\.NET Core (\.NET 10) back\-end implemented in C\#, 
 and a Vue\.js front\-end using TypeScript and JavaScript. 
 The app exposes a RESTful API for data operations, serves a client single\-page application, 
@@ -69,9 +69,16 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 The `SpaProxy` will automatically forward requests to the back-end API.
 ### Docker
 > Ensure [Docker](https://www.docker.com/get-started/) & [Docker Compose](https://www.docker.com/get-started/) is installed on your system.
+
+The repository contains multiple `Dockerfile` and `docker-compose.yml` files. Each with relevant file extensions wich represent the environment the file should be used for.
+>The `Development` environment can be run on any computer. The `Production environment` is only meant to be used on the server, due to DNS configuration only present on said server.
+
+#### Setup
+Apply the following steps to set up the docker environment:
+
 1. Build the Docker image:
 ```bash
-   $ ~ docker compose build --with-dependencies --no-cache
+   $ ~ docker compose -f docker-compose.<Environment>.yml build --with-dependencies --no-cache
 ```
 > Due to a Windows Docker bug, you may need to run the `npm run build` command
 2. Build the VueJS front-end
@@ -80,32 +87,77 @@ The `SpaProxy` will automatically forward requests to the back-end API.
    $ ~ npm ci
    $ ~ npm run build
 ```
-> By default, this will detach the containers from your terminal, \
-> To run in the foreground, remove the `--detach` argument.
 3. Run the Docker containers
 ```bash
-   $ ~ docker compose up --detach
+   $ ~ docker compose -f docker-compose.<Environment>.yml up --detach
 ```
+> By default, this will detach the containers from your terminal, \
+> To run in the foreground, remove the `--detach` argument.
 3. Access the logs (optional)
 ```bash
-   $ ~ docker compose logs -f
+   $ ~ docker compose -f docker-compose.<Environment>.yml logs -f
 ```
 4. Access the front-end at `http://localhost:80` by default.
-> Remove the `--volumes` argument to keep the database data intact.
 5. Stopping the containers
 ```bash
-   $ ~ docker compose down --volumes --remove-orphans
+   $ ~ docker compose -f docker-compose.<Environment>.yml down --volumes --remove-orphans
 ```
+> Remove the `--volumes` argument to keep the database data intact.
 6. Removing all images (optional)
 ```bash
-   $ ~ docker compose rm --all --force --volumes
+   $ ~ docker compose -f docker-compose.<Environment>.yml rm --all --force --volumes
 ```
 7. Clear absolutely all Docker data (optional)
 ```bash
-   $ ~ docker compose rm --force --stop --volumes ; 
+   $ ~ docker compose -f docker-compose.<Environment>.yml rm --force --stop --volumes ; 
    docker rmi project-heelmeesters-backend:latest project-heelmeesters-client:latest --force ; 
    docker volume rm project-heelmeesters_mssqldata --force
 ```
+#### Restart/Update
+To restart/update the servers, apply the following steps:
+1. Ensure you are in the right directory
+```bash
+   $ ~ cd /opt/docker-projects/team-h/Acceptance
+```
+Or for production
+```bash
+   $ ~ cd /opt/docker-projects/team-h/Production
+```
+2. Update the branch
+```bash
+   $ ~ git fetch
+   $ ~ git pull
+```
+3. Build the VueJS front-end
+```bash
+   $ ~ cd Client/
+   $ ~ npm ci
+   $ ~ npm run build
+```
+4. Stop the running containers
+```bash
+   $ ~ docker compose -f docker-compose.<Environment>.yml down --volumes --remove-orphans
+```
+5. Remove any images (Optional)
+```bash
+   $ ~ docker rmi acceptance_client:latest
+   $ ~ docker rmi acceptance_backend:latest
+```
+Or for production
+```bash
+   $ ~ docker rmi production_client:latest
+   $ ~ docker rmi production_backend:latest
+```
+> Not removing the images may lead to certain features not being updated once the containers are running again
+6. Rebuild the docker images
+```bash
+   $ ~ docker compose -f docker-compose.<Environment>.yml build --with-dependencies --no-cache
+```
+7. Run the Docker containers
+```bash
+   $ ~ docker compose -f docker-compose.<Environment>.yml up --detach
+```
+Migrations are expected to be present in the directories on the server, due to the server not having dotnet installed.
 
 ---
 
@@ -113,7 +165,7 @@ The `SpaProxy` will automatically forward requests to the back-end API.
 ### Databases
 By default, the application is configured to use an `MSSQL` database. \
 If the application is run via `Docker`, an MSSQL container will be created automatically. \
-Instead, if running locally and no valid connection string is provided, a local SQLite database will be used. \
+Instead, if running locally and no valid connection string is provided, a local SQLite database will be used.
 #### Setup
 To simply create migrations with the current contexts, use the following commands:
 ```ps
@@ -123,18 +175,35 @@ or in (Git) Bash
 ```bash
    $ ~ ./Scripts/migrate.bash
 ```
+> These scripts will remove any existing migrations and SQLite `.db` files. After which a new SQLite migration will be created
+
 #### Development
-To create and update the database schema, use Entity Framework Core migrations. \
+To create and update the database schema, use Entity Framework Core migrations.
 > Ensure that no other instances of the application are running when applying migrations. \
 > If using SQLite locally, ensure the database file is not locked by another process.
 
-1. Create a new migrations
-```bash
-   $ ~ dotnet ef migrations add <MigrationName> --project project_heelmeesters.Server.csproj
+To create migrations manually, a migration type can be specified using the `EF_Migration_Type` environmental variable. \
+If no variable is given, a SQLServer migration will be created. \
+Currently supported migration options are `SQLite` and `SQLServer`. \
+To create a migration, use the following commands:
+```ps
+   $ ~ $env:EF_Migration_Type="<MigrationType>"
+
+   # The following command is rerquired if SQLServer is selected
+   $ ~ $env:ConnectionStrings__MyConnection="<ConnectionString>"
+
+   $ ~ dotnet ef migrations add <MigrationName> --context SchemaDbContext
 ```
-2. Apply pending migrations to the database
+or in (Git) Bash
 ```bash
-   $ ~ dotnet ef database update --project project_heelmeesters.Server.csproj
+   $ ~ EF_Migration_Type="<MigrationType>" dotnet ef migrations add <MigrationName> --context SchemaDbContext
+
+   # The following command is rerquired if SQLServer is selected
+   $ ~ EF_Migration_Type="<MigrationType>" ConnectionStrings__MyConnection="<ConnectionString>" dotnet ef migrations add <MigrationName> --context SchemaDbContext
+```
+To apply the migrations simply run:
+```ps
+   $ ~ dotnet ef database update --context SchemaDbContext
 ```
 
 ---

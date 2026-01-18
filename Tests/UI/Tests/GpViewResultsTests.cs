@@ -25,7 +25,7 @@ public class GpViewResultsTests : BaseTest
         var patientsPage = new GpPatientsPage(Driver);
         patientsPage.GoTo();
 
-        int patientId = 3; // Patient met behandelrelatie
+        int patientId = 7; // Patient met behandelrelatie
         patientsPage.ClickViewResults(patientId);
 
         var resultsPage = new ResultsPage(Driver);

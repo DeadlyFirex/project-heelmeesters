@@ -54,15 +54,27 @@ public class CreateAppointmentPage
 
     // ---- Referral / specialist interactions ----
 
-    public List<string> GetReferralOptionsText()
+    public List<string> GetReferralOptionsText(int timeoutSeconds = 5)
     {
-        var el = _driver.FindElements(ReferralSelect).FirstOrDefault();
+        var wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(timeoutSeconds));
+        var el = wait.Until(driver =>
+        {
+            var e = driver.FindElements(ReferralSelect).FirstOrDefault();
+            if (e == null || !e.Displayed) return null;
+
+            var select = new SelectElement(e);
+            // alleen opties met value en tekst
+            return select.Options.Any(o => !string.IsNullOrEmpty(o.GetAttribute("value")) && !string.IsNullOrEmpty(o.Text)) ? e : null;
+        });
+
         if (el == null) return new List<string>();
-        var select = new SelectElement(el);
-        return select.Options
-                     .Where(o => !string.IsNullOrEmpty(o.GetAttribute("value")))
-                     .Select(o => o.Text?.Trim() ?? string.Empty)
-                     .ToList();
+
+        var selectEl = new SelectElement(el);
+
+        return selectEl.Options
+                       .Where(o => !string.IsNullOrEmpty(o.GetAttribute("value")) && !string.IsNullOrEmpty(o.Text))
+                       .Select(o => o.Text.Trim())
+                       .ToList();
     }
 
     public CreateAppointmentPage SelectFirstReferral()

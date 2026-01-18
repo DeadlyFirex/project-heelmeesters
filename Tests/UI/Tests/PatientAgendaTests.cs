@@ -124,12 +124,12 @@ public class PatientAgendaTests : BaseTest
         // login as Patient
         var login = new LoginPage(Driver);
         login.GoTo()
-             .EnterEmail("patient2@patient.com")
+             .EnterEmail("patient3@patient.com")
              .EnterPassword("Patient@12345")
              .Submit();
 
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
-        wait.Until(d => d.Url.Contains("/dashboard"));
+        wait.Until(d => d.Url.Contains("/patient/dashboard"));
 
         var page = new AgendaPage(Driver);
         page.GoTo();
@@ -153,7 +153,7 @@ public class PatientAgendaTests : BaseTest
              .Submit();
 
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
-        wait.Until(d => d.Url.Contains("/dashboard"));
+        wait.Until(d => d.Url.Contains("/patient/dashboard"));
 
         var page = new AgendaPage(Driver);
         page.GoTo();
