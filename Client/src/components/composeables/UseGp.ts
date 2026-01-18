@@ -36,7 +36,9 @@ export function useGp() {
   const fetchData = async () => {
     try {
       const patientsRes = await http.get<Patient[]>('/employee/own/patients')
-      patients.value = patientsRes.data
+      patients.value = patientsRes.data.filter(
+        p => !p.firstName.startsWith('deleted_')
+      )
 
       const insurersRes = await http.get<Insurer[]>('/insurer/all')
       insurers.value = insurersRes.data

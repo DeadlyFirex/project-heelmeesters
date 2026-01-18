@@ -103,7 +103,7 @@ public class DashboardPage
         // Navigate directly to /agenda URL
         var currentUrl = _driver.Url;
         var baseUrl = currentUrl.Substring(0, currentUrl.IndexOf("/", 8)); // Get base URL (http://localhost:port)
-        _driver.Navigate().GoToUrl($"{baseUrl}/patient/agenda");
+        _driver.Navigate().GoToUrl($"{baseUrl}/agenda");
     }
 
     public void ClickNextMonthInCalendar()

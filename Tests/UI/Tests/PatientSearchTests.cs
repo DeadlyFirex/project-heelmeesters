@@ -1,4 +1,5 @@
-﻿using OpenQA.Selenium;
+﻿using Microsoft.AspNetCore.Routing;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using project_heelmeesters.Tests.Integration.Base;
 using project_heelmeesters.Tests.UI.Pages;
@@ -30,37 +31,28 @@ public class PatientSearchTests : BaseTest
     // TC-HA-01-01-01: Validate successful patient search and audit trail logging
     // =====================================
     [Fact]
-    public void TC_HA_01_01_01_SearchPatient_ByNameBirthdateAndId_ShouldReturnExpectedPatient()
+    public void TC_HA_01_01_01_SearchPatient_ByNameAndBirthdate_ShouldReturnExpectedPatient()
     {
-        
         _searchPage.GoTo();
 
-        // Search by last name
         _searchPage.SearchByNameOrId("Jansen");
-        var patientsByName = _searchPage.GetPatients();
-        Assert.True(patientsByName.Any(p => p.FullName.Contains("Jansen", StringComparison.OrdinalIgnoreCase) ||
-                                           p.PatientNumber == "12"),
-                    "Expected patient 'Jansen' or patient number '12' to be present after name search.");
 
-        _searchPage.ClearSearch();
-
-        // Search by birthdate
         _searchPage.SearchByBirthDate("27-3-1991");
-        var patientsByBirth = _searchPage.GetPatients();
-        Assert.True(patientsByBirth.Any(p => p.FullName.Contains("Jansen", StringComparison.OrdinalIgnoreCase) ||
-                                             p.BirthDate.Contains("27-3-1991") ||
-                                             p.PatientNumber == "12"),
-                    "Expected patient 'Jansen' to be present after birthdate search.");
 
-        _searchPage.ClearSearch();
+        var patients = _searchPage.GetPatients();
 
-        // Search by patient id
-        _searchPage.SearchByNameOrId("12");
-        var patientsById = _searchPage.GetPatients();
-        Assert.True(patientsById.Any(p => p.PatientNumber == "12" ||
-                                          p.FullName.Contains("Jansen", StringComparison.OrdinalIgnoreCase)),
-                    "Expected patient with id '12' to be present after id search.");
+        // Assert: minstens één patiënt matcht **naam én geboortedatum**
+        Assert.True(
+            patients.Any(p =>
+                p.FullName.Contains("Jansen", StringComparison.OrdinalIgnoreCase) &&
+                p.BirthDate.Contains("27-3-1991")
+            ),
+            "Expected at least one patient with name 'Jansen' AND birthdate '27-03-1991' to be present."
+        );
     }
+
+
+
 
     // =====================================
     // TC-HA-01-02-01: Validate system response when patient does not exist

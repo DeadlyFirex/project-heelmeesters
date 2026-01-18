@@ -9,28 +9,28 @@
 
     <ItemGroup>
         <!-- Visual Studio integration-->
-        <PackageReference Include="coverlet.collector" Version="6.0.4"/>
+        <PackageReference Include="coverlet.collector" Version="6.0.4" />
         <!-- ASP.NET Core testing libraries -->
-        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.0"/>
-        <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.0"/>
-        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1"/>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.0" />
+        <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.0" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
         <!-- Testing frameworks -->
-        <PackageReference Include="xunit" Version="2.9.3"/>
-        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4"/>
-        <PackageReference Include="Moq" Version="4.20.72"/>
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+        <PackageReference Include="Moq" Version="4.20.72" />
         <!-- Selenium WebDriver -->
-        <PackageReference Include="Selenium.WebDriver" Version="4.26.1"/>
-        <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="131.0.6778.10800"/>
-        <PackageReference Include="Selenium.Support" Version="4.26.1"/>
-        <PackageReference Include="WebDriverManager" Version="2.17.0"/>
+        <PackageReference Include="Selenium.WebDriver" Version="4.26.1" />
+        <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="131.0.6778.10800" />
+        <PackageReference Include="Selenium.Support" Version="4.26.1" />
+        <PackageReference Include="WebDriverManager" Version="2.17.0" />
         <!-- Database testing -->
-        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="9.0.11"/>
-        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="9.0.11" />
+        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\project_heelmeesters.Server.csproj"/>
-        <Using Include="Xunit"/>
+        <ProjectReference Include="..\project_heelmeesters.Server.csproj" />
+        <Using Include="Xunit" />
     </ItemGroup>
 
 </Project>

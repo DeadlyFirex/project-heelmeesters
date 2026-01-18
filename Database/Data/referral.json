@@ -29,7 +29,7 @@
     "CreatedAt": "2025-10-24T10:00:00Z",
     "TreatmentId": 13,
     "GeneralPractitionerId": 31,
-    "PatientId": 3
+    "PatientId": 1
   },
   {
     "Id": 5,
@@ -798,5 +798,29 @@
     "TreatmentId": 90,
     "GeneralPractitionerId": 35,
     "PatientId": 7
+  },
+    {
+    "Id": 101,
+    "Description": "Psychologisch gesprek follow-up",
+    "CreatedAt": "2025-12-26T12:00:00Z",
+    "TreatmentId": 90,
+    "GeneralPractitionerId": 35,
+    "PatientId": 1
+  },
+    {
+    "Id": 102,
+    "Description": "Psychologisch gesprek follow-up",
+    "CreatedAt": "2025-12-26T12:00:00Z",
+    "TreatmentId": 90,
+    "GeneralPractitionerId": 35,
+    "PatientId": 1
+  },
+    {
+    "Id": 103,
+    "Description": "Psychologisch gesprek follow-up",
+    "CreatedAt": "2025-12-26T12:00:00Z",
+    "TreatmentId": 90,
+    "GeneralPractitionerId": 35,
+    "PatientId": 1
   }
 ]
