@@ -60,6 +60,7 @@ public class AdministrationController : ControllerBase
                 Result = a.Result
             })
             .ToListAsync();
+        await _auditService.LogAsync(AuditTypeEnum.UserRead, $"User {user.Id} fetched all future appointments.");
 
         return Ok(result);
     }
@@ -73,6 +74,8 @@ public class AdministrationController : ControllerBase
         [FromBody] AppointmentUpdateForm dto)
     {
         var user = await this.GetCurrentUserAsync(_context);
+        if (user == null)
+            return Forbid();
 
         if (user?.Roles.All(r => r.Id != (int)UserRoleEnum.Administration) == true)
             return Forbid();
@@ -94,6 +97,11 @@ public class AdministrationController : ControllerBase
         if (appointment.StartTime == dto.StartTime)
             return BadRequest(new { error = "De nieuwe tijd moet anders zijn dan de huidige tijd." });
 
+        // --- Sla oude waarden op vóór update ---
+        var oldStartTime = appointment.StartTime;
+        var oldEndTime = appointment.EndTime;
+        var oldRemark = appointment.Remark;
+
         // Update start & endtijd
         appointment.StartTime = dto.StartTime;
         var duration = appointment.Referral?.Treatment?.Duration ?? 0;
@@ -102,6 +110,12 @@ public class AdministrationController : ControllerBase
         appointment.Remark = dto.Remark;
 
         await _context.SaveChangesAsync();
+
+        await _auditService.LogAsync(AuditTypeEnum.UserUpdate,
+            $"User {user!.Id} updated appointment {appointment.Id}: " +
+            $"StartTime {oldStartTime:O} -> {appointment.StartTime:O}, " +
+            $"EndTime {oldEndTime:O} -> {appointment.EndTime:O}, " +
+            $"Remark '{oldRemark}' -> '{appointment.Remark}'");
 
         return Ok(new AppointmentFetchResponse
         {
@@ -137,6 +151,9 @@ public class AdministrationController : ControllerBase
 
         if (appointment == null)
             return NotFound();
+
+        await _auditService.LogAsync(AuditTypeEnum.UserRead,
+            $"User {user.Id} fetched appointment {appointment.Id} details.");
 
         return Ok(new AppointmentFetchResponse
         {

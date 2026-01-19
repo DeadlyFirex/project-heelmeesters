@@ -21,6 +21,8 @@ export function useLogin() {
       router.push('/patient/dashboard')
     } else if (roles.includes('ADM')) {
       router.push('/admin/audittrails')
+    } else if (roles.includes('ADT')) {
+      router.push('/administration/appointments')
     } else {
       router.push('/dashboard')
     }

@@ -115,8 +115,9 @@ export function UseAppointmentEditAdministration() {
     if (!appointment.value.slot) { alert('Select a new date/time'); return }
 
     try {
+      const startUtc = new Date(appointment.value.slot.start.getTime() - appointment.value.slot.start.getTimezoneOffset() * 60000)
       const dto = {
-        StartTime: appointment.value.slot.start,
+        StartTime: startUtc.toISOString(), // UTC
         Remark: existingAppointment.value.remark || ''
       }
       await http.put(`/administration/update/${appointmentId}`, dto)
