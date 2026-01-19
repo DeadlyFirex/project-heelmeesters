@@ -4,6 +4,7 @@
       v-for="appointment in appointments"
       :key="appointment.id"
       class="bg-white rounded-xl shadow-md p-5 border border-gray-200 hover:shadow-lg transition mx-auto"
+      :data-id="appointment.id"
     >
       <div class="text-center text-gray-700 font-semibold mb-3 text-lg">
         {{ formatDateTime(appointment.startTime, appointment.endTime) }}
