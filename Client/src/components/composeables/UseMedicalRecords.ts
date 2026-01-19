@@ -1,4 +1,4 @@
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import http from '@/services/http'
 import type { MedicalRecord } from '@/types/medicalrecord'
@@ -15,6 +15,9 @@ export function useMedicalRecords() {
   const loading = ref(true)
   const error = ref('')
   const hasAccess = ref(true)
+
+  const selectedMonth = ref('')
+  const openIds = ref<Set<number>>(new Set())
 
   const patients = ref<Record<number, string>>({})
   const employees = ref<Record<number, string>>({})
@@ -101,6 +104,37 @@ export function useMedicalRecords() {
     }
   }
 
+  const availableMonths = computed(() => {
+    const months = new Set<string>()
+    medicalRecords.value.forEach(r => {
+      const date = new Date(r.createdAt)
+      months.add(`${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`)
+    })
+    return Array.from(months)
+      .sort((a, b) => b.localeCompare(a))
+      .map(m => {
+        const [year, month] = m.split('-')
+        return { value: m, label: `${month}-${year}` }
+      })
+  })
+
+  const filteredRecords = computed(() => {
+    if (!selectedMonth.value) return medicalRecords.value
+    return medicalRecords.value.filter(r => {
+      const date = new Date(r.createdAt)
+      const year = date.getFullYear()
+      const month = (date.getMonth() + 1).toString().padStart(2, '0')
+      return selectedMonth.value === `${year}-${month}`
+    })
+  })
+
+  const toggle = (id: number) => {
+    if (openIds.value.has(id)) openIds.value.delete(id)
+    else openIds.value.add(id)
+  }
+
+  const isOpen = (id: number) => openIds.value.has(id)
+
   onMounted(fetchMedicalRecords)
 
   return {
@@ -111,6 +145,12 @@ export function useMedicalRecords() {
     error,
     formatDate,
     hasAccess,
-    patientId
+    patientId,
+    selectedMonth,
+    availableMonths,
+    filteredRecords,
+    openIds,
+    toggle,
+    isOpen
   }
 }
