@@ -50,6 +50,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).FirstOrDefaultAsync();
 
         if (employee == null)
@@ -86,6 +87,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).ToListAsync());
     }
 
@@ -108,6 +110,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).ToListAsync();
 
         if (specialists == null)
@@ -125,7 +128,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeesFilterByGp()
     {
         return Ok(await _context.Employee
-            .Where(e => e.Specializations.Any(s => s.Id == (int) EmployeeSpecialismEnum.GeneralCare))
+            .Where(e => e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
             .Select(u => new EmployeeFetchResponse
             {
                 Id = u.Id,
@@ -137,6 +140,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).ToListAsync());
     }
     
@@ -146,7 +150,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<EmployeeSimpleFetchResponse>> GetEmployeesFilterByGpSimple()
     {
         return Ok(await _context.Employee
-            .Where(e => e.Specializations.Any(s => s.Id == (int) EmployeeSpecialismEnum.GeneralCare))
+            .Where(e => e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
             .Select(u => new EmployeeSimpleFetchResponse
             {
                 Id = u.Id,
@@ -184,6 +188,7 @@ public class EmployeeController : ControllerBase
             UserId = employee.UserId,
             Roles = user.Roles.Select(r => r.Code).ToList(),
             Specializations = employee.Specializations.Select(s => s.Code).ToList(),
+            Active = employee.Active,
         });
     }
 

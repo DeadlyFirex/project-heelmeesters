@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Seeders;
+using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Services;
 using project_heelmeesters.Server.Utilities;
@@ -12,6 +13,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddAuthorization();
+builder.Services.AddHttpLogging();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend",
@@ -30,18 +33,25 @@ builder.Services.AddLogging(loggingBuilder =>
         .AddConsole()
         .SetMinimumLevel(LogLevel.Information)
 );
-builder.Services.AddHttpLogging(o => { });
+
+// Decide if database should be seeded
+var useSeeders = bool.TryParse(Environment.GetEnvironmentVariable("UseDatabaseSeeders"), out var parsed) && parsed;
+Console.WriteLine($"Using seeders: {useSeeders}");
+if (builder.Environment.IsDevelopment() || (builder.Environment.IsProduction() && useSeeders) )
 {
     builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
     
     builder.Services.AddScoped<IDataSeeder, UserSeeder>();
     builder.Services.AddScoped<IDataSeeder, EmployeeSeeder>();
     builder.Services.AddScoped<IDataSeeder, PatientSeeder>();
-    
+
+    builder.Services.AddScoped<IDataSeeder, MedicalRecordSeeder>();
     builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
     builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
     builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
-    builder.Services.AddScoped<IDataSeeder, DeclarationsSeeder>();
+    builder.Services.AddScoped<IDataSeeder, DeclarationSeeder>();
+    builder.Services.AddScoped<IUserImportService, UserImportService>();
+    builder.Services.AddScoped<IEmployeeImportService, EmployeeImportService>();
 }
 
 var downstreamServiceUrl = builder.Configuration.GetSection("DownstreamService")["BaseUrl"];
@@ -51,16 +61,27 @@ builder.Services.AddHttpClient<IDeclarationService, DeclarationService>(client =
 });
 
 // Retrieve the connection string from environment variable
-var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
-// TODO: We can't use Console.WriteLine in ASP.NET Core logging, but for simplicity in this example we will.
+var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
 Console.WriteLine($"Connection string: {connectionString}");
 
-// Decide whether to use a remote SQL Server or local SQLite
-var useSqlServer = !string.IsNullOrWhiteSpace(connectionString) &&
-                   DatabaseUtilities.TestDatabaseConnection(connectionString);
-// Register DbContexts
-Console.WriteLine(useSqlServer ? "Using SQL Server database" : "Using SQLite database");
-DatabaseUtilities.RegisterDbContext<SchemaDbContext>(builder, connectionString);
+// Chose SQL server type
+var databaseProvider =
+    !builder.Environment.IsDevelopment()
+        ? SQLTypeEnum.SQLServer
+        : SQLTypeEnum.SQLite;
+
+switch (databaseProvider)
+{
+    case SQLTypeEnum.SQLite:
+        Console.WriteLine("Using SQLite database");
+        break;
+    case SQLTypeEnum.SQLServer:
+        Console.WriteLine($"Using SQL Server database");
+        break;
+}
+
+// Register the DB context
+DatabaseUtilities.RegisterDbContext<SchemaDbContext>(builder, databaseProvider, connectionString);
 
 // Register services
 builder.Services.AddScoped<PasswordService>();
@@ -120,7 +141,7 @@ using (var scope = app.Services.CreateScope())
             {
                 Console.WriteLine("Max migration attempts reached.");
             }
-            Console.WriteLine($"Migration attempt {attempts}/{maxRetries} failed: {ex.Message}");
+            Console.WriteLine($"Migration attempt {attempts + 1}/{maxRetries} failed: {ex.Message}");
             Thread.Sleep(delay);
         }
     }
@@ -129,18 +150,15 @@ using (var scope = app.Services.CreateScope())
 // Run seeders at startup
 using (var scope = app.Services.CreateScope())
 {
-    var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
+    var seeders = scope.ServiceProvider
+        .GetServices<IDataSeeder>()
+        .OrderBy(s => s.Order)
+        .ToList();
 
     foreach (var seeder in seeders)
     {
-        try
-        {
-            await seeder.SeedAsync();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error running seeder {seeder.GetType().Name}: {ex.Message}");
-        }
+        await seeder.SeedAsync();
+        Console.WriteLine("Yo im seeding bruh!");
     }
 }
 
@@ -157,6 +175,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowFrontend");
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapFallbackToFile("/index.html");

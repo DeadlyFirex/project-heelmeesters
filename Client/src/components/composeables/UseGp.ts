@@ -1,7 +1,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '@/services/http'
-import type {Patient} from '@/types/Patient'
+import type {Patient} from '@/types/patient'
 import type {Insurer} from '@/types/insurer'
 
 
@@ -36,7 +36,9 @@ export function useGp() {
   const fetchData = async () => {
     try {
       const patientsRes = await http.get<Patient[]>('/employee/own/patients')
-      patients.value = patientsRes.data
+      patients.value = patientsRes.data.filter(
+        p => !p.firstName.startsWith('deleted_')
+      )
 
       const insurersRes = await http.get<Insurer[]>('/insurer/all')
       insurers.value = insurersRes.data
@@ -132,11 +134,11 @@ export function useGp() {
     return insurer ? insurer.name : '-'
   }
 
-  const goToPatient = (id: number) => {
-    router.push(`/patient/${id}`)
-  }
-
   onMounted(fetchData)
+
+  function goToResults(patientId: number) {
+      router.push(`/generalpractitioner/patients/${patientId}/results`)
+  }
 
   return {
     patients,
@@ -151,7 +153,7 @@ export function useGp() {
     getAge,
     getGender,
     getInsurerName,
-    goToPatient,
+    goToResults,
     fetchData
   }
 }

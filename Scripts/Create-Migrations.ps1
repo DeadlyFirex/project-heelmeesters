@@ -9,6 +9,7 @@ $MigrationDir      = 'Migrations/'
 $DatabaseDir       = 'Output'
 $DatabasePattern   = '*.db*'
 $CurrentDirName = Split-Path -Leaf (Get-Location)
+$env:EF_Migration_Type="SQLite"
 
 if ($CurrentDirName -ne $ProjectName -and $CurrentDirName -ne $DockerProjectName) {
     Write-Error "This script must be run from the project root '$ProjectName' or '$DockerProjectName'.

@@ -1,9 +1,9 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
 
-    <Header title="Nieuwe verwijzing" />
+    <Header title="Huisarts" :roles="user.roles"></Header>
 
-    <main class="flex-grow flex justify-center items-center p-4">
+    <main class="grow flex justify-center items-center p-4">
 
     <div class="relative w-full max-w-4xl bg-white rounded-3xl shadow-xl flex flex-col md:flex-row justify-center overflow-hidden mx-auto">
       <button
@@ -29,7 +29,7 @@
               <select v-model="selectedPatient" :disabled="loading" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-900">
                 <option disabled value="">Selecteer een patiënt</option>
                 <option v-if="loading">Patiënten laden...</option>
-                <option v-for="p in patient" :key="p.id" :value="p.id">
+                <option v-for="p in patients" :key="p.id" :value="p.id">
                   {{ p.name }}
                 </option>
               </select>
@@ -89,12 +89,15 @@
     </main>
   </div>
 </template>
+
 <script setup lang="ts">
-import Header from "@/components/Header.vue";
-import { useReferral } from '../../components/composeables/useReferral.ts';
+  import { useReferral } from "@/components/composeables/UseReferral";
+  import Header from "@/components/Header.vue";
+
+  const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
   const {
-    patient,
+    patients,
     selectedPatient,
     loading,
     errorMessage,

@@ -1,7 +1,7 @@
 import axios, { type AxiosRequestConfig } from 'axios'
 
 const http = axios.create({
-  baseURL: 'http://localhost:8080',
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -42,9 +42,13 @@ const put = <T>(endpoint: string, data?: any, config?: AxiosRequestConfig) =>
 const del = <T>(endpoint: string, config?: AxiosRequestConfig) =>
   http.delete<T>(endpoint, config)
 
+const patch = <T>(endpoint: string, data?: any, config?: AxiosRequestConfig) =>
+  http.patch<T>(endpoint, data, config)
+
 export default {
   get,
   post,
   put,
-  del
+  del,
+  patch
 }

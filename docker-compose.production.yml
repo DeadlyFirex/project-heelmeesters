@@ -1,0 +1,44 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.production
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__MyConnection=${ConnectionStrings__MyConnection}
+      - UseDatabaseSeeders=${UseDatabaseSeeders}
+    networks:
+    - my-project-network
+  client:
+    build:
+      context: ./Client
+      dockerfile: Dockerfile.production
+    depends_on:
+      - backend
+    networks:
+      - my-project-network
+    restart: unless-stopped
+  proxy:
+    image: nginx:stable-alpine
+    container_name: ${Team_name}
+    environment:
+      - VIRTUAL_HOST=${Team_name}.atd.avans.nl
+      - VIRTUAL_PORT=80
+    volumes:
+      - ./Client/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./Client/dist:/usr/share/nginx/html:ro
+    depends_on:
+      backend:
+        condition: service_started
+      client:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - my-project-network
+      - proxy
+networks:
+    my-project-network:
+      name: ${Team_name}-network
+      external: true
+    proxy:
+      external: true

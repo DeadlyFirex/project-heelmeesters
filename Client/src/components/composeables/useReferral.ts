@@ -1,5 +1,5 @@
 import { ref, onMounted, computed, watch } from 'vue'
-import axios from 'axios'
+import http from '@/services/http'
 
 interface PatientData {
   id: number
@@ -29,10 +29,7 @@ interface ReferralRequest {
 }
 
 export function useReferral() {
-  const API_BASE_URL = 'http://localhost:8080'
-  const token = JSON.parse(localStorage.getItem('user') ?? '').token
-  const headers = {Authorization: `Bearer ${token}`,}
-  const patient = ref<Patient[]>([])
+  const patients = ref<Patient[]>([])
   const selectedPatient = ref<number | null>(null)
   const loading = ref(false)
   const errorMessage = ref<string | null>(null)
@@ -70,7 +67,7 @@ export function useReferral() {
     errorMessage.value = null
 
     try {
-      const res = await axios.get(`${API_BASE_URL}/treatment/by-specialism/${specialismId}`, {headers})
+      const res = await http.get<any>(`/treatment/by-specialism/${specialismId}`)
 
       // map backend treatment data to Treatment interface
       treatments.value = res.data.map((t: any) => ({
@@ -107,7 +104,7 @@ export function useReferral() {
 
     try {
       // API call to referral/create
-      await axios.post(`${API_BASE_URL}/referral/create`, body, {headers})
+      await http.post<ReferralRequest>(`/referral/create`, body)
 
       submitMessage.value = 'Verwijzing succesvol opgeslagen!'
 
@@ -132,36 +129,36 @@ export function useReferral() {
     try {
       // fetch list of specialisms
       try {
-        const specialismsRes = await axios.get<Specialism[]>(`${API_BASE_URL}/specialism/all`,{ headers})
+        const specialismsRes = await http.get<Specialism[]>(`/specialism/all`)
         specialisms.value = Array.isArray(specialismsRes.data) ? specialismsRes.data : []
       } catch (err: any) {
         console.error('Failed to fetch specialisms:', err?.response ?? err)
         errorMessage.value = 'Kon specialismen niet ophalen.'
         specialisms.value = []
       }
-      // fetch patient (protected endpoint) - include token if present
+      // fetch patients (protected endpoint) - include token if present
       try {
-        const patientRes = await axios.get(`${API_BASE_URL}/employee/own/patient`, { headers })
+        const patientsRes = await http.get(`/employee/own/patients`)
 
-        if (!Array.isArray(patientRes.data)) {
-          console.warn('/employee/own/patient returned unexpected body:', patientRes.data)
-          patient.value = []
+        if (!Array.isArray(patientsRes.data)) {
+          console.warn('/employee/own/patients returned unexpected body:', patientsRes.data)
+          patients.value = []
         } else {
-          patient.value = patientRes.data.map((p: PatientData) => ({
+          patients.value = patientsRes.data.map((p: PatientData) => ({
             id: p.id,
             name: `${p.firstName} ${p.lastName}`
           }))
         }
       } catch (err: any) {
-        // Detailed logging to debug why patient fetch fails
-        console.error('Failed to fetch patient:', err?.response ?? err)
+        // Detailed logging to debug why patients fetch fails
+        console.error('Failed to fetch patients:', err?.response ?? err)
         const status = err?.response?.status
         if (status === 401 || status === 403) {
           errorMessage.value = 'U bent niet aangemeld of uw sessie is verlopen. Log in en probeer opnieuw.'
         } else {
           errorMessage.value = 'Kon patiënten niet ophalen. Controleer de API of netwerkverbinding.'
         }
-        patient.value = []
+        patients.value = []
       }
     } finally {
       loading.value = false
@@ -174,7 +171,7 @@ export function useReferral() {
   })
 
   return {
-    patient,
+    patients,
     selectedPatient,
     loading,
     errorMessage,

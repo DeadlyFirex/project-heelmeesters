@@ -9,5 +9,5 @@ public class EmployeeDto
     public List<int> Roles { get; set; } = new();
     // ReSharper disable once CollectionNeverUpdated.Global
     public List<int> Specializations { get; set; } = new();
-
+    public required bool Active { get; set; }
 }
