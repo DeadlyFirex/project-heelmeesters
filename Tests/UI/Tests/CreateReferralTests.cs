@@ -69,7 +69,7 @@ public class CreateReferralTests : BaseTest
         Assert.False(page.IsSubmitEnabled(), "Submit button should be disabled when specialism is not selected.");
     }
 
-    // Currently no outdated referral test data available so TODO: add outdated referral in testdata
+    // Testcase is already covered by TC-PA-02-01-01
     // =====================================
     // TC-HA-02-03-01: Patient cannot use outdated referral to create an appointment
     // =====================================
