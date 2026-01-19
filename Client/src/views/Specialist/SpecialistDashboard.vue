@@ -4,45 +4,63 @@
 
     <main class="grow flex justify-center items-center p-4">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl mx-auto">
+        <div class="md:col-span-3 bg-white p-6 rounded-lg shadow">
+          <h2 class="text-xl font-semibold mb-4">Mijn Behandelingen</h2>
+          <div v-if="assignedTreatments.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div v-for="treatment in assignedTreatments" :key="treatment.id" class="p-4 border rounded-lg">
+              <h3 class="font-bold">{{ treatment.description }}</h3>
+            </div>
+          </div>
+          <p v-else>
+            U heeft nog geen behandelingen geselecteerd. Ga naar <router-link to="/specialist/treatments" class="text-blue-600 hover:underline">Behandelingen</router-link> om uw selectie te maken.
+          </p>
+        </div>
       </div>
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { onMounted } from 'vue';
+  import { onMounted, ref, watch } from 'vue';
+  import { useRoute } from 'vue-router';
 
   import Header from '@/components/Header.vue';
-
   import http from '@/services/http';
 
   import { type Employee } from '@/types/employee';
-  import { type Referral } from '@/types/referral';
   import { type Treatment } from '@/types/treatment';
-  import { type Specialism } from '@/types/specialism';
-  import { type Appointment } from '@/types/appointment';
 
   const user = JSON.parse(localStorage.getItem("user") ?? "[]")
+  const assignedTreatments = ref<Treatment[]>([]);
+  const route = useRoute();
 
-  onMounted(async () => {
-    const patientsResponse = await http.get<Employee[]>('/patient/all');
-    const patients = patientsResponse.data;
-    localStorage.setItem('patients', JSON.stringify(patients));
+  const fetchDashboardData = async () => {
+    try {
+      const treatmentsResponse = await http.get<Treatment[]>('/treatment/all');
+      const allTreatments = treatmentsResponse.data;
 
-    const referralsResponse = await http.get<Referral[]>('/referral/all');
-    const referrals = referralsResponse.data;
-    localStorage.setItem('referrals', JSON.stringify(referrals));
+      const employeeResponse = await http.get<Employee>('/employee/own');
+      const specialist = employeeResponse.data;
 
-    const treatmentsResponse = await http.get<Treatment[]>('/treatment/all');
-    const treatments = treatmentsResponse.data;
-    localStorage.setItem('treatments', JSON.stringify(treatments));
+      assignedTreatments.value = [];
+      if (specialist.treatmentIds && specialist.treatmentIds.length > 0) {
+        assignedTreatments.value = allTreatments.filter(treatment =>
+          specialist.treatmentIds.includes(treatment.id)
+        );
+      }
+    } catch (error) {
+      console.error('Dashboard data loading failed:', error);
+    }
+  };
 
-    const specialismsResponse = await http.get<Specialism[]>('/specialism/all');
-    const specialisms = specialismsResponse.data;
-    localStorage.setItem('specialisms', JSON.stringify(specialisms));
+  onMounted(fetchDashboardData);
 
-    const appointmentsResponse = await http.get<Appointment[]>(`/appointment/filter-by/specialist/${user.id}`);
-    const appointments = appointmentsResponse.data;
-    localStorage.setItem('appointments', JSON.stringify(appointments));
-  })
+  watch(
+    () => route.name,
+    (routeName) => {
+      if (routeName === 'specialist-dashboard') {
+        fetchDashboardData();
+      }
+    }
+  );
 </script>

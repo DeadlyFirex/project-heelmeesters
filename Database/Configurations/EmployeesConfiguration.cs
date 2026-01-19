@@ -22,5 +22,11 @@ public class EmployeesConfiguration : IEntityTypeConfiguration<Employee>
             .WithMany(es => es.Employees)
             // Join table name
             .UsingEntity(j => j.ToTable("EmployeeEmployeeSpecialism"));
+
+        // Employee <-> Treatment
+        builder
+            .HasMany(e => e.Treatments)
+            .WithMany(t => t.Employees)
+            .UsingEntity(j => j.ToTable("EmployeeTreatment"));
     }
 }

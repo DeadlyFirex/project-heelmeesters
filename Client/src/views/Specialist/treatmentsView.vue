@@ -39,79 +39,24 @@
   </div>
 </template>
 
-<script>
-import http from '@/services/http';
+<script setup lang="ts">
+import { useRouter } from 'vue-router';
 import Header from '@/components/Header.vue';
+import { useTreatments } from '@/components/composables/useTreatments';
 
-export default {
-  name: 'treatmentsView',
-  components: { Header },
-  data() {
-    return {
-      treatments: [],
-      selectedTreatmentIds: [],
-      employeeId: null,
-      errorMessage: '',
-      successMessage: '',
-    };
-  },
-  created() {
-    this.fetchTreatments();
-    this.fetchEmployeeId();
-  },
-  methods: {
-    async fetchTreatments() {
-      try {
-        const response = await http.get('/treatment/all');
-        this.treatments = response.data;
-      } catch (error) {
-        this.errorMessage = 'Er is een fout opgetreden bij het ophalen van de behandelingen.';
-      }
-    },
-    async fetchEmployeeId() {
-      try {
-        const response = await http.get('/employee/own');
-        this.employeeId = response.data.id;
+const {
+  treatments,
+  selectedTreatmentIds,
+  errorMessage,
+  successMessage,
+  toggleTreatmentSelection,
+  saveSelections,
+  getTreatmentDescriptionById,
+} = useTreatments();
 
-        if (response.data.treatmentIds) {
-          this.selectedTreatmentIds = response.data.treatmentIds;
-        }
-      } catch (error) {
-        this.errorMessage = 'Er is een fout opgetreden bij het ophalen van de medewerker gegevens.';
-      }
-    },
-    toggleTreatmentSelection(treatment) {
-      const index = this.selectedTreatmentIds.indexOf(treatment.id);
-      if (index === -1) {
-        this.selectedTreatmentIds.push(treatment.id);
-      } else {
-        this.selectedTreatmentIds.splice(index, 1);
-      }
-    },
-    goBack() {
-      this.$router.go(-1);
-    },
-    async saveSelections() {
-      if (!this.employeeId) {
-        this.errorMessage = 'Er is geen medewerker geselecteerd.';
-        return;
-      }
-      try {
-        await http.post(`/employee/${this.employeeId}/assign-treatments`, {
-          treatmentIds: this.selectedTreatmentIds,
-        });
-        this.successMessage = 'Behandelingen succesvol toegewezen.';
-        this.selectedTreatmentIds = [];
-      } catch (error) {
-        console.error(error); // Log de echte error in de console voor debugging
-        this.errorMessage = 'Er is een fout opgetreden bij het toewijzen van de behandelingen.';
-      }
-    },
-    getTreatmentDescriptionById(id) {
-      const treatment = this.treatments.find(t => t.id === id);
-      return treatment ? treatment.description : 'Onbekende behandeling';
-    },
-  },
+const router = useRouter();
+const goBack = () => {
+  router.go(-1);
 };
 </script>
 

@@ -7,5 +7,6 @@ export interface Employee{
     bigNumber: number,
     userId: number,
     roles: string[],
-    specializations: string[]
+    specializations: string[],
+    treatmentIds: number[]
 }
