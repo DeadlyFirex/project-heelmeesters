@@ -151,6 +151,29 @@ export function UseAppointmentEditAdministration() {
     return days
   }
 
+  const formatDateTime = (startIso: string, endIso: string) => {
+  const start = new Date(startIso)
+  const end = new Date(endIso)
+
+  const date = start.toLocaleDateString('nl-NL', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  })
+
+  const startTime = start.toLocaleTimeString('nl-NL', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+
+  const endTime = end.toLocaleTimeString('nl-NL', {
+    hour: '2-digit',
+    minute: '2-digit'
+  })
+
+  return `${date}, ${startTime} - ${endTime}`
+}
+
   onMounted(() => loadAppointment())
 
   return {
@@ -172,6 +195,7 @@ export function UseAppointmentEditAdministration() {
     handleSlotSelect,
     submitUpdate,
     patientName,
-    specialistName
+    specialistName,
+    formatDateTime
   }
 }
