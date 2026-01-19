@@ -35,6 +35,9 @@ import MassImportView from '@/views/Admin/MassImportView.vue'
 import AdminAnonymize from '@/views/Admin/AnonymizePatient.vue'
 import AdminAudittrails from '@/views/Admin/AuditTrail.vue'
 
+//Administration
+import AppointmentManage from '@/views/Administration/AppointmentManage.vue'
+
 const routes: Array<RouteRecordRaw> = [
 //  Public
   {
@@ -189,6 +192,12 @@ const routes: Array<RouteRecordRaw> = [
     component: ResultsPage,
     meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
+  {
+    path: '/administration/appointments',
+    name: 'administration-appointments',
+    component: AppointmentManage,
+    meta: { requiresAuth: true, requiredRoles: ['ADT'], requiresActive: true  }
+  }
 ]
 const router = createRouter({
   history: createWebHistory(),

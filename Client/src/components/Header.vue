@@ -44,6 +44,10 @@ const navLinks: NavLink[] = [
   { label: 'Personeel Beheren', path: '/admin/employeemanage', roles: ['ADM'] },
   { label: 'Personeelslijst Importeren', path: '/admin/massimport', roles: ['ADM'] },
   { label: 'Patienten Anonimiseren', path: '/admin/anonymize', roles: ['ADM'] },
+
+  //administration
+  { label: 'Afspraken beheren', path: '/administration/appointments', roles: ['ADT'] },
+
 ]
 
 const visibleLinks = navLinks.filter(link =>
