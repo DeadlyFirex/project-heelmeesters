@@ -8,6 +8,20 @@
     <div class="flex-1 flex justify-center px-4 py-8">
       <div class="w-full max-w-5xl space-y-8">
 
+        <div class="flex justify-start">
+          <button v-if="user.roles.includes('PAT')"
+                  @click="$router.push('/patient/dashboard')"
+                  class="px-4 py-2 text-sm font-semibold bg-red-800 text-white rounded-full hover:bg-red-700 transition-colors">
+            Terug naar dashboard
+          </button>
+
+          <button v-else-if="user.roles.includes('GP') || user.roles.includes('SPEC')"
+                  @click="$router.push('/patients')"
+                  class="px-4 py-2 text-sm font-semibold bg-red-800 text-white rounded-full hover:bg-red-700 transition-colors">
+            Terug naar patiënten
+          </button>
+        </div>
+
         <h2 v-if="hasAccess && medicalRecords.length > 0"
             class="text-3xl font-extrabold text-gray-900 text-center">
           Medisch dossier van

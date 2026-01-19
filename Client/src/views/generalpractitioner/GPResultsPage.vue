@@ -5,7 +5,7 @@
     <main class="grow p-6 w-full max-w-4xl mx-auto space-y-6">
 
       <button type="button"
-              @click="$router.push('/generalpractitioner/patients')"
+              @click="$router.push('/patients')"
               class="px-4 py-2 text-sm font-semibold bg-red-800 text-white rounded-full hover:bg-red-700 transition-colors">
         Terug naar patiënten
       </button>

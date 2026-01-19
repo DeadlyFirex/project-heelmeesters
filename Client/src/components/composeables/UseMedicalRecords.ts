@@ -24,11 +24,17 @@ export function useMedicalRecords() {
       return patientId === undefined || patientId === user.patientId
     }
 
-    if (roles.includes('GP') || roles.includes('SPEC')) {
+    if (roles.includes('GP')) {
       const { data } = await http.get<Patient[]>('/employee/own/patients')
       return data.some(p => p.id === patientId)
     }
 
+    if (roles.includes('SPEC')) {
+      const { data } = await http.get<{ patientId: number }[]>(
+        `/appointment/filter-by/specialist/${user.id}`
+      )
+      return data.some(a => a.patientId === patientId)
+    }
     return false
   }
 

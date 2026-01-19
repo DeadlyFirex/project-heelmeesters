@@ -61,7 +61,7 @@
         </ButtonNavigation>
 
         <!-- Medical Records -->
-        <ButtonNavigation v-if="roles && (roles.includes('PAT') || roles.includes('SPEC'))"
+        <ButtonNavigation v-if="roles && roles.includes('PAT')"
           type="button"
           @click="$router.push('/medicalrecord')" aria-label="Ga naar de medische dossiërs">
             Medisch dossier
@@ -74,9 +74,9 @@
             Doorverwijzingen
         </ButtonNavigation>
 
-        <ButtonNavigation v-if="roles && roles.includes('GP')"
+        <ButtonNavigation v-if="roles && (roles.includes('GP') || roles.includes('SPEC'))"
           type="button"
-          @click="$router.push('/generalpractitioner/patients')" aria-label="Ga naar de patiëntenoverzicht pagina">
+          @click="$router.push('/patients')" aria-label="Ga naar de patiëntenoverzicht pagina">
             Patiënten
         </ButtonNavigation>
 
