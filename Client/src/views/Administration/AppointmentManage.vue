@@ -1,7 +1,7 @@
 <template>
   <Header />
   <div class="min-h-screen flex flex-col items-center bg-gray-50 p-6">
-    <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Upcoming Appointments</h2>
+    <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Upcoming Appointments (Admin)</h2>
 
     <!-- Filters -->
     <div class="flex flex-wrap gap-6 justify-center mb-8 w-full max-w-2xl">
@@ -43,6 +43,15 @@
           <div v-if="appointment.result"><span class="font-medium">Result:</span> {{ appointment.result }}</div>
         </div>
         <div class="flex justify-center gap-4 mt-3">
+          <!-- Edit knop -->
+          <button
+            @click="goToEdit(appointment.id!)"
+            class="px-3 py-1 bg-yellow-400 text-white rounded-lg hover:bg-yellow-500 transition"
+          >
+            Edit
+          </button>
+
+          <!-- Delete knop -->
           <button
             @click="deleteAppointment(appointment.id!)"
             class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
@@ -80,6 +89,7 @@
 import Header from '@/components/Header.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import http from '@/services/http'
+import router from '@/router'
 
 interface AppointmentFetchResponse {
   id: number
@@ -90,6 +100,8 @@ interface AppointmentFetchResponse {
   endTime: string
   remark: string | null
   result: string | null
+  patient?: { id: number; fullName: string }
+  specialist?: { id: number; fullName: string }
 }
 
 interface PatientFetchResponse {
@@ -142,6 +154,11 @@ const deleteAppointment = async (id?: number) => {
   } catch (err) {
     console.error('Failed to delete appointment', err)
   }
+}
+
+// Ga naar edit pagina
+const goToEdit = (id: number) => {
+  router.push(`/administration/appointments/edit/${id}`)
 }
 
 // --- Fetch data ---

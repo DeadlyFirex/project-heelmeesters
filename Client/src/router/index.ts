@@ -37,6 +37,7 @@ import AdminAudittrails from '@/views/Admin/AuditTrail.vue'
 
 //Administration
 import AppointmentManage from '@/views/Administration/AppointmentManage.vue'
+import AppointmentEditAdministration from '@/views/Administration/AppointmentEditAdministration.vue'
 
 const routes: Array<RouteRecordRaw> = [
 //  Public
@@ -197,7 +198,13 @@ const routes: Array<RouteRecordRaw> = [
     name: 'administration-appointments',
     component: AppointmentManage,
     meta: { requiresAuth: true, requiredRoles: ['ADT'], requiresActive: true  }
-  }
+  },
+  {
+  path: '/administration/appointments/edit/:id',
+  name: 'AdminEditAppointment',
+  component: AppointmentEditAdministration,
+  meta: { requiresAuth: true, requiredRoles: ['ADT'], requiresActive: true   }
+}
 ]
 const router = createRouter({
   history: createWebHistory(),

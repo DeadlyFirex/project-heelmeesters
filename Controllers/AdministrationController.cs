@@ -64,7 +64,7 @@ public class AdministrationController : ControllerBase
         return Ok(result);
     }
 
-    // PUT /appointment/admin/{appointmentId}
+    // PUT /administration/update/{appointmentId}
     // Wijzig een afspraak als administratiemedewerker
     [HttpPut("update/{appointmentId:int}")]
     [Authorize]
@@ -74,15 +74,15 @@ public class AdministrationController : ControllerBase
     {
         var user = await this.GetCurrentUserAsync(_context);
 
-        // Controleer of gebruiker admin is
         if (user?.Roles.All(r => r.Id != (int)UserRoleEnum.Administration) == true)
             return Forbid();
 
         var appointment = await _context.Appointment
             .Include(a => a.Referral)!.ThenInclude(r => r!.Treatment)
             .FirstOrDefaultAsync(a => a.Id == appointmentId);
-        
-        if (appointment == null) return NotFound();
+
+        if (appointment == null) 
+            return NotFound();
 
         // Validatie van nieuwe datum/tijd
         if (dto.StartTime < DateTime.Now)
@@ -90,12 +90,15 @@ public class AdministrationController : ControllerBase
         if (dto.StartTime > DateTime.Now.AddMonths(6))
             return BadRequest(new { error = "Appointment date cannot be further than 6 months in the future." });
 
+        // Controleer of nieuwe tijd anders is dan huidige tijd
+        if (appointment.StartTime == dto.StartTime)
+            return BadRequest(new { error = "De nieuwe tijd moet anders zijn dan de huidige tijd." });
+
         // Update start & endtijd
         appointment.StartTime = dto.StartTime;
         var duration = appointment.Referral?.Treatment?.Duration ?? 0;
         appointment.EndTime = dto.StartTime.AddMinutes(duration);
-        
-        // Optioneel: update remark of andere velden
+
         appointment.Remark = dto.Remark;
 
         await _context.SaveChangesAsync();
@@ -112,4 +115,40 @@ public class AdministrationController : ControllerBase
             Result = appointment.Result
         });
     }
+    
+    // GET /administration/appointments/{appointmentId}
+    [HttpGet("appointments/{appointmentId:int}")]
+    [Authorize]
+    public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentById([FromRoute] int appointmentId)
+    {
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user == null)
+            return Unauthorized();
+
+        // Controleer of gebruiker admin is
+        if (!user.Roles.Any(r => r.Id == (int)UserRoleEnum.Administration))
+            return Forbid();
+
+        var appointment = await _context.Appointment
+            .Include(a => a.Referral)
+            .Include(a => a.Patient)
+            .Include(a => a.Specialist)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+            return NotFound();
+
+        return Ok(new AppointmentFetchResponse
+        {
+            Id = appointment.Id,
+            PatientId = appointment.PatientId,
+            SpecialistId = appointment.SpecialistId,
+            ReferralId = appointment.ReferralId,
+            StartTime = appointment.StartTime,
+            EndTime = appointment.EndTime,
+            Remark = appointment.Remark,
+            Result = appointment.Result
+        });
+    }
+
 }
