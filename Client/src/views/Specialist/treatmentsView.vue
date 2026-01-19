@@ -1,40 +1,42 @@
 ﻿<template>
   <Header title="Behandelingen" />
   <div class="view-container">
-    <h2 class="page-title">Selecteer uw behandelingen</h2>
+    <div class="top-section">
+      <button class="back-button" @click="goBack">Terug</button>
+      <button class="save-button" @click="saveSelections">Opslaan</button>
+    </div>
+
     <div class="content-wrapper">
-      <div v-if="treatments.length" class="treatment-list">
-        <div v-for="treatment in treatments" :key="treatment.id" class="treatment-item">
-          <h3>{{ treatment.description }}</h3>
-          <button @click="toggleTreatmentSelection(treatment)" :class="{ selected: selectedTreatmentIds.includes(treatment.id) }">
-            {{ selectedTreatmentIds.includes(treatment.id) ? 'Geselecteerd' : 'Selecteer' }}
-          </button>
+      <div class="selected-treatments-section">
+        <h3>Geselecteerde behandelingen:</h3>
+        <ul v-if="selectedTreatmentIds.length">
+          <li v-for="id in selectedTreatmentIds" :key="id" class="selected-treatment-item">
+            <span>{{ getTreatmentDescriptionById(id) }}</span>
+          </li>
+        </ul>
+        <p v-else>Er zijn geen behandelingen geselecteerd.</p>
+      </div>
+
+      <div class="treatment-list-section">
+        <h2 class="page-title">Behandelingen</h2>
+        <div v-if="treatments.length" class="treatment-list">
+          <div v-for="treatment in treatments" :key="treatment.id" class="treatment-item">
+            <button @click="deleteTreatment(treatment.id)" class="delete-treatment-button">X</button>
+            <h3>{{ treatment.description }}</h3>
+            <button @click="toggleTreatmentSelection(treatment)" :class="{ selected: selectedTreatmentIds.includes(treatment.id) }">
+              {{ selectedTreatmentIds.includes(treatment.id) ? 'Geselecteerd' : 'Selecteer' }}
+            </button>
+          </div>
         </div>
+        <p v-else>Behandelingen laden...</p>
       </div>
-      <p v-else>Behandelingen laden...</p>
-      <div class="save-section">
-        <div class="save-button-container">
-          <button class="save-button" @click="saveSelections">Opslaan</button>
-        </div>
-        <div class="selected-treatments">
-          <h3>Geselecteerde behandelingen:</h3>
-          <ul v-if="selectedTreatmentIds.length">
-            <li v-for="id in selectedTreatmentIds" :key="id">
-              {{ getTreatmentDescriptionById(id) }}
-            </li>
-          </ul>
-          <p v-else>Er zijn geen behandelingen geselecteerd.</p>
-        </div>
-      </div>
-      <div class="navigation">
-        <button class="back-button" @click="goBack">Terug</button>
-      </div>
-      <div v-if="successMessage" class="success-message">
-        {{ successMessage }}
-      </div>
-      <div v-if="errorMessage" class="error-message">
-        {{ errorMessage }}
-      </div>
+    </div>
+
+    <div v-if="successMessage" class="success-message">
+      {{ successMessage }}
+    </div>
+    <div v-if="errorMessage" class="error-message">
+      {{ errorMessage }}
     </div>
   </div>
 </template>
@@ -50,6 +52,7 @@ const {
   errorMessage,
   successMessage,
   toggleTreatmentSelection,
+  deleteTreatment,
   saveSelections,
   getTreatmentDescriptionById,
 } = useTreatments();
@@ -61,6 +64,30 @@ const goBack = () => {
 </script>
 
 <style scoped>
+.view-container {
+  padding: 20px;
+}
+
+.top-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.content-wrapper {
+  display: flex;
+  gap: 20px;
+}
+
+.selected-treatments-section {
+  flex: 1;
+}
+
+.treatment-list-section {
+  flex: 2;
+}
+
 .page-title {
   font-size: 24px;
   font-weight: bold;
@@ -68,31 +95,32 @@ const goBack = () => {
   margin-bottom: 20px;
 }
 
-.view-container {
-  padding-top: 20px;
-}
-
-.content-wrapper {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-around; /* Adjusted to distribute space evenly */
-  padding: 20px; /* Added padding around the content */
-}
-
 .treatment-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 20px;
 }
 
 .treatment-item {
+  position: relative;
   background-color: #f9f9f9;
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 20px;
-  width: 300px;
   text-align: center;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.delete-treatment-button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background-color: transparent;
+  color: red;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
 }
 
 .treatment-item h3 {
@@ -120,71 +148,46 @@ button:hover {
 }
 
 .save-button {
-  background-color: white;
-  color: #dc3545;
-  border: 2px solid #dc3545;
-  padding: 10px 20px;
-  cursor: pointer;
-  border-radius: 5px;
+  background-color: #28a745;
+  color: white;
 }
 
 .save-button:hover {
-  background-color: #dc3545;
-  color: white;
-}
-
-.save-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 20px;
-  margin-left: 20px; /* Added more space to the left */
-}
-
-.save-button-container {
-  margin-bottom: 15px;
-}
-
-.selected-treatments {
-  text-align: center;
-  margin-top: 10px;
-}
-
-.selected-treatments ul {
-  list-style-type: disc;
-  padding-left: 20px;
-  text-align: left;
-}
-
-.navigation {
-  margin-bottom: 20px;
+  background-color: #218838;
 }
 
 .back-button {
-  background-color: white;
-  color: #007bff;
-  border: 2px solid #007bff;
-  padding: 10px 20px;
-  cursor: pointer;
-  border-radius: 5px;
+  background-color: #6c757d;
+  color: white;
 }
 
 .back-button:hover {
-  background-color: #007bff;
-  color: white;
+  background-color: #5a6268;
+}
+
+.selected-treatments ul {
+  list-style-type: none;
+  padding-left: 0;
+}
+
+.selected-treatment-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+}
+
+.success-message, .error-message {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 16px;
 }
 
 .success-message {
   color: #28a745;
-  font-size: 16px;
-  text-align: center;
-  margin-top: 10px;
 }
 
 .error-message {
   color: #dc3545;
-  font-size: 16px;
-  text-align: center;
-  margin-top: 10px;
 }
 </style>
