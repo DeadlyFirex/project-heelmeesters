@@ -63,4 +63,53 @@ public class AdministrationController : ControllerBase
 
         return Ok(result);
     }
+
+    // PUT /appointment/admin/{appointmentId}
+    // Wijzig een afspraak als administratiemedewerker
+    [HttpPut("update/{appointmentId:int}")]
+    [Authorize]
+    public async Task<ActionResult<AppointmentFetchResponse>> AdminUpdateAppointment(
+        [FromRoute] int appointmentId,
+        [FromBody] AppointmentUpdateForm dto)
+    {
+        var user = await this.GetCurrentUserAsync(_context);
+
+        // Controleer of gebruiker admin is
+        if (user?.Roles.All(r => r.Id != (int)UserRoleEnum.Administration) == true)
+            return Forbid();
+
+        var appointment = await _context.Appointment
+            .Include(a => a.Referral)!.ThenInclude(r => r!.Treatment)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+        
+        if (appointment == null) return NotFound();
+
+        // Validatie van nieuwe datum/tijd
+        if (dto.StartTime < DateTime.Now)
+            return BadRequest(new { error = "Appointment must be in the future." });
+        if (dto.StartTime > DateTime.Now.AddMonths(6))
+            return BadRequest(new { error = "Appointment date cannot be further than 6 months in the future." });
+
+        // Update start & endtijd
+        appointment.StartTime = dto.StartTime;
+        var duration = appointment.Referral?.Treatment?.Duration ?? 0;
+        appointment.EndTime = dto.StartTime.AddMinutes(duration);
+        
+        // Optioneel: update remark of andere velden
+        appointment.Remark = dto.Remark;
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new AppointmentFetchResponse
+        {
+            Id = appointment.Id,
+            PatientId = appointment.PatientId,
+            SpecialistId = appointment.SpecialistId,
+            ReferralId = appointment.ReferralId,
+            StartTime = appointment.StartTime,
+            EndTime = appointment.EndTime,
+            Remark = appointment.Remark,
+            Result = appointment.Result
+        });
+    }
 }

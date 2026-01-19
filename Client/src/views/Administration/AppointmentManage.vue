@@ -34,13 +34,21 @@
         class="bg-white rounded-xl shadow-md p-5 border border-gray-200 hover:shadow-lg transition mx-auto"
       >
         <div class="text-center text-gray-700 font-semibold mb-3 text-lg">
-          {{ formatAppointmentTime(appointment.startTime, appointment.endTime) }}
+          {{ formatDateTime(appointment.startTime, appointment.endTime) }}
         </div>
         <div class="space-y-1 text-gray-800 text-center">
           <div><span class="font-medium">Patient:</span> {{ getPatientName(appointment.patientId) }}</div>
           <div><span class="font-medium">Specialist:</span> {{ getEmployeeName(appointment.specialistId) }}</div>
           <div v-if="appointment.remark"><span class="font-medium">Remark:</span> {{ appointment.remark }}</div>
           <div v-if="appointment.result"><span class="font-medium">Result:</span> {{ appointment.result }}</div>
+        </div>
+        <div class="flex justify-center gap-4 mt-3">
+          <button
+            @click="deleteAppointment(appointment.id!)"
+            class="px-3 py-1 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
+          >
+            Cancel
+          </button>
         </div>
       </div>
     </div>
@@ -98,6 +106,7 @@ interface EmployeeFetchResponse {
   fullName?: string
 }
 
+// --- State ---
 const appointments = ref<AppointmentFetchResponse[]>([])
 const patients = ref<PatientFetchResponse[]>([])
 const employees = ref<EmployeeFetchResponse[]>([])
@@ -110,87 +119,70 @@ const currentPage = ref(1)
 const pageSize = 5
 const totalPages = computed(() => Math.ceil(filteredAppointments.value.length / pageSize))
 
-// Fetch data
+// --- Helpers ---
+const getPatientName = (id?: number) => patients.value.find(p => p.id === id)?.fullName ?? 'Unknown'
+const getEmployeeName = (id?: number) => employees.value.find(e => e.id === id)?.fullName ?? 'Unknown'
+
+const formatDateTime = (startIso: string, endIso: string) => {
+  const start = new Date(startIso)
+  const end = new Date(endIso)
+  const date = start.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  const startTime = start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
+  const endTime = end.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
+  return `${date}, ${startTime} - ${endTime}`
+}
+
+// Delete
+const deleteAppointment = async (id?: number) => {
+  if (!id) return
+  if (!confirm('Are you sure you want to cancel this appointment?')) return
+  try {
+    await http.del(`/appointment/${id}`)
+    await fetchAppointments()
+  } catch (err) {
+    console.error('Failed to delete appointment', err)
+  }
+}
+
+// --- Fetch data ---
 const fetchPatients = async () => {
   try {
-    const response = await http.get<PatientFetchResponse[]>('/patient/all')
-    patients.value = response.data.map(p => ({
-      ...p,
-      fullName: `${p.firstName} ${p.lastName}`
-    }))
-  } catch (err) {
-    console.error('Failed to fetch patients', err)
-  }
+    const res = await http.get<PatientFetchResponse[]>('/patient/all')
+    patients.value = res.data.map(p => ({ ...p, fullName: `${p.firstName} ${p.lastName}` }))
+  } catch (err) { console.error(err) }
 }
 
 const fetchEmployees = async () => {
   try {
-    const response = await http.get<EmployeeFetchResponse[]>('/employee/all')
-    employees.value = response.data.map(e => ({
-      ...e,
-      fullName: `${e.firstName} ${e.lastName}`
-    }))
-  } catch (err) {
-    console.error('Failed to fetch employees', err)
-  }
+    const res = await http.get<EmployeeFetchResponse[]>('/employee/all')
+    employees.value = res.data.map(e => ({ ...e, fullName: `${e.firstName} ${e.lastName}` }))
+  } catch (err) { console.error(err) }
 }
 
 const fetchAppointments = async () => {
   try {
-    const response = await http.get<AppointmentFetchResponse[]>('/administration/appointments/upcoming')
-    appointments.value = response.data
-  } catch (err) {
-    console.error('Failed to fetch upcoming appointments', err)
-  }
+    const res = await http.get<AppointmentFetchResponse[]>('/administration/appointments/upcoming')
+    appointments.value = res.data
+  } catch (err) { console.error(err) }
 }
 
-// Helpers
-const getPatientName = (id: number) => patients.value.find(p => p.id === id)?.fullName ?? 'Unknown'
-const getEmployeeName = (id: number) => employees.value.find(e => e.id === id)?.fullName ?? 'Unknown'
-
-const formatAppointmentTime = (startIso: string, endIso: string) => {
-  const start = new Date(startIso)
-  const end = new Date(endIso)
-
-  const date = start.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' })
-  const startTime = start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
-  const endTime = end.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
-
-  return `${date}, ${startTime} - ${endTime}`
-}
-
-// Filtered appointments
-const filteredAppointments = computed(() => {
-  return appointments.value.filter(a => {
-    const patient = getPatientName(a.patientId).toLowerCase()
-    const employee = getEmployeeName(a.specialistId).toLowerCase()
-    const matchesPatient = patient.includes(patientSearch.value.toLowerCase())
-    const matchesEmployee = employee.includes(employeeSearch.value.toLowerCase())
+// Filter & pagination
+const filteredAppointments = computed(() =>
+  appointments.value.filter(a => {
+    const matchesPatient = getPatientName(a.patientId).toLowerCase().includes(patientSearch.value.toLowerCase())
+    const matchesEmployee = getEmployeeName(a.specialistId).toLowerCase().includes(employeeSearch.value.toLowerCase())
     return matchesPatient && matchesEmployee
   })
-})
-
-// Paginated appointments
+)
 const paginatedAppointments = computed(() => {
   const start = (currentPage.value - 1) * pageSize
   return filteredAppointments.value.slice(start, start + pageSize)
 })
+const nextPage = () => { if (currentPage.value < totalPages.value) currentPage.value++ }
+const prevPage = () => { if (currentPage.value > 1) currentPage.value-- }
 
-// Pagination controls
-const nextPage = () => {
-  if (currentPage.value < totalPages.value) currentPage.value++
-}
+watch([patientSearch, employeeSearch], () => { currentPage.value = 1 })
 
-const prevPage = () => {
-  if (currentPage.value > 1) currentPage.value--
-}
-
-// Reset page when filters change
-watch([patientSearch, employeeSearch], () => {
-  currentPage.value = 1
-})
-
-// Load data
 onMounted(async () => {
   await Promise.all([fetchPatients(), fetchEmployees(), fetchAppointments()])
 })
