@@ -193,6 +193,10 @@ public class AppointmentController : ControllerBase
     [Authorize]
     public async Task<ActionResult<IEnumerable<AppointmentFetchResponse>>> GetAppointmentByPatientId([FromRoute] int patientId)
     {
+        // get current user
+        var user = await this.GetCurrentUserAsync(_context);
+        if (user == null) return Unauthorized();
+
         var appointments = await _context.Appointment
             .Where(a => a.PatientId == patientId)
             .Select(a => new AppointmentFetchResponse
@@ -211,6 +215,10 @@ public class AppointmentController : ControllerBase
         {
             return NotFound();
         }
+
+        await _auditService.LogAsync(AuditTypeEnum.ResultsRead,
+            $"User {user.Id} viewed appointment results for patient {patientId}"
+        );
 
         return Ok(appointments);
     }

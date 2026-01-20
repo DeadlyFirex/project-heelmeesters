@@ -17,7 +17,7 @@ public class PatientSearchPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/generalpractitioner/patients";
+    public string Url => "http://localhost:55050/patients";
 
     // ---- Locators ----
     private By BackToDashboardButton => By.XPath("//button[normalize-space()='Back to Dashboard']");

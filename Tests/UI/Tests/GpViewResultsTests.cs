@@ -22,7 +22,7 @@ public class GpViewResultsTests : BaseTest
     {
         LoginAsGp("gp1@gp.com", "Gp@12345");
 
-        var patientsPage = new GpPatientsPage(Driver);
+        var patientsPage = new PatientsPage(Driver);
         patientsPage.GoTo();
 
         int patientId = 3; // Patient met behandelrelatie
@@ -38,7 +38,7 @@ public class GpViewResultsTests : BaseTest
     {
         LoginAsGp("gp1@gp.com", "Gp@12345");
 
-        var patientsPage = new GpPatientsPage(Driver);
+        var patientsPage = new PatientsPage(Driver);
         patientsPage.GoTo();
 
         int patientId = 26; // Patient zonder onderzoeksresultaten

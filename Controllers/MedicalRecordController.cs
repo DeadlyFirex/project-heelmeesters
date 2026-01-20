@@ -70,7 +70,7 @@ public class MedicalRecordController : ControllerBase
         var user = await this.GetCurrentUserAsync(_context);
         if (user == null) return Unauthorized();
 
-        //validate current user
+        // validate current user
         var isPatient = user.Roles.Any(r => r.Id == (int)UserRoleEnum.Patient);
         var isGp = user.Roles.Any(r => r.Id == (int)UserRoleEnum.Gp);
         var isSpecialist = user.Roles.Any(r => r.Id == (int)UserRoleEnum.Specialist);
@@ -104,6 +104,13 @@ public class MedicalRecordController : ControllerBase
         if (medicalRecords == null)
         {
             return NotFound();
+        }
+
+        foreach (var record in medicalRecords)
+        {
+            await _auditService.LogAsync(AuditTypeEnum.MedicalRecordRead,
+                $"User {user.Id} read medical record {record.Id} for patient {record.PatientId}"
+            );
         }
 
         return Ok(medicalRecords);       

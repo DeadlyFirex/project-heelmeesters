@@ -16,4 +16,5 @@ public enum AuditTypeEnum
     FailedRegister = 11,
     MedicalRecordCreate = 12,
     MedicalRecordRead = 13,
+    ResultsRead = 14,
 }
