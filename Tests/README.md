@@ -1,91 +1,71 @@
-﻿# Tests — Project Heelmeesters
+﻿# Test Project — De Zachte Heelmeesters
 
-Deze map bevat alle testprojecten voor **Project Heelmeesters**.  
-De tests zijn geschreven met **xUnit** en maken gebruik van de **ASP.NET Core testhost** voor integratie- en UI-tests.
+This directory contains all tests for **Project De Zachte Heelmeesters**.
+The tests are written using **xUnit** and make use of the **ASP.NET Core test host** for integration and UI tests.
 
-Het doel van deze testset is om de applicatie **betrouwbaar, herhaalbaar en onderhoudbaar** te testen op verschillende niveaus.
+The goal of this test suite is to test the application in a **reliable, repeatable, and maintainable** way across multiple levels.
 
-zelf zou ik de service logica met unit tests testen, de verdere logica met UI tests.
-voor de teststructuur bekijk de bronnen en de bestaande code in de tests map.
 ---
 
-## Overzicht testtypes
+## Overview of test types
 
 ### Unit tests
-- Snelle, geïsoleerde tests
-- Geen database, netwerk of filesystem
-- Externe afhankelijkheden worden gemockt
-- Gericht op domeinlogica en services
+- Fast, isolated tests
+- No database, network, or filesystem
+- External dependencies are mocked
+- Focused on domain logic and services
 
-### Integratietests
-- Starten de echte applicatielaag in-process
-- Testen controllers, middleware, validatie en EF Core
-- Voeren HTTP-verzoeken uit tegen een testhost
-- Gebruiken een in-memory SQLite database
+### Integration tests
+- Start the real application layer in-process
+- Test controllers, middleware, validation, and EF Core
+- Perform HTTP requests against a test host
+- Use an in-memory SQLite database
 
-### UI-tests (End-to-End)
-- Gebruiken Selenium WebDriver
-- Testen volledige gebruikersstromen via de browser
-- Verifiëren dat frontend en backend correct samenwerken
-- Worden spaarzaam ingezet vanwege hogere runtijd
+### UI tests
+- Use Selenium WebDriver
+- Test full user flows through the browser
+- Verify that frontend and backend work together correctly
+- Used sparingly due to higher runtime cost
 
 ---
 
-## Projectstructuur
+## Project structure
 
 ```text
 Tests/
 ├── Unit/
-│   ├── Tests/
-│   ├── Helper
-│ 
+│   └── Tests/        # Unit tests
+│   
+│
 │
 ├── UI/
 │   ├── Pages/        # Page Object Models
 │   ├── Tests/        # Selenium tests
-│   └── Base/     # WebDriver & setup
+│   └── Base/         # WebDriver & setup
 │
 │
 └── README.md
-````
+```
 
 ---
 
 ## Test naming conventions
 
-Gebruik consistente en beschrijvende testnamen.
+Test must follow a specific naming rule to avoid confusion and create clear correlations between testcases and test code. \
+The following code shows how a test should be named: \
 
-### Algemene regel
+```C#
+[Fact]
+public void TestCaseID_TestCaseTitle(){
 
-```
-MethodUnderTest_StateUnderTest_ExpectedResult
-```
-
-### Voorbeelden
-
-```csharp
-Register_WithInvalidEmail_ShowsEmailError
-Register_MissingGender_ShowsGenderError
-UserController_GetById_ReturnsUser
-```
-
-### UI-tests
-
-```
-Page_Action_Result
-```
-
-Voorbeeld:
-
-```csharp
-Register_MissingGender_ShouldShowGenderError
+}
 ```
 
 ---
 
-## Installatie van test-dependencies
+## Installing test dependencies
 
-Zorg dat het testproject minimaal de volgende pakketten bevat:
+Ensure the test project contains the following packages:
 
 * `xunit`
 * `xunit.runner.visualstudio`
@@ -94,173 +74,138 @@ Zorg dat het testproject minimaal de volgende pakketten bevat:
 * `Selenium.WebDriver`
 * `Selenium.Support`
 
-Herstel daarna de packages:
+Then restore the packages using the following command:
 
 ```bash
-dotnet restore
+  $ - dotnet restore
 ```
 
 ---
 
-## Tests uitvoeren
+## Running tests
 
-run hiervoor eerst de applicatie hoe je dit normaal zou doen.
+### Using the CLI
 
-### Via .NET CLI
-
-```bash
-dotnet test
-```
-
-### Alleen specifieke tests
+#### Run all tests
+First, run the application the same way you normally would. \
+Once the application is running, change directories to the test directory and execute the following commands to run the tests:
 
 ```bash
-dotnet test --filter FullyQualifiedName~RegisterTests
+  $ - dotnet test
 ```
 
-### Via Visual Studio (aanbevolen)
+#### Run specific tests only
 
-* Open **Test Explorer**
-* Run alle tests of selecteer individuele tests
+In case you want to run specific tess only, use the following commands:
 
----
+```bash
+  $ - dotnet test --filter FullyQualifiedName~<TestFileName>
+```
+Or to run a specific type of tests
+```bash
+  $ - dotnet test --filter FullyQualifiedName~<TestNameSpace>
+```
 
-## Integratietests — aanbevelingen
-
-### Test-host
-
-* Gebruik een aparte entrypoint (`ProgramForTests`)
-* Start de applicatie met minimale configuratie
-
-### Database
-
-* Gebruik **in-memory SQLite**
-* Houd de SQLite-verbinding open voor de levensduur van de test-factory
-* Pas migraties toe bij startup (`Database.Migrate()`)
-
-
-### Richtlijnen
-
-* Verander geen productcode enkel voor tests
-* Vervang services via dependency injection
-* Tests moeten onafhankelijk en herhaalbaar zijn
+### Using Visual Studio (recommended)
+First, run the application the same way you normally would. \
+Once the apllication is running, open the `Test Explorer` in a diffrent Visual Studio instance form the one running the application. \
+Next, choose one of the following:
+* Run all tests
+* Select individual tests
 
 ---
 
-## UI-tests (Selenium) — richtlijnen
+## Guidelines
 
-UI-tests verifiëren volledige gebruikersstromen en zijn daarom trager dan andere tests.
+### General
+* Do not change production code solely for tests
+* Replace services via dependency injection
+* Tests must be independent and repeatable
+* Use `Guid` for unique values
+* Avoid hard-coded IDs
+* Expect DOM re-renders after submit
+* Use explicit waits for visible UI elements
+* Re-locate elements after state changes
+* Wait for **results**, not time
 
-### Best practices
+### Unit tests
 
-* Gebruik **Page Object Model (POM)**
-* Geen directe `WebDriver`-calls in tests
-* Gebruik expliciete waits (`WebDriverWait`)
-* Gebruik **geen** `Thread.Sleep`
-* Gebruik `data-testid` attributen in de frontend
-* Assert op zichtbare UI-staat, niet op timing
+### UI tests
 
-### Page Object Model regels
+#### Best practices
 
-* Eén pagina = één class
-* Geen assertions in Page Objects
-* Page Objects bevatten geen testlogica
-* Alle locators zijn `private`
-* Methodes zijn semantisch (`FillForm`, `Submit`, `SelectRole`)
+* Use the **Page Object Model (POM)**
+* No direct `WebDriver` calls in tests
+* Use explicit waits (`WebDriverWait`)
+* Do **not** use `Thread.Sleep`
+* Use `data-testid` attributes in the frontend
+* Assert on visible UI state, not timing
 
----
-### Richtlijnen
+#### Page Object Model rules
 
-* Gebruik `Guid` voor unieke waarden
-* Vermijd hard-coded IDs
-* Tests mogen geen afhankelijkheid van elkaar hebben
+* One page = one class
+* No assertions in Page Objects
+* Page Objects contain no test logic
+* All locators are `private`
+* Methods are semantic
 
----
+### Policy and privacy
 
-## Asynchrone tests & betrouwbaarheid
-
-Frontend frameworks (zoals Vue of React) renderen asynchroon.
-
-### Richtlijnen
-
-* Verwacht DOM re-renders na submit
-* Gebruik expliciete waits voor zichtbare UI-elementen
-* Her-lokaliseer elementen na state changes
-* Wacht op **resultaat**, niet op tijd
-
----
-
-## CI/CD integratie
-
-### Aanbevolen strategie
-
-* Unit tests draaien altijd (PR & main)
-* Integratietests draaien bij PR’s
-* UI-tests draaien optioneel of nightly
-
-### Doel
-
-* Snelle feedback voor developers
-* Geen flaky tests in CI
-* Betrouwbare deployments
+* Do not log sensitive data (passwords, tokens)
+* Use test accounts only
+* Keep test data temporary
+* Clean up old test data periodically if needed
 
 ---
 
-## Veelvoorkomende problemen & oplossingen
+## CI/CD integration
+
+### Recommended strategy
+
+* Unit tests always run (PR & main)
+* Integration tests run on PRs
+* UI tests run optionally or nightly
+
+### Goal
+
+* Fast feedback for developers
+* No flaky tests in CI
+* Reliable deployments
+
+---
+
+## Common problems & solutions
 
 ### StaleElementReferenceException
 
-* Oorzaak: frontend her-rendert DOM
-* Oplossing: gebruik expliciete waits en her-lokalisatie
+**Cause**: frontend re-renders the DOM \
+**Solution:** use explicit waits and re-location
 
 ### WebDriverTimeoutException
 
-* Oorzaak: locator vindt geen element
-* Controleer HTML-structuur en `data-testid`
+**Cause**: locator cannot find element \
+**Solution:** Check HTML structure and `data-testid`
 
-### In-memory SQLite verliest schema
+### In-memory SQLite loses schema
 
-* Oorzaak: verbinding wordt gesloten
-* Oplossing: houd de verbinding open in de test-factory
-
-### Flaky tests
-
-* Gebruik unieke testdata
-* Vermijd gedeelde state
-* Vermijd timing-afhankelijke asserts
+**Cause:** connection is closed \
+**Solution:** keep the connection open in the test factory
 
 ---
 
-## Beleid en privacy
+## Documentation and useful links
 
-* Log geen gevoelige gegevens (wachtwoorden, tokens)
-* Gebruik alleen testaccounts
-* Houd testdata tijdelijk
-* Ruim oude testdata periodiek op indien nodig
+* xUnit:
+  https://xunit.net/
 
----
+* ASP.NET Core integration tests:
+  https://learn.microsoft.com/aspnet/core/test/integration-tests
 
-## Documentatie en nuttige links
+* .NET testing:
+  https://learn.microsoft.com/dotnet/core/testing/
 
-* xUnit
-  [https://xunit.net/](https://xunit.net/)
+* EF Core testing:
+  https://learn.microsoft.com/ef/core/testing/
 
-* ASP.NET Core integratietests
-  [https://learn.microsoft.com/aspnet/core/test/integration-tests](https://learn.microsoft.com/aspnet/core/test/integration-tests)
-
-* .NET testing
-  [https://learn.microsoft.com/dotnet/core/testing/](https://learn.microsoft.com/dotnet/core/testing/)
-
-* EF Core testing
-  [https://learn.microsoft.com/ef/core/testing/](https://learn.microsoft.com/ef/core/testing/)
-
-* SQLite in-memory
-  [https://learn.microsoft.com/dotnet/standard/data/sqlite/in-memory-databases](https://learn.microsoft.com/dotnet/standard/data/sqlite/in-memory-databases)
-
----
-
-Houd tests kort, betrouwbaar en herhaalbaar.
-Draai tests regelmatig tijdens ontwikkeling en vóór iedere merge.
-
-```
-
+* SQLite in-memory:
+  https://learn.microsoft.com/dotnet/standard/data/sqlite/in-memory-databases

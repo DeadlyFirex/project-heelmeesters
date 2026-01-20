@@ -45,7 +45,10 @@ export function useAgenda(){
 
     const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
-    const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).length > 0)
+    const hasEvents = computed(() => {
+      return (calendarOptions.value.events as EventInput[])
+        .some(event => new Date(event.start as string) > new Date());
+    });
 
     onMounted(async () => {
         const employeeMap = new Map<number, Employee>()
