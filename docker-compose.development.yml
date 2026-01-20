@@ -18,7 +18,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.development
     depends_on:
       db:
         condition: service_healthy
@@ -26,15 +26,13 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_HTTP_PORTS=8080
       - ASPNETCORE_URLS=http://+:8080
-      - PROJECT_HEELMEESTERS_DB_URL=Server=db;Database='projectheelmeesters';User=sa;Password='Project-Heelmeesters@2025';TrustServerCertificate=True;Encrypt=True
-    # Do not publish backend directly; proxy will route /api to this service
+      # - PROJECT_HEELMEESTERS_DB_URL=Server=db;Database='project_heelmeesters';User=sa;Password='Project-Heelmeesters@2025';TrustServerCertificate=True;Encrypt=True
   client:
     build:
       context: ./Client
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.development
     depends_on:
       - backend
-    # Do not publish frontend directly; proxy will serve the frontend on host port 80
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_HTTP_PORTS=8080

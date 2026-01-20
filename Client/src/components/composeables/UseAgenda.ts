@@ -5,6 +5,7 @@ import interactionPlugin from '@fullcalendar/interaction'
 import { type EventInput, type EventClickArg } from '@fullcalendar/core'
 
 import { type Event } from '@/types/event'
+import { type Patient } from '@/types/patient'
 import { type Employee } from '@/types/employee'
 import { type Referral } from '@/types/referral'
 import { type Treatment } from '@/types/treatment'
@@ -28,6 +29,7 @@ export function useAgenda(){
     slotMinTime: "08:00:00",
     slotMaxTime: "20:00:00",
     nowIndicator: true,
+    eventInteractive: true,
     eventClick: function(info: EventClickArg){
         selectedEvent.value = {
         title: info.event.title,
@@ -44,10 +46,18 @@ export function useAgenda(){
     const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).length > 0)
 
     onMounted(async () => {
-        const employees = JSON.parse(localStorage.getItem("employees") ?? "[]")
         const employeeMap = new Map<number, Employee>()
-        employees.forEach((e: Employee) => employeeMap.set(e.id, e))
+        const patientMap = new Map<number, Patient>()
 
+        if(user.roles?.includes('PAT')){
+            const employees = JSON.parse(localStorage.getItem("employees") ?? "[]")
+            employees.forEach((e: Employee) => employeeMap.set(e.id, e))
+        }
+        else{
+            const patients = JSON.parse(localStorage.getItem("patients") ?? "[]")
+            patients.forEach((p: Patient) => patientMap.set(p.id, p))
+        }
+        
         const referrals = JSON.parse(localStorage.getItem("referrals") ?? "[]")
         const referralMap = new Map<number, Referral>()
         referrals.forEach((r: Referral) => referralMap.set(r.id, r))
@@ -63,13 +73,21 @@ export function useAgenda(){
         const appointments = JSON.parse(localStorage.getItem("appointments") ?? "[]")
 
         const events: EventInput[] = appointments.map((appointment: Appointment) => {
-            const employee = employeeMap.get(appointment.specialistId)
+            let title = null
+
+            if(user.roles?.includes('PAT')){
+                title = employeeMap.get(appointment.specialistId)
+            }
+            else{
+                title = patientMap.get(appointment.patientId)
+            }
+            
             const referral = referralMap.get(appointment.referralId)
             const treatment = referral ? treatmentMap.get(referral?.treatmentId) : undefined
             const specialism = referral ? specialismMap.get(referral?.specialismId) : undefined
 
             return {
-                title: employee ? `${employee.firstName} ${employee.lastName}` : undefined,
+                title: title ? `${title.firstName} ${title.lastName}` : undefined,
                 start: appointment.startTime,
                 end: appointment.endTime,
                 extendedProps: {

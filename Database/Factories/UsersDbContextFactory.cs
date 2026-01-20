@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Models.Enums;
 
 namespace project_heelmeesters.Server.Database.Factories;
 
@@ -10,6 +11,15 @@ public class UsersDbContextFactory : IDesignTimeDbContextFactory<UsersContext>
     {
         var optionsBuilder = new DbContextOptionsBuilder<UsersContext>();
 
+        // Retrieve EF migration type environmental variable and parse to enum SQLType
+        var EFMigrationType = Environment.GetEnvironmentVariable("EF_Migration_Type") ?? "SQLServer";
+        if (!Enum.TryParse<SQLTypeEnum>(EFMigrationType, true, out var SQLProvider))
+        {
+            throw new Exception($"Invalid EF_Migration_Type: {EFMigrationType}");
+        }
+
+        Console.WriteLine($"Using EF migration provider: {SQLProvider}");
+
         // Use SQL Server for migrations
         var config = new ConfigurationBuilder()
             .SetBasePath(Directory.GetCurrentDirectory())
@@ -18,14 +28,19 @@ public class UsersDbContextFactory : IDesignTimeDbContextFactory<UsersContext>
             .AddEnvironmentVariables()
             .Build();
 
-        var connectionString = Environment.GetEnvironmentVariable("PROJECT_HEELMEESTERS_DB_URL");
-        if (string.IsNullOrWhiteSpace(connectionString))
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
+        if (SQLProvider == SQLTypeEnum.SQLite)
         {
-            optionsBuilder.UseSqlite($"Data Source={nameof(UsersContext)}.db");
+
+            optionsBuilder.UseSqlite($"Data Source=Output/project_heelmeesters.db",
+                sql => sql.MigrationsAssembly("project_heelmeesters.Server")
+                ).EnableSensitiveDataLogging();
         }
-        else
+        else if (!string.IsNullOrWhiteSpace(connectionString) && SQLProvider == SQLTypeEnum.SQLServer)
         {
-            optionsBuilder.UseSqlServer(connectionString);
+            optionsBuilder.UseSqlServer(connectionString,
+                sql => sql.MigrationsAssembly("project_heelmeesters.Server")
+                );
         }
 
         return new UsersContext(optionsBuilder.Options);

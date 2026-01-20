@@ -3,7 +3,7 @@ export interface RegisterForm {
   lastName: string
   email: string
   password: string
-  confirm_password: string
+  confirmPassword: string
   dateOfBirth: string
   gender: string
   bigNumber: string

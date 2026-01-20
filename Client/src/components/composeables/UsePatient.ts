@@ -53,6 +53,14 @@ export function usePatient() {
         console.error('Error refreshing referrals:', e)
       }
 
+      // refresh refferals
+      try {
+        const appointmentsResponse = await http.get<Appointment[]>('/appointment/own');
+        localStorage.setItem('appointments', JSON.stringify(appointmentsResponse.data));
+      } catch (e) {
+        console.error('Error refreshing appointments:', e)
+      }
+
       closeCancelModal()
       notify('Afspraak geannuleerd.')
     } catch (err) {
@@ -63,20 +71,20 @@ export function usePatient() {
     }
   }
 
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return '-'
+  const formatDate = (date?: string) => {
+    if (!date) return '-'
     try {
-      const d = new Date(dateStr)
+      const d = new Date(date)
       return d.toLocaleDateString('nl-NL')
     } catch {
       return '-'
     }
   }
 
-  const formatTime = (dateStr?: string) => {
-    if (!dateStr) return '-'
+  const formatTime = (date?: string) => {
+    if (!date) return '-'
     try {
-      const d = new Date(dateStr)
+      const d = new Date(date)
       return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
     } catch {
       return '-'

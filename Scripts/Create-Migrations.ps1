@@ -1,12 +1,15 @@
 ﻿#!/usr/bin/env pwsh
 $ErrorActionPreference = 'Stop'
 $ProjectName       = 'project-heelmeesters'
-$DockerProjectName = 'src'
+$ProjectCsProj     = 'project_heelmeesters.Server.csproj'
+$DockerProjectName = 'app'
 $SolutionFile      = 'project_heelmeesters.sln'
 $ContextsDir       = 'Database/Contexts'
+$MigrationDir      = 'Migrations/'
 $DatabaseDir       = 'Output'
 $DatabasePattern   = '*.db*'
 $CurrentDirName = Split-Path -Leaf (Get-Location)
+$env:EF_Migration_Type="SQLite"
 
 if ($CurrentDirName -ne $ProjectName -and $CurrentDirName -ne $DockerProjectName) {
     Write-Error "This script must be run from the project root '$ProjectName' or '$DockerProjectName'.
@@ -61,7 +64,7 @@ Write-Host
 
 foreach ($ctx in $Contexts) {
     Write-Host "Creating migration for context: $ctx"
-    dotnet ef migrations add Default --context $ctx
+    dotnet ef migrations add Default --context $ctx --project $ProjectCsProj --startup-project $ProjectCsProj --output-dir $MigrationDir --verbose
     Write-Host
 }
 

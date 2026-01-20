@@ -14,20 +14,20 @@ public class AppointmentsConfiguration : IEntityTypeConfiguration<Appointment>
             .HasOne(a => a.Patient)
             .WithMany(p => p.Appointments)
             .HasForeignKey(ap => ap.PatientId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
 
         // Appointment -> Employee
         builder
             .HasOne(a => a.Specialist)
             .WithMany(e => e.Appointments)
             .HasForeignKey(ae => ae.SpecialistId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
 
         // Appointment -> Referral
         builder
             .HasOne(a => a.Referral)
             .WithOne(r => r.Appointment)
             .HasForeignKey<Appointment>(ar => ar.ReferralId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }
