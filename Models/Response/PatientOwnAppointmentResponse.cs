@@ -1,4 +1,6 @@
-﻿namespace project_heelmeesters.Server.Models.Response;
+﻿﻿using project_heelmeesters.Server.Models.Enums;
+
+namespace project_heelmeesters.Server.Models.Response;
 
 public class PatientOwnAppointmentResponse
 {
@@ -10,6 +12,7 @@ public class PatientOwnAppointmentResponse
     public required DateTime EndTime { get; set; }
     public string? Remark { get; set; }
     public string? Result { get; set; }
+    public required AppointmentStatusEnum Status { get; set; }
     public SpecialistInfo? Specialist { get; set; }
     public ReferralInfo? Referral { get; set; }
 }

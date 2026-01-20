@@ -8,7 +8,6 @@ using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Form;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
-using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -53,6 +52,7 @@ public class AppointmentController : ControllerBase
 
         // Check for existing referral
         var referral = await _context.Referral
+            .Include(r => r.Appointment)
             .FirstOrDefaultAsync(u => u.Id == dto.ReferralId);
         if (referral == null)
         {
@@ -125,7 +125,7 @@ public class AppointmentController : ControllerBase
         {
             return StatusCode(500, new { error = "Internal server error during attempt to save the appointment." });
         }
-        
+
         return Created($"/appointment/{appointment.Id}", new AppointmentFetchResponse
         {
             Id = appointment.Id,
@@ -135,11 +135,12 @@ public class AppointmentController : ControllerBase
             StartTime = appointment.StartTime,
             EndTime = appointment.EndTime,
             Remark = appointment.Remark,
-            Result = appointment.Result
+            Result = appointment.Result,
+            Status = appointment.Status
         });
     }
-    
-    // GET /appointment/{appointmentId} 
+
+    // GET /appointment/{appointmentId}
     [HttpGet]
     [Route("{appointmentId:int}")]
     [Authorize]
@@ -156,14 +157,15 @@ public class AppointmentController : ControllerBase
                 StartTime = a.StartTime,
                 EndTime = a.EndTime,
                 Remark = a.Remark,
-                Result = a.Result
+                Result = a.Result,
+                Status = a.Status
             }).FirstOrDefaultAsync();
-        
+
         if (appointment == null)
         {
             return NotFound();
         }
-        
+
         return Ok(appointment);
     }
 
@@ -183,7 +185,8 @@ public class AppointmentController : ControllerBase
                 StartTime = a.StartTime,
                 EndTime = a.EndTime,
                 Remark = a.Remark,
-                Result = a.Result
+                Result = a.Result,
+                Status = a.Status
             }).ToListAsync());
     }
 
@@ -204,10 +207,11 @@ public class AppointmentController : ControllerBase
                 StartTime = a.StartTime,
                 EndTime = a.EndTime,
                 Remark = a.Remark,
-                Result = a.Result
+                Result = a.Result,
+                Status = a.Status
             }).ToListAsync();
 
-        if (appointments == null)
+        if (!appointments.Any())
         {
             return NotFound();
         }
@@ -232,15 +236,84 @@ public class AppointmentController : ControllerBase
                 StartTime = a.StartTime,
                 EndTime = a.EndTime,
                 Remark = a.Remark,
-                Result = a.Result
+                Result = a.Result,
+                Status = a.Status
             }).ToListAsync();
-        
-        if (appointments == null)
+
+        if (!appointments.Any())
         {
             return NotFound();
         }
 
         return Ok(appointments);
+    }
+
+    // PUT /appointment/{appointmentId}/complete
+    [HttpPut]
+    [Route("{appointmentId:int}/complete")]
+    [Authorize]
+    public async Task<ActionResult<AppointmentFetchResponse>> CompleteAppointment(
+        [FromRoute] int appointmentId,
+        [FromBody] AppointmentCompleteForm dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Result))
+        {
+            return BadRequest(new { error = "Result is required to complete the appointment." });
+        }
+
+        var appointment = await _context.Appointment
+            .Include(a => a.Referral)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+        {
+            return NotFound(new { error = "Appointment not found." });
+        }
+
+        try
+        {
+            appointment.Result = dto.Result ?? appointment.Result;
+            _context.Appointment.Update(appointment);
+
+            var declaration = new Declaration
+            {
+                PatientId = appointment.PatientId,
+                AppointmentId = appointment.Id,
+                SpecialistId = appointment.SpecialistId,
+                InsurerId = (await _context.Patient.FindAsync(appointment.PatientId))!.InsurerId,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Declaration.Add(declaration);
+
+            var declarationLine = new DeclarationLine
+            {
+                DeclarationId = declaration.Id,
+                Declaration = declaration,
+                TreatmentId = appointment.Referral!.TreatmentId,
+                Description = (await _context.Treatment.FindAsync(appointment.Referral.TreatmentId))!.Description
+            };
+            _context.DeclarationLine.Add(declarationLine);
+
+            await _context.SaveChangesAsync();
+            await _auditService.LogAsync(AuditTypeEnum.AppointmentComplete, $"Appointment completed: ID {appointment.Id}, Patient {appointment.PatientId}, Specialist {appointment.SpecialistId}");
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new { error = "Internal server error during attempt to complete the appointment." });
+        }
+
+        return Ok(new AppointmentFetchResponse
+        {
+            Id = appointment.Id,
+            PatientId = appointment.PatientId,
+            SpecialistId = appointment.SpecialistId,
+            ReferralId = appointment.ReferralId,
+            StartTime = appointment.StartTime,
+            EndTime = appointment.EndTime,
+            Remark = appointment.Remark,
+            Result = appointment.Result,
+            Status = appointment.Status
+        });
     }
 
     // DELETE /appointment/{appointmentId}
@@ -284,7 +357,8 @@ public class AppointmentController : ControllerBase
         [FromBody] AppointmentUpdateForm dto)
     {
         var appointment = await _context.Appointment
-            .Include(a => a.Referral)!.ThenInclude(r => r!.Treatment)
+            .Include(a => a.Referral)
+            .ThenInclude(r => r.Treatment)
             .FirstOrDefaultAsync(a => a.Id == appointmentId);
         if (appointment == null) return NotFound();
     
@@ -317,7 +391,8 @@ public class AppointmentController : ControllerBase
             StartTime = appointment.StartTime,
             EndTime = appointment.EndTime,
             Remark = appointment.Remark,
-            Result = appointment.Result
+            Result = appointment.Result,
+            Status = appointment.Status
         });
     }
     
@@ -330,14 +405,14 @@ public class AppointmentController : ControllerBase
     {
         var user = await this.GetCurrentUserAsync(_context);
         if (user?.Patient == null) return Unauthorized();
-        
+
         var patientId = user.Patient.Id;
-        
+
         var appointments = await _context.Appointment
             .Include(a => a.Specialist)
-                .ThenInclude(s => s!.User)
+                .ThenInclude(s => s.User)
             .Include(a => a.Referral)
-                .ThenInclude(r => r!.Treatment)
+                .ThenInclude(r => r.Treatment)
             .Where(a => a.PatientId == patientId)
             .OrderBy(a => a.StartTime)
             .AsNoTracking()
@@ -351,6 +426,7 @@ public class AppointmentController : ControllerBase
                 EndTime = a.EndTime,
                 Remark = a.Remark,
                 Result = a.Result,
+                Status = a.Status,
                 Specialist = a.Specialist != null && a.Specialist.User != null
                     ? new SpecialistInfo
                     {

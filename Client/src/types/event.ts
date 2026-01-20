@@ -4,4 +4,5 @@ export interface Event {
   end: Date | undefined
   treatment: string
   specialism: string
+  appointmentId?: number
 }

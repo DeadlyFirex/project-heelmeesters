@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-SERVER_DLL="project_heelmeesters.Server.dll"
 
 # Migrations \& database update
 echo "Creating migrations and updating the database..."

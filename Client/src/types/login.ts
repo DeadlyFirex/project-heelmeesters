@@ -3,6 +3,7 @@ export interface LoginResponse {
   id: number
   email: string
   token: string
+  active: boolean,
   roles: string[]
 }
 
