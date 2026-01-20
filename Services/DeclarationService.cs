@@ -1,5 +1,5 @@
-﻿using project_heelmeesters.Downstream.Models.Form;
-using project_heelmeesters.Downstream.Models.Response;
+﻿using project_heelmeesters.Server.Models.External;
+using project_heelmeesters.Server.Models.Form;
 using project_heelmeesters.Server.Models.Interface;
 
 namespace project_heelmeesters.Server.Services;
@@ -13,7 +13,7 @@ public class DeclarationService : IDeclarationService
         _http = http;
     }
 
-    public async Task<DeclarationSubmissionResponseDownstream> SubmitAsync(
+    public async Task<DeclarationSubmissionExternalResponse> SubmitAsync(
         DeclarationSubmissionForm dto)
     {
         var response = await _http.PostAsJsonAsync(
@@ -24,6 +24,6 @@ public class DeclarationService : IDeclarationService
         response.EnsureSuccessStatusCode();
 
         return (await response.Content
-            .ReadFromJsonAsync<DeclarationSubmissionResponseDownstream>())!;
+            .ReadFromJsonAsync<DeclarationSubmissionExternalResponse>())!;
     }
 }

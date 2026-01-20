@@ -1,11 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using project_heelmeesters.Downstream.Models.Form;
-using project_heelmeesters.Downstream.Models.Response;
 using project_heelmeesters.Server.Database.Contexts;
 using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Models.Enums;
+using project_heelmeesters.Server.Models.Form;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
 
@@ -23,7 +22,8 @@ public class DeclarationController : ControllerBase
         _context = schemaDbContext;
         _declarationService = insurerService;
     }
-
+    
+    // GET /declaration/{id}
     /// <summary>
     /// Fetches a specific declaration by its ID.
     /// </summary>
@@ -73,9 +73,10 @@ public class DeclarationController : ControllerBase
 
         return Ok(declaration);
     }
-
+    
+    // GET /declaration/all
     /// <summary>
-    /// Fetches a specific declaration by its ID
+    /// Fetches all declarations
     /// </summary>
     /// <returns>
     ///   <list type="bullet">
@@ -118,6 +119,7 @@ public class DeclarationController : ControllerBase
         return Ok(declarations);
     }
 
+    // GET /declaration/{declarationId}/lines
     /// <summary>
     /// Fetches all declaration lines for a declaration.
     /// </summary>
@@ -133,7 +135,7 @@ public class DeclarationController : ControllerBase
     [HttpGet]
     [Route("{declarationId:int}/lines")]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<DeclarationLineFetchResponse>>> GetDeclarationLines(
+    public async Task<ActionResult<IEnumerable<DeclarationLineFetchResponse>>> GetDeclarationLinesById(
         int declarationId)
     {
         var lines = await _context.DeclarationLine
@@ -155,7 +157,8 @@ public class DeclarationController : ControllerBase
 
         return Ok(lines);
     }
-
+    
+    // POST /declaration/{id}/submit
     /// <summary>
     /// Submits a declaration to the insurer.
     /// </summary>
@@ -164,7 +167,7 @@ public class DeclarationController : ControllerBase
     /// </param>
     /// <returns>
     ///   <list type="bullet">
-    ///     <item>HTTP 200 with <see cref="DeclarationSubmissionResponseDownstream"/></item>
+    ///     <item>HTTP 200 with <see cref="DeclarationSubmissionResponse"/></item>
     ///     <item>HTTP 400 if the declaration is already submitted or invalid</item>
     ///     <item>HTTP 404 if the declaration does not exist</item>
     ///   </list>
@@ -172,7 +175,7 @@ public class DeclarationController : ControllerBase
     [HttpPost]
     [Route("{id:int}/submit")]
     [Authorize]
-    public async Task<ActionResult<DeclarationSubmissionResponseDownstream>> SubmitDeclaration([FromRoute] int id)
+    public async Task<ActionResult<DeclarationSubmissionResponse>> PostDeclarationById([FromRoute] int id)
     {
         var declaration = await _context.Declaration
             .Include(d => d.Lines)
@@ -190,12 +193,9 @@ public class DeclarationController : ControllerBase
 
         foreach (var line in declaration.Lines)
         {
-            if (line.Treatment == null)
-                return BadRequest($"Treatment for DeclarationLine {line.Id} is missing.");
-
             var dto = new DeclarationSubmissionForm
             {
-                PolicyNumber = $"{declaration.Insurer.Name.ToUpper().Replace(" ", "-")}-{line.Treatment.Code}",
+                PolicyNumber = $"{declaration.Insurer!.Name.ToUpper().Replace(" ", "-")}-{line.Treatment!.Code}",
                 TreatmentCode = line.Treatment.Code,
                 Cost = line.Treatment.Cost
             };

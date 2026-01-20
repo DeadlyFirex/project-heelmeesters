@@ -10,9 +10,7 @@
         <ButtonBack class="float-right !mb-2.5"
                     @click="router.push('/administrative/dashboard')">
         </ButtonBack>
-
       </div>
-
 
       <p v-if="isLoading" class="text-gray-600 italic">Declaraties worden geladen…</p>
       <p v-if="error" class="text-red-600 font-medium mb-4">{{ error }}</p>
@@ -21,7 +19,7 @@
         <table class="w-full border-collapse text-center">
           <thead>
             <tr class="bg-gray-50 border-bottom border-gray-200">
-              <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">DeclarationId</th>
+              <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Id</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Patiënt</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Geboortedatum</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Afspraak</th>
@@ -29,7 +27,7 @@
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Verzekeraar</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Aangemaakt</th>
               <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Status</th>
-              <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600  text-center">Actie</th>
+              <th class="p-3 text-xs font-semibold uppercase tracking-wider text-gray-600 text-center">Actie</th>
             </tr>
           </thead>
 

@@ -7,9 +7,9 @@
 		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 		<SpaRoot>Client/</SpaRoot>
 		<SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
-		<SpaProxyServerUrl>http://localhost:55050</SpaProxyServerUrl>
-		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-		<GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+		<SpaProxyServerUrl>http://localhost:8080</SpaProxyServerUrl>
+		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+		<GenerateTargetFrameworkAttribute>true</GenerateTargetFrameworkAttribute>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -55,13 +55,5 @@
 		<EmbeddedResource Remove="postman\**" />
 		<Content Remove="postman\**" />
 		<None Remove="postman\**" />
-
-		<_ContentIncludedByDefault Remove="Downstream\obj\project.assets.json" />
-		<_ContentIncludedByDefault Remove="Downstream\obj\project.packagespec.json" />
-		<_ContentIncludedByDefault Remove="Downstream\obj\project_heelmeesters.Downstream.csproj.nuget.dgspec.json" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <ProjectReference Include="Downstream\project_heelmeesters.Downstream.csproj" />
 	</ItemGroup>
 </Project>

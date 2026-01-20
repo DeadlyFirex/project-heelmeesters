@@ -14,14 +14,12 @@ public class DeclarationPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
     }
 
-    public string DashboardUrl => "http://localhost:55050/administrative/dashboard";
-
-    // ---- Locators ----
+    private const string DashboardUrl = "http://localhost:55050/administrative/dashboard";
+    
     private By DeclarationsNavButton => By.XPath("//nav//*[contains(normalize-space(), 'Declaraties')]");
     private By PageTitle => By.XPath("//h1[contains(., 'Declaraties')]");
     private By Table => By.TagName("table");
-
-    // ---- Navigatie ----
+    
     public DeclarationPage GoToDashboard()
     {
         _driver.Navigate().GoToUrl(DashboardUrl);
@@ -38,8 +36,7 @@ public class DeclarationPage
 
         _wait.Until(d => d.FindElements(By.XPath("//p[contains(., 'worden geladen')]")).Count == 0);
     }
-
-    // ---- Interacties ----
+    
     public int ClickSubmitOnFirstAvailable()
     {
         _wait.Until(d => d.FindElements(By.XPath("//p[contains(., 'worden geladen')]")).Count == 0);
@@ -54,10 +51,9 @@ public class DeclarationPage
                 return i;
             }
         }
-        throw new NoSuchElementException("Geen beschikbare 'Versturen' knop gevonden.");
+        throw new NoSuchElementException("No available 'Submit' button was found.");
     }
-
-    // ---- Validaties & Status ----
+    
     public bool IsTableDisplayed()
     {
         try
@@ -74,7 +70,7 @@ public class DeclarationPage
         }
     }
 
-    public List<string> GetAllStatuses()
+    public List<string>? GetAllStatuses()
     {
         _wait.Until(d => d.FindElements(By.XPath("//p[contains(., 'worden geladen')]")).Count == 0);
 

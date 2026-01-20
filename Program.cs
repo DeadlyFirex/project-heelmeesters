@@ -20,7 +20,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("http://localhost:55050")
+            policy.WithOrigins("http://localhost:8080")
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
@@ -173,6 +173,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+// Simple health endpoint
+app.MapGet("/health", () => Results.Ok(new { status = "OK" }));
 
 app.UseCors("AllowFrontend");
 app.UseAuthentication();

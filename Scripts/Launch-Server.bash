@@ -1,1 +1,9 @@
-#!/usr/bin/env bashset -euo pipefailSERVER_DLL="project_heelmeesters.Server.dll"# Migrations \& database updateecho "Creating migrations and updating the database..."Scripts/Create-Migrations.bash# cd publish/echo "Launching the Heelmeesters server..."dotnet run --launch-profile "backend"
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Migrations \& database update
+echo "Creating migrations and updating the database..."
+Scripts/Create-Migrations.bash
+# cd publish/
+echo "Launching the Heelmeesters server..."
+dotnet run --launch-profile "backend"

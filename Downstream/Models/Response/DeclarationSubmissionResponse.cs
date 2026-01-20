@@ -1,6 +1,6 @@
 ﻿namespace project_heelmeesters.Downstream.Models.Response;
 
-public class DeclarationSubmissionResponseDownstream
+public class DeclarationSubmissionResponse
 {
     public required string PolicyNumber { get; set; }
     public required string TreatmentCode { get; set; }

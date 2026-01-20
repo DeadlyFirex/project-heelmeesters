@@ -1,10 +1,10 @@
-﻿using project_heelmeesters.Downstream.Models.Form;
-using project_heelmeesters.Downstream.Models.Response;
+﻿using project_heelmeesters.Server.Models.External;
+using project_heelmeesters.Server.Models.Form;
 
 namespace project_heelmeesters.Server.Models.Interface;
 
 public interface IDeclarationService
 {
-    Task<DeclarationSubmissionResponseDownstream> SubmitAsync(
+    Task<DeclarationSubmissionExternalResponse> SubmitAsync(
         DeclarationSubmissionForm dto);
 }

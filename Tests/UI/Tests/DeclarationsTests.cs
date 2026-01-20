@@ -1,7 +1,7 @@
 ﻿using project_heelmeesters.Tests.Integration.Base;
 using project_heelmeesters.Tests.UI.Pages;
 
-namespace project_heelmeesters.Tests.UI.Tests.US_AD_02_Tests;
+namespace project_heelmeesters.Tests.UI.Tests;
 
 public class DeclarationsTests : BaseTest
 {
@@ -9,11 +9,11 @@ public class DeclarationsTests : BaseTest
     private const string AdminPassword = "Admin@12345";
 
     [Fact]
-    public void TC_AD_02_01_Declaratielijst_Bekijken()
+    public void TC_AD_02_01_View_DeclarationList()
     {
         new LoginPage(Driver).GoTo()
-                    .EnterEmail("administration@administration.com")
-                    .EnterPassword("Admin@12345")
+                    .EnterEmail(AdminEmail)
+                    .EnterPassword(AdminPassword)
                     .Submit();
 
         var declPage = new DeclarationPage(Driver);
@@ -26,7 +26,7 @@ public class DeclarationsTests : BaseTest
     }
 
     [Fact]
-    public void TC_AD_02_02_Declaratie_Versturen()
+    public void TC_AD_02_02_Submit_Declaration()
     {
         new LoginPage(Driver).GoTo()
                     .EnterEmail(AdminEmail)
@@ -43,6 +43,6 @@ public class DeclarationsTests : BaseTest
         declPage.WaitForStatusToChange(clickedRowIndex, "Ingediend");
 
         var statuses = declPage.GetAllStatuses();
-        Assert.Equal("Ingediend", statuses[clickedRowIndex], ignoreCase: true);
+        Assert.Equal("Ingediend", statuses?[clickedRowIndex], ignoreCase: true);
     }
 }
