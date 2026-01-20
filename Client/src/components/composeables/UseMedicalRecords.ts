@@ -119,13 +119,18 @@ export function useMedicalRecords() {
   })
 
   const filteredRecords = computed(() => {
-    if (!selectedMonth.value) return medicalRecords.value
-    return medicalRecords.value.filter(r => {
-      const date = new Date(r.createdAt)
-      const year = date.getFullYear()
-      const month = (date.getMonth() + 1).toString().padStart(2, '0')
-      return selectedMonth.value === `${year}-${month}`
-    })
+    const records = !selectedMonth.value
+      ? medicalRecords.value
+      : medicalRecords.value.filter(r => {
+        const date = new Date(r.createdAt)
+        const year = date.getFullYear()
+        const month = (date.getMonth() + 1).toString().padStart(2, '0')
+        return selectedMonth.value === `${year}-${month}`
+      })
+    return [...records].sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    )
   })
 
   const toggle = (id: number) => {

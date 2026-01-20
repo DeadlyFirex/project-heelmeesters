@@ -19,18 +19,18 @@ namespace project_heelmeesters.Tests.UI.Tests
             _medicalRecordPage = new MedicalRecordPage(Driver);
         }
 
-        private void LoginAsPatient(string email, string password)
+        private void LoginAsPatient(string? email = null, string? password = null)
         {
             _loginPage.GoTo()
-                      .EnterEmail(email)
-                      .EnterPassword(password)
+                      .EnterEmail(email ?? PatientEmail)
+                      .EnterPassword(password ?? PatientPassword)
                       .Submit();
         }
 
         [Fact(DisplayName = "TC-PA-07-01-01: Eigen medisch dossier wordt getoond")]
         public void Patient_Can_View_Own_Medical_Record()
         {
-            LoginAsPatient(PatientEmail, PatientPassword);
+            LoginAsPatient();
 
             _medicalRecordPage.GoTo();
 
@@ -52,7 +52,7 @@ namespace project_heelmeesters.Tests.UI.Tests
         [Fact(DisplayName = "TC-PA-07-02-01: Medisch dossier wordt gestructureerd getoond")]
         public void Medical_Record_Displays_Correctly_When_Expanded()
         {
-            LoginAsPatient(PatientEmail, PatientPassword);
+            LoginAsPatient();
 
             _medicalRecordPage.GoTo();
             _medicalRecordPage.ToggleFirstMedicalRecord();
@@ -64,7 +64,7 @@ namespace project_heelmeesters.Tests.UI.Tests
         [Fact(DisplayName = "TC-PA-07-03-01: Patiënt probeert dossier van andere patiënt te openen")]
         public void Patient_Cannot_View_Other_Patient_Record()
         {
-            LoginAsPatient(PatientEmail, PatientPassword);
+            LoginAsPatient();
 
             _medicalRecordPage.GoToUrlWithQuery("?patientId=2"); // andere patient
 

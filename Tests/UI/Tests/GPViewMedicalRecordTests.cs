@@ -21,18 +21,18 @@ namespace project_heelmeesters.Tests.UI.Tests
             _medicalRecordPage = new MedicalRecordPage(Driver);
         }
 
-        private void LoginAsGP(string email, string password)
+        private void LoginAsGP(string? email = null, string? password = null)
         {
             _loginPage.GoTo()
-                      .EnterEmail(email)
-                      .EnterPassword(password)
+                      .EnterEmail(email ?? GPEmail)
+                      .EnterPassword(password ?? GPPassword)
                       .Submit();
         }
 
         [Fact(DisplayName = "TC-HA-04-01-01: Medische gegevens correct bij geldige toegang")]
         public void GP_Can_View_Medical_Records()
         {
-            LoginAsGP(GPEmail, GPPassword);
+            LoginAsGP();
 
             _patientsPage.GoTo();
             _patientsPage.ClickViewMedicalRecord(patientId: 3); // Patient met behandelrelatie
@@ -61,7 +61,7 @@ namespace project_heelmeesters.Tests.UI.Tests
         [Fact(DisplayName = "TC-HA-04-02-01: Systeem weigert inzage zonder behandelrelatie")]
         public void GP_Cannot_View_Record_WithoutTreatmentRelation()
         {
-            LoginAsGP(GPEmail, GPPassword);
+            LoginAsGP();
 
             _patientsPage.GoTo();
             _patientsPage.ClickViewMedicalRecord(patientId: 3);

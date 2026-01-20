@@ -22,7 +22,7 @@
         </div>
 
         <h2 v-if="hasAccess && medicalRecords.length > 0"
-            class="text-3xl font-extrabold text-gray-900 text-center">
+            class="text-3xl font-extrabold text-gray-900 text-center pb-10">
           Medisch dossier van {{ patients[patientId ?? user.id] }}
         </h2>
 
@@ -41,8 +41,8 @@
         </template>
 
         <template v-else>
-          <div class="flex justify-end mb-4">
-            <label for="monthFilter" class="mr-2 font-medium text-gray-700">Filter op maand:</label>
+          <div class="flex justify-end mb-4 items-center gap-3">
+            <label for="monthFilter" class="font-medium text-gray-700 whitespace-nowrap">Filter op maand:</label>
             <select id="monthFilter" v-model="selectedMonth" class="px-3 py-2 border rounded-lg shadow-sm focus:ring-2 focus:ring-red-900 focus:outline-none">
               <option value="">Alle maanden</option>
               <option v-for="month in availableMonths" :key="month.value" :value="month.value">
