@@ -71,12 +71,16 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 > Downstream API will be available at `http://localhost:8082`.
 
 The `SpaProxy` will automatically forward requests to the back-end API.
+
 ### Docker
 > [!IMPORTANT]
 > Ensure [Docker](https://www.docker.com/get-started/) & [Docker Compose](https://www.docker.com/get-started/) is installed on your system.
 
-The repository contains multiple `Dockerfile` and `docker-compose.yml` files. Each with relevant file extensions wich represent the environment the file should be used for.
->The `Development` environment can be run on any computer. The `Production environment` is only meant to be used on the server, due to DNS configuration only present on said server.
+The repository contains multiple `Dockerfile` and `docker-compose.yml` files.
+> [!NOTE]
+> The `Development` environment can be run on any computer. \
+> The `Production environment` is only meant to be used on the server, 
+> due to DNS configuration only present on said server.
 
 #### Setup
 Apply the following steps to set up the docker environment:
@@ -85,6 +89,7 @@ Apply the following steps to set up the docker environment:
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml build --with-dependencies --no-cache
 ```
+> [!WARNING]
 > Due to a Windows Docker bug, you may need to run the `npm run build` command
 2. Build the VueJS front-end
 ```bash
