@@ -1,0 +1,20 @@
+{
+  "Users": [
+    {
+      "FirstName": "Alice",
+      "LastName": "Janssen",
+      "Email": "aliceTest@example.com",
+      "Gender": 1,
+      "Password": "hashedpassword123",
+      "Roles": [ 3 ]
+    }
+  ],
+  "Employees": [
+    {
+      "BigNumber": "12345678901",
+      "UserEmail": "aliceTest@example.com",
+      "Specializations": [ 1, 2 ],
+      "Active": true
+    }
+  ]
+}

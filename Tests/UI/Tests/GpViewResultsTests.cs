@@ -8,12 +8,24 @@ namespace project_heelmeesters.Tests.UI.Tests;
 
 public class GpViewResultsTests : BaseTest
 {
+    private const string AdminEmail = "admin@admin.com";
+    private const string AdminPassword = "Admin@12345";
+
     private void LoginAsGp(string email, string password)
     {
         var loginPage = new LoginPage(Driver);
         loginPage.GoTo()
                  .EnterEmail(email)
                  .EnterPassword(password)
+                 .Submit();
+    }
+
+    private void LoginAsAdmin()
+    {
+        var loginPage = new LoginPage(Driver);
+        loginPage.GoTo()
+                 .EnterEmail(AdminEmail)
+                 .EnterPassword(AdminPassword)
                  .Submit();
     }
 
@@ -25,12 +37,30 @@ public class GpViewResultsTests : BaseTest
         var patientsPage = new PatientsPage(Driver);
         patientsPage.GoTo();
 
-        int patientId = 3; // Patient met behandelrelatie
+        int patientId = 7; // Patient met behandelrelatie
         patientsPage.ClickViewResults(patientId);
 
         var resultsPage = new ResultsPage(Driver);
         Assert.True(resultsPage.HasAccess());
         Assert.True(resultsPage.HasResults());
+    }
+
+    [Fact]
+    public void TC_HA_03_01_02_AuditTrail_Logs_ViewingOfResults()
+    {
+        LoginAsGp("gp1@gp.com", "Gp@12345");
+
+        var patientsPage = new PatientsPage(Driver);
+        patientsPage.GoTo();
+
+        int patientId = 7; // Patient met behandelrelatie
+        patientsPage.ClickViewResults(patientId);
+
+        LoginAsAdmin();
+        var auditLogPage = new AuditLogPage(Driver);
+        auditLogPage.GoTo();
+
+        Assert.True(auditLogPage.HasAuditWithDetails("Onderzoeksresultaten bekeken"));
     }
 
     [Fact]
@@ -56,7 +86,7 @@ public class GpViewResultsTests : BaseTest
 
         int patientId = 4; // Patient zonder behandelrelatie
 
-        Driver.Navigate().GoToUrl($"http://localhost:55050/generalpractitioner/patients/{patientId}/results");
+        Driver.Navigate().GoToUrl($"http://localhost:8080/generalpractitioner/patients/{patientId}/results");
 
         var resultsPage = new ResultsPage(Driver);
         Assert.False(resultsPage.HasAccess());

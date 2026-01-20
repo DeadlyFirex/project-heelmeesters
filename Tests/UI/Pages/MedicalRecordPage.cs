@@ -16,7 +16,7 @@ namespace project_heelmeesters.Tests.UI.Pages
             _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
         }
 
-        public string Url => "http://localhost:55050/medicalrecord";
+        public string Url => "http://localhost:8080/medicalrecord";
 
         // ---- Locators ----
         private By HeaderTitle => By.XPath("//h2[contains(text(),'Medisch dossier van')]");

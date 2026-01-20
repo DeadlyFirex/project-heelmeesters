@@ -16,6 +16,8 @@ export function usePatients(user: { id: number; roles: string[] }) {
   async function fetchPatients() {
     if (user.roles.includes('GP')) {
       const { data } = await http.get<Patient[]>('/employee/own/patients')
+      patients.value = data.filter(
+        p => !p.firstName.startsWith('deleted_'))
       return data
     }
 
@@ -29,7 +31,14 @@ export function usePatients(user: { id: number; roles: string[] }) {
       const responses = await Promise.all(
         uniqueIds.map(id => http.get<Patient>(`/patient/${id}`))
       )
-      return responses.map(res => res.data)
+
+      const responseList: Patient[] = responses.map(res => res.data)
+
+      patients.value = responseList.filter(
+        (p: Patient) => !p.firstName.startsWith('deleted_')
+      )
+
+      return patients.value
     }
     return []
   }

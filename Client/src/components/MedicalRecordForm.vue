@@ -39,19 +39,20 @@
 
     <div v-if="error" class="mt-4 text-red-600 font-medium text-center">{{ error }}</div>
     <div v-if="success" class="mt-4 text-green-600 font-medium text-center">
-      Medical record created successfully! ID: {{ success.Id }}
+      Medical record created successfully! ID: {{ success.id }}
     </div>
   </form>
 </template>
 
 <script setup lang="ts">
-import type { Patient, MedicalRecordCreateForm, MedicalRecordFetchResponse } from '@/components/composeables/UseMedicalRecord';
+import type { MedicalRecord } from '@/types/medicalrecord'
+import type { Patient, MedicalRecordCreateForm } from '@/components/composeables/UseCreateMedicalRecord';
 
 const props = defineProps<{
   form: MedicalRecordCreateForm;
   patients: Patient[];
   error: string;
-  success: MedicalRecordFetchResponse | null;
+  success: MedicalRecord | null;
   submitForm: () => void;
 }>();
 </script>

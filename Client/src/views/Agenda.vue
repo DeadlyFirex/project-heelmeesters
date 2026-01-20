@@ -13,8 +13,15 @@
   <Header v-if="user.roles?.includes('PAT')" title="Patiënt" :roles="user.roles"></Header>
   <Header v-else-if="user.roles?.includes('SPEC')" title="Specialist" :roles="user.roles"></Header>
 
+
   <main class="w-screen flex flex-col items-center p-6">
     <div class="w-full max-w-5xl relative" id="agenda">
+      <div
+        id="error-message-no-appointments"
+        v-if="!hasEvents"
+        class="mt-4 text-center text-gray-500 font-semibold text-lg w-full max-w-5xl">
+          Geen afspraken beschikbaar
+      </div>
       <FullCalendar :options="calendarOptions" />
 
       <EventToast
@@ -30,15 +37,10 @@
       />
     </div>
 
-    <div
-      id="error-message-no-appointments"
-      v-if="!hasEvents"
-      class="mt-4 text-center text-gray-500 font-semibold text-lg w-full max-w-5xl">
-        Geen afspraken beschikbaar
-    </div>
+
   </main>
 </template>
 
 <style>
-  @import "../assets/agenda.css";
+@import "../assets/agenda.css";
 </style>

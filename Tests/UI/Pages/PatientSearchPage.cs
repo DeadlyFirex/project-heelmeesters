@@ -53,14 +53,15 @@ public class PatientSearchPage
 
     public PatientSearchPage SearchByBirthDate(string ddMmYyyy)
     {
-        var beforeCount = GetPatientRowsCount();
         var input = _driver.FindElement(BirthDateInput);
         input.Clear();
         input.SendKeys(ddMmYyyy);
 
         _wait.Until(driver =>
         {
-            return GetPatientRowsCount() != beforeCount || GetNoResultsMessageText() != null;
+            var rows = driver.FindElements(PatientsTableRows).Where(r => r.Displayed).ToList();
+            var noResults = driver.FindElements(NoResultsMessage).FirstOrDefault();
+            return rows.Count > 0 || (noResults != null && noResults.Displayed);
         });
 
         return this;

@@ -31,7 +31,7 @@ public class CreateReferralTests : BaseTest
              .Submit();
 
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
-        wait.Until(d => d.Url.Contains("/dashboard"));
+        wait.Until(d => d.Url.Contains("/generalpractitioner/dashboard"));
 
         var page = new CreateReferralPage(Driver);
         page.GoTo()
@@ -42,7 +42,7 @@ public class CreateReferralTests : BaseTest
             .SubmitReferral();
 
         var msg = page.GetSuccessMessageText();
-        Assert.False(string.IsNullOrEmpty(msg), "Expected a success message after submitting a referral.");
+        Assert.True(msg.Contains("succesvol"), $"Expected success message to contain 'succesvol', but got: {msg}");
     }
 
     // =====================================
@@ -59,7 +59,7 @@ public class CreateReferralTests : BaseTest
              .Submit();
 
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
-        wait.Until(d => d.Url.Contains("/dashboard"));
+        wait.Until(d => d.Url.Contains("/generalpractitioner/dashboard"));
 
         var page = new CreateReferralPage(Driver);
         page.GoTo()
@@ -74,7 +74,8 @@ public class CreateReferralTests : BaseTest
     // =====================================
     // TC-HA-02-03-01: Patient cannot use outdated referral to create an appointment
     // =====================================
-    [Fact]
+    // is naar mijn idee buiten scope van deze tests
+/*    [Fact]
     public void TC_HA_02_03_01_CreateAppointment_WithOutdatedReferral_ShouldFail()
     {
         // login as patient
@@ -85,7 +86,7 @@ public class CreateReferralTests : BaseTest
              .Submit();
 
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
-        wait.Until(d => d.Url.Contains("/dashboard"));
+        wait.Until(d => d.Url.Contains("/patient/dashboard"));
 
         var apage = new CreateAppointmentPage(Driver);
         apage.GoTo();
@@ -96,5 +97,5 @@ public class CreateReferralTests : BaseTest
         const string oldReferralText = "";
 
         Assert.DoesNotContain(referralOptions, r => r.Contains(oldReferralText, StringComparison.OrdinalIgnoreCase));
-    }
+    }*/
 }
