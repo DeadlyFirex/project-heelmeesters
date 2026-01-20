@@ -9,16 +9,6 @@ services:
       - UseDatabaseSeeders=${UseDatabaseSeeders}
     networks:
     - my-project-network
-  migrate:
-    build:
-      context: .
-      dockerfile: Dockerfile.migrate
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Production
-      - ConnectionStrings__MyConnection=${ConnectionStrings__MyConnection}
-      - UseDatabaseSeeders=${UseDatabaseSeeders}
-    networks:
-    - my-project-network
   client:
     build:
       context: ./Client

@@ -28,11 +28,6 @@ public class SchemaDbContext : DbContext
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Employee>()
-        .Property(e => e.Active)
-        .HasDefaultValue(true)
-        .IsRequired();
-
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SchemaDbContext).Assembly);
     }
