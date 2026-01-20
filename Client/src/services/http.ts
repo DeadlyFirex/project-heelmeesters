@@ -7,7 +7,6 @@ const http = axios.create({
   }
 })
 
-// Token automatisch toevoegen
 http.interceptors.request.use((config) => {
     const publicEndpoints = [
     '/auth/login',

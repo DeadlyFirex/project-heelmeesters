@@ -35,8 +35,12 @@ import MassImportView from '@/views/Admin/MassImportView.vue'
 import AdminAnonymize from '@/views/Admin/AnonymizePatient.vue'
 import AdminAudittrails from '@/views/Admin/AuditTrail.vue'
 
+// Administrative
+import AdministrativeDashboard from '@/views/administrative/AdministrativeDashboard.vue'
+import DeclarationsList from '@/views/administrative/DeclarationsList.vue'
+
 const routes: Array<RouteRecordRaw> = [
-//  Public
+// Public
   {
     path: '/',
     name: 'landing',
@@ -53,7 +57,7 @@ const routes: Array<RouteRecordRaw> = [
     component: RegisterPage
   },
 
-//  General
+// General
   {
     path: '/dashboard',
     name: 'dashboard',
@@ -76,10 +80,10 @@ const routes: Array<RouteRecordRaw> = [
     path: '/inactive',
     name: 'inactive',
     component: InactiveAccount,
-    meta: { requiresAuth: true,  requiresActive: false }
+    meta: { requiresAuth: true, requiresActive: false }
   },
 
-//  Patient
+// Patient
   {
     path: '/patient/dashboard',
     name: 'patient-dashboard',
@@ -105,7 +109,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: true }
   },
 
-//  Specialist
+// Specialist
   {
     path: '/specialist/dashboard',
     name: 'specialist-dashboard',
@@ -125,7 +129,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
 
-//  General Practitioner
+// General Practitioner
   {
     path: '/generalpractitioner/dashboard',
     name: 'generalpractitioner-dashboard',
@@ -138,7 +142,7 @@ const routes: Array<RouteRecordRaw> = [
     component: ReferralPage,
     meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
-    {
+  {
     path: '/generalpractitioner/patients',
     name: 'generalpractitioner-patients',
     component: GeneralPractitionerPatientsPage,
@@ -189,6 +193,20 @@ const routes: Array<RouteRecordRaw> = [
     component: ResultsPage,
     meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
+
+  // Administrative
+  {
+    path: '/administrative/dashboard',
+    name: 'administrative-dashboard',
+    component: AdministrativeDashboard,
+    meta: { requiresAuth: true, requiredRole: 'ADT' }
+  },
+  {
+    path: '/administrative/declarations',
+    name: 'administrative-declarations',
+    component: DeclarationsList,
+    meta: { requiresAuth: true, requiredRole: 'ADT' }
+  }
 ]
 const router = createRouter({
   history: createWebHistory(),

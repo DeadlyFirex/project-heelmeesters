@@ -25,5 +25,7 @@ public enum AuditTypeEnum
 
     PatientAnonymized = 17,
 
-    GetData = 18
+    GetData = 18,
+    
+    DeclarationSubmitted = 19
 }
