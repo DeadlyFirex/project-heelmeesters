@@ -23,10 +23,11 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 1. Download the [latest source archive](https://github.com/DeadlyFirex/project-heelmeesters/archive/refs/heads/main.zip).
 2. Unpack the `.zip` in any folder
 ### Via Git
-1. Ensure you have [Git](https://git-scm.com/tools/command-line) installed.
 > [!IMPORTANT]
 > SSH keys are required for clone access, \
 > See the [GitHub Docs](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) for more information.
+
+1. Ensure you have [Git](https://git-scm.com/tools/command-line) installed.
 2. Clone the repository:
    ```bash
    $ ~ git clone git@github.com:DeadlyFirex/project-heelmeesters.git
@@ -39,6 +40,7 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 > [!IMPORTANT]
 > Ensure [.NET10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is installed on your system \
 > Ensure [NodeJS](https://nodejs.org/en/download/) (with `npm`) is installed on your system
+
 1. Navigate to the repository root
 2. Install NuGet packages:
 ```bash
@@ -61,36 +63,42 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 ### Locally
 > [!IMPORTANT]
 > Ensure you've completed the [Development](#development) steps below.
-1. Run the project from your IDE of choice, or:
-```bash
-   $ ~ dotnet run --launch-profile "http"
-```
 > [!NOTE]
 > Front-end will be available at `http://localhost:8080`, \
 > Backend API will be available at `http://localhost:8081`, \
 > Downstream API will be available at `http://localhost:8082`.
+
+1. Run the project from your IDE of choice, or:
+```bash
+   $ ~ dotnet run --launch-profile "http"
+```
 
 The `SpaProxy` will automatically forward requests to the back-end API.
 
 ### Docker
 > [!IMPORTANT]
 > Ensure [Docker](https://www.docker.com/get-started/) & [Docker Compose](https://www.docker.com/get-started/) is installed on your system.
-
-The repository contains multiple `Dockerfile` and `docker-compose.yml` files.
 > [!NOTE]
 > The `Development` environment can be run on any computer. \
-> The `Production environment` is only meant to be used on the server, 
+> The `Production environment` is only meant to be used on the server,
 > due to DNS configuration only present on said server.
+ 
+The repository contains multiple `Dockerfile` and `docker-compose.yml` files.
 
 #### Setup
-Apply the following steps to set up the docker environment:
+> [!WARNING]
+> Due to a Windows Docker bug, you may need to run the `npm run build` command
+> [!IMPORTANT]
+> Remove the `--volumes` argument to keep the database data intact.
+> [!NOTE]
+> By default, this will detach the containers from your terminal, \
+> To run in the foreground, remove the `--detach` argument.
 
+Apply the following steps to set up the docker environment:
 1. Build the Docker image:
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml build --with-dependencies --no-cache
 ```
-> [!WARNING]
-> Due to a Windows Docker bug, you may need to run the `npm run build` command
 2. Build the VueJS front-end
 ```bash
    $ ~ cd Client/
@@ -101,9 +109,6 @@ Apply the following steps to set up the docker environment:
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml up --detach
 ```
-> [!NOTE]
-> By default, this will detach the containers from your terminal, \
-> To run in the foreground, remove the `--detach` argument.
 3. Access the logs (optional)
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml logs -f
@@ -113,8 +118,6 @@ Apply the following steps to set up the docker environment:
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml down --volumes --remove-orphans
 ```
-> [!IMPORTANT]
-> Remove the `--volumes` argument to keep the database data intact.
 6. Removing all images (optional)
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml rm --all --force --volumes
@@ -126,6 +129,9 @@ Apply the following steps to set up the docker environment:
    $ ~ docker volume rm project-heelmeesters_mssqldata --force
 ```
 #### Restart/Update
+> [!WARNING]
+> Not removing the images may lead to certain features not being updated once the containers are running again
+
 To restart/update the servers, apply the following steps:
 1. Ensure you are in the right directory
 ```bash
@@ -160,8 +166,6 @@ Or for production
    $ ~ docker rmi production_client:latest
    $ ~ docker rmi production_backend:latest
 ```
-> [!WARNING]
-> Not removing the images may lead to certain features not being updated once the containers are running again
 6. Rebuild the docker images
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml build --with-dependencies --no-cache
@@ -180,6 +184,9 @@ By default, the application is configured to use an `MSSQL` database. \
 If the application is run via `Docker`, an MSSQL container will be created automatically. \
 Instead, if running locally and no valid connection string is provided, a local SQLite database will be used.
 #### Setup
+> [!NOTE]
+> These scripts will remove any existing migrations and SQLite `.db` files. After which a new SQLite migration will be created
+
 To simply create migrations with the current contexts, use the following commands:
 ```ps
    $ ~ .\Scripts\migrate.ps1
@@ -188,16 +195,15 @@ or in (Git) Bash
 ```bash
    $ ~ ./Scripts/migrate.bash
 ```
-> [!NOTE]
-> These scripts will remove any existing migrations and SQLite `.db` files. After which a new SQLite migration will be created
+
 
 #### Development
-To create and update the database schema, use Entity Framework Core migrations.
-[!WARNING]
+> [!WARNING]
 > Ensure that no other instances of the application are running when applying migrations. \
 > If using SQLite locally, ensure the database file is not locked by another process.
-
-To create migrations, you may run the migration script.
+ 
+To create and update the database schema, use Entity Framework Core migrations.\
+The application comes with an automated migration script.
 ```ps
    $ ~ .\Scripts\Create-Migrations.ps1"
 ```
