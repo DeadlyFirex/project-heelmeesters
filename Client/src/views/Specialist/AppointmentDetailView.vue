@@ -101,7 +101,6 @@ import Header from '@/components/Header.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import appointmentService from '../../services/appointmentService'
-import declarationService from '../../services/declarationService'
 import type { Appointment } from '../../types/appointment'
 
 const route = useRoute()
@@ -181,29 +180,8 @@ const completeAppointment = async () => {
 
     appointment.value.result = trimmedResult
     completeForm.value.result = trimmedResult
-    successMessage.value = 'Afspraak succesvol afgerond!'
+    successMessage.value = 'Afspraak succesvol afgerond en declaratie aangemaakt.'
 
-    // Create declaration
-    // Declaration payload met vaste Insurer ID = 1. Dit moet later nog aangepast worden maar moet eerst wachten op het stuk vna bavli.
-    const declarationPayload = {
-      patientId: appointment.value.patientId,
-      appointmentId: appointment.value.id,
-      specialistId: appointment.value.specialistId,
-      insurerId: 1,
-      lines: [
-        {
-          treatmentId: appointment.value.referral?.treatment?.id ?? 1, // Fallback naar 1 als geen treatment
-          description: trimmedResult // Gebruik de notitie als beschrijving
-        }
-      ]
-    }
-    try {
-      await declarationService.createDeclaration(declarationPayload)
-      successMessage.value += ' Declaratie aangemaakt.'
-    } catch (err: any) {
-      resultError.value = 'Declaratie kon niet worden aangemaakt. Fout: ' + (err.response?.data?.error || err.message)
-      console.error('Declaratie error:', err)
-    }
   } catch (error: any) {
     console.error('Fout bij afronden afspraak:', error)
     resultError.value = error.response?.data?.error || 'Er is een fout opgetreden bij het afronden van de afspraak.'

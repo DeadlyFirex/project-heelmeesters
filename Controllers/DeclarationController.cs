@@ -40,8 +40,6 @@ public class DeclarationController : ControllerBase
     [Authorize]
     public async Task<ActionResult<DeclarationFetchResponse>> GetDeclarationById([FromRoute] int id)
     {
-        _context = context;
-    }
         var declaration = await _context.Declaration
             .Where(d => d.Id == id)
             .Select(d => new DeclarationFetchResponse
@@ -71,7 +69,6 @@ public class DeclarationController : ControllerBase
             })
             .FirstOrDefaultAsync();
 
-    // POST /declaration
         if (declaration == null)
             return NotFound($"Declaration with ID {id} not found.");
 
@@ -177,14 +174,6 @@ public class DeclarationController : ControllerBase
     ///   </list>
     /// </returns>
     [HttpPost]
-    public async Task<ActionResult> CreateDeclaration([FromBody] DeclarationCreateForm form)
-    {
-        // Validate patient exists
-        var patient = await _context.Patient.FirstOrDefaultAsync(p => p.Id == form.PatientId);
-        if (patient == null)
-        {
-            return BadRequest(new { error = "Patiënt niet gevonden." });
-        }
     [Route("{id:int}/submit")]
     [Authorize]
     public async Task<ActionResult<DeclarationSubmissionResponse>> PostDeclarationById([FromRoute] int id)
@@ -198,36 +187,20 @@ public class DeclarationController : ControllerBase
         if (declaration == null)
             return NotFound($"Declaration {id} not found.");
 
-        // Validate appointment exists
-        var appointment = await _context.Appointment.FirstOrDefaultAsync(a => a.Id == form.AppointmentId);
-        if (appointment == null)
-        {
-            return BadRequest(new { error = "Afspraak niet gevonden." });
-        }
         if (declaration.SubmittedAt != null)
             return BadRequest("Declaration already submitted.");
 
-        // Validate specialist exists
-        var specialist = await _context.Employee.FirstOrDefaultAsync(e => e.Id == form.SpecialistId);
-        if (specialist == null)
         var submittedLines = new List<DeclarationLineSubmissionResponse>();
 
         foreach (var line in declaration.Lines)
         {
-            return BadRequest(new { error = "Specialist niet gevonden." });
-        }
             var dto = new DeclarationSubmissionForm
             {
                 PolicyNumber = $"{declaration.Insurer!.Name.ToUpper().Replace(" ", "-")}-{line.Treatment!.Code}",
                 TreatmentCode = line.Treatment.Code,
                 Cost = line.Treatment.Cost
             };
-
-        // Validate insurer exists
-        var insurer = await _context.Insurer.FirstOrDefaultAsync(i => i.Id == form.InsurerId);
-        if (insurer == null)
-        {
-            return BadRequest(new { error = "Verzekeraar niet gevonden." });
+            
             await _declarationService.SubmitAsync(dto);
 
             submittedLines.Add(new DeclarationLineSubmissionResponse 
@@ -241,21 +214,12 @@ public class DeclarationController : ControllerBase
         declaration.SubmittedAt = DateTime.UtcNow;
 
         _context.Audit.Add(new Audit
-        // Create declaration
-        var declaration = new Declaration
         {
             CreatedAt = DateTime.UtcNow,
             TypeEnum = AuditTypeEnum.DeclarationSubmitted,
             Details = $"Declaration {id} submitted"
         });
-            PatientId = form.PatientId,
-            AppointmentId = form.AppointmentId,
-            SpecialistId = form.SpecialistId,
-            InsurerId = form.InsurerId,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        _context.Declaration.Add(declaration);
+        
         await _context.SaveChangesAsync();
 
         return Ok(new DeclarationSubmissionResponse
@@ -263,25 +227,6 @@ public class DeclarationController : ControllerBase
             Id = id,
             Status = "Submitted",
             Lines = submittedLines
-        // Create declaration lines
-        if (form.Lines != null && form.Lines.Any())
-        {
-            foreach (var line in form.Lines)
-            {
-                var declarationLine = new DeclarationLine
-                {
-                    DeclarationId = declaration.Id,
-                    TreatmentId = line.TreatmentId,
-                    Description = line.Description
-                };
-                _context.DeclarationLine.Add(declarationLine);
-            }
-            await _context.SaveChangesAsync();
-        }
-
-        return Ok(new { 
-            message = "Declaratie succesvol aangemaakt.",
-            declarationId = declaration.Id 
         });
     }
 }

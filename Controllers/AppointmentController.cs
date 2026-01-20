@@ -8,7 +8,6 @@ using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Form;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
-using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -53,6 +52,7 @@ public class AppointmentController : ControllerBase
 
         // Check for existing referral
         var referral = await _context.Referral
+            .Include(r => r.Appointment)
             .FirstOrDefaultAsync(u => u.Id == dto.ReferralId);
         if (referral == null)
         {
@@ -211,7 +211,7 @@ public class AppointmentController : ControllerBase
                 Status = a.Status
             }).ToListAsync();
 
-        if (appointments == null)
+        if (!appointments.Any())
         {
             return NotFound();
         }
@@ -240,7 +240,7 @@ public class AppointmentController : ControllerBase
                 Status = a.Status
             }).ToListAsync();
 
-        if (appointments == null)
+        if (!appointments.Any())
         {
             return NotFound();
         }
@@ -262,6 +262,7 @@ public class AppointmentController : ControllerBase
         }
 
         var appointment = await _context.Appointment
+            .Include(a => a.Referral)
             .FirstOrDefaultAsync(a => a.Id == appointmentId);
 
         if (appointment == null)
@@ -273,8 +274,28 @@ public class AppointmentController : ControllerBase
         {
             appointment.Result = dto.Result ?? appointment.Result;
             _context.Appointment.Update(appointment);
+
+            var declaration = new Declaration
+            {
+                PatientId = appointment.PatientId,
+                AppointmentId = appointment.Id,
+                SpecialistId = appointment.SpecialistId,
+                InsurerId = (await _context.Patient.FindAsync(appointment.PatientId))!.InsurerId,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Declaration.Add(declaration);
+
+            var declarationLine = new DeclarationLine
+            {
+                DeclarationId = declaration.Id,
+                Declaration = declaration,
+                TreatmentId = appointment.Referral!.TreatmentId,
+                Description = (await _context.Treatment.FindAsync(appointment.Referral.TreatmentId))!.Description
+            };
+            _context.DeclarationLine.Add(declarationLine);
+
             await _context.SaveChangesAsync();
-            await _auditService.LogAsync(AuditTypeEnum.UserUpdate, $"Appointment completed: ID {appointment.Id}, Patient {appointment.PatientId}, Specialist {appointment.SpecialistId}");
+            await _auditService.LogAsync(AuditTypeEnum.AppointmentComplete, $"Appointment completed: ID {appointment.Id}, Patient {appointment.PatientId}, Specialist {appointment.SpecialistId}");
         }
         catch (Exception)
         {
@@ -336,7 +357,8 @@ public class AppointmentController : ControllerBase
         [FromBody] AppointmentUpdateForm dto)
     {
         var appointment = await _context.Appointment
-            .Include(a => a.Referral)!.ThenInclude(r => r!.Treatment)
+            .Include(a => a.Referral)
+            .ThenInclude(r => r.Treatment)
             .FirstOrDefaultAsync(a => a.Id == appointmentId);
         if (appointment == null) return NotFound();
     
@@ -388,9 +410,9 @@ public class AppointmentController : ControllerBase
 
         var appointments = await _context.Appointment
             .Include(a => a.Specialist)
-                .ThenInclude(s => s!.User)
+                .ThenInclude(s => s.User)
             .Include(a => a.Referral)
-                .ThenInclude(r => r!.Treatment)
+                .ThenInclude(r => r.Treatment)
             .Where(a => a.PatientId == patientId)
             .OrderBy(a => a.StartTime)
             .AsNoTracking()
