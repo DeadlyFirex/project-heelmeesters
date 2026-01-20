@@ -63,6 +63,7 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 ### Locally
 > [!IMPORTANT]
 > Ensure you've completed the [Development](#development) steps below.
+
 > [!NOTE]
 > Front-end will be available at `http://localhost:8080`, \
 > Backend API will be available at `http://localhost:8081`, \
@@ -77,7 +78,9 @@ The `SpaProxy` will automatically forward requests to the back-end API.
 
 ### Docker
 > [!IMPORTANT]
-> Ensure [Docker](https://www.docker.com/get-started/) & [Docker Compose](https://www.docker.com/get-started/) is installed on your system.
+> Ensure [Docker](https://www.docker.com/get-started/) 
+> & [Docker Compose](https://www.docker.com/get-started/) is installed on your system.
+
 > [!NOTE]
 > The `Development` environment can be run on any computer. \
 > The `Production environment` is only meant to be used on the server,
@@ -88,8 +91,10 @@ The repository contains multiple `Dockerfile` and `docker-compose.yml` files.
 #### Setup
 > [!WARNING]
 > Due to a Windows Docker bug, you may need to run the `npm run build` command
+
 > [!IMPORTANT]
 > Remove the `--volumes` argument to keep the database data intact.
+
 > [!NOTE]
 > By default, this will detach the containers from your terminal, \
 > To run in the foreground, remove the `--detach` argument.
