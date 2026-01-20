@@ -24,7 +24,8 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 2. Unpack the `.zip` in any folder
 ### Via Git
 1. Ensure you have [Git](https://git-scm.com/tools/command-line) installed.
-> Note: SSH keys are required for clone access, \
+> [!IMPORTANT]
+> SSH keys are required for clone access, \
 > See the [GitHub Docs](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) for more information.
 2. Clone the repository:
    ```bash
@@ -35,6 +36,7 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 
 ## Building
 #### .NET SDK
+> [!IMPORTANT]
 > Ensure [.NET10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) is installed on your system \
 > Ensure [NodeJS](https://nodejs.org/en/download/) (with `npm`) is installed on your system
 1. Navigate to the repository root
@@ -57,17 +59,20 @@ CI/CD is handled via GitHub Actions to automate builds and releases.
 
 ## Running
 ### Locally
+> [!IMPORTANT]
 > Ensure you've completed the [Development](#development) steps below.
 1. Run the project from your IDE of choice, or:
 ```bash
    $ ~ dotnet run --launch-profile "http"
 ```
-> Front-end will be available at `http://localhost:55050`,
-> and the back-end API will be available at `http://localhost:8080`,
-> adjust configuration in `Properties/launchSettings.json` as needed.
+> [!NOTE]
+> Front-end will be available at `http://localhost:8080`, \
+> Backend API will be available at `http://localhost:8081`, \
+> Downstream API will be available at `http://localhost:8082`.
 
 The `SpaProxy` will automatically forward requests to the back-end API.
 ### Docker
+> [!IMPORTANT]
 > Ensure [Docker](https://www.docker.com/get-started/) & [Docker Compose](https://www.docker.com/get-started/) is installed on your system.
 
 The repository contains multiple `Dockerfile` and `docker-compose.yml` files. Each with relevant file extensions wich represent the environment the file should be used for.
@@ -91,6 +96,7 @@ Apply the following steps to set up the docker environment:
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml up --detach
 ```
+> [!NOTE]
 > By default, this will detach the containers from your terminal, \
 > To run in the foreground, remove the `--detach` argument.
 3. Access the logs (optional)
@@ -102,6 +108,7 @@ Apply the following steps to set up the docker environment:
 ```bash
    $ ~ docker compose -f docker-compose.<Environment>.yml down --volumes --remove-orphans
 ```
+> [!IMPORTANT]
 > Remove the `--volumes` argument to keep the database data intact.
 6. Removing all images (optional)
 ```bash
@@ -109,9 +116,9 @@ Apply the following steps to set up the docker environment:
 ```
 7. Clear absolutely all Docker data (optional)
 ```bash
-   $ ~ docker compose -f docker-compose.<Environment>.yml rm --force --stop --volumes ; 
-   docker rmi project-heelmeesters-backend:latest project-heelmeesters-client:latest --force ; 
-   docker volume rm project-heelmeesters_mssqldata --force
+   $ ~ docker compose -f docker-compose.<Environment>.yml rm --force --stop --volumes
+   $ ~ docker rmi project-heelmeesters-backend:latest project-heelmeesters-client:latest --force
+   $ ~ docker volume rm project-heelmeesters_mssqldata --force
 ```
 #### Restart/Update
 To restart/update the servers, apply the following steps:
@@ -148,6 +155,7 @@ Or for production
    $ ~ docker rmi production_client:latest
    $ ~ docker rmi production_backend:latest
 ```
+> [!WARNING]
 > Not removing the images may lead to certain features not being updated once the containers are running again
 6. Rebuild the docker images
 ```bash
@@ -175,35 +183,22 @@ or in (Git) Bash
 ```bash
    $ ~ ./Scripts/migrate.bash
 ```
+> [!NOTE]
 > These scripts will remove any existing migrations and SQLite `.db` files. After which a new SQLite migration will be created
 
 #### Development
 To create and update the database schema, use Entity Framework Core migrations.
+[!WARNING]
 > Ensure that no other instances of the application are running when applying migrations. \
 > If using SQLite locally, ensure the database file is not locked by another process.
 
-To create migrations manually, a migration type can be specified using the `EF_Migration_Type` environmental variable. \
-If no variable is given, a SQLServer migration will be created. \
-Currently supported migration options are `SQLite` and `SQLServer`. \
-To create a migration, use the following commands:
+To create migrations, you may run the migration script.
 ```ps
-   $ ~ $env:EF_Migration_Type="<MigrationType>"
-
-   # The following command is rerquired if SQLServer is selected
-   $ ~ $env:ConnectionStrings__MyConnection="<ConnectionString>"
-
-   $ ~ dotnet ef migrations add <MigrationName> --context SchemaDbContext
+   $ ~ .\Scripts\Create-Migrations.ps1"
 ```
 or in (Git) Bash
 ```bash
-   $ ~ EF_Migration_Type="<MigrationType>" dotnet ef migrations add <MigrationName> --context SchemaDbContext
-
-   # The following command is rerquired if SQLServer is selected
-   $ ~ EF_Migration_Type="<MigrationType>" ConnectionStrings__MyConnection="<ConnectionString>" dotnet ef migrations add <MigrationName> --context SchemaDbContext
-```
-To apply the migrations simply run:
-```ps
-   $ ~ dotnet ef database update --context SchemaDbContext
+   $ ~ .\Scripts\Create-Migrations.bash"
 ```
 
 ---
