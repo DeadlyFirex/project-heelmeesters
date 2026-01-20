@@ -74,7 +74,7 @@ namespace project_heelmeesters.Tests.UI.Tests
             // Controleer success message
             var successMsg = _dossierPage.GetSuccessMessageText();
             Assert.NotNull(successMsg);
-            Assert.Contains("successfully", successMsg, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Medisch dossier succesvol aangevuld!", successMsg, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

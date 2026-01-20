@@ -22,11 +22,11 @@ namespace project_heelmeesters.Tests.UI.Pages
         // ---- Locators ----
         private By HeaderTitle => By.CssSelector("h2.text-2xl");
         private By PatientSelect => By.XPath("//label[contains(normalize-space(.), 'Patient')]/following::select[1]");
-        private By DescriptionTextarea => By.XPath("//label[contains(normalize-space(.), 'Description')]/following::textarea[1]");
-        private By DiagnosesTextarea => By.XPath("//label[contains(normalize-space(.), 'Diagnoses')]/following::textarea[1]");
-        private By MedicalReportsTextarea => By.XPath("//label[contains(normalize-space(.), 'Medical Reports')]/following::textarea[1]");
+        private By DescriptionTextarea => By.XPath("//label[contains(normalize-space(.), 'Beschrijving')]/following::textarea[1]");
+        private By DiagnosesTextarea => By.XPath("//label[contains(normalize-space(.), 'Diagnose')]/following::textarea[1]");
+        private By MedicalReportsTextarea => By.XPath("//label[contains(normalize-space(.), 'Medische resultaten')]/following::textarea[1]");
         private By SubmitButton => By.CssSelector("form button[type='submit']");
-        private By SuccessMessage => By.XPath("//*[contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'), 'medical record created') or @role='alert']");
+        private By SuccessMessage => By.CssSelector("div.text-green-600.font-medium.text-center");
         private By ErrorMessage => By.CssSelector("form div.text-red-600");
 
         // ---- Navigation ----
@@ -121,7 +121,7 @@ namespace project_heelmeesters.Tests.UI.Pages
         public bool IsAtCreatePage()
         {
             var el = _driver.FindElements(HeaderTitle).FirstOrDefault();
-            return el != null && el.Displayed && el.Text.Trim().Contains("Create Medical Record", StringComparison.OrdinalIgnoreCase);
+            return el != null && el.Displayed && el.Text.Trim().Contains("Vul Medisch Dossier Aan", StringComparison.OrdinalIgnoreCase);
         }
 
         public bool IsSubmitEnabled()
@@ -176,7 +176,9 @@ namespace project_heelmeesters.Tests.UI.Pages
                 var js = "var e = new Event('change', { bubbles: true }); arguments[0].dispatchEvent(e);";
                 ((IJavaScriptExecutor)_driver).ExecuteScript(js, el);
             }
-            catch { }
+            catch (Exception ex) {
+                Console.WriteLine($"DispatchChangeEvent failed for {locator}: {ex.Message}");
+            }
         }
     }
 }

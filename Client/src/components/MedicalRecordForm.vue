@@ -10,7 +10,7 @@
         required
         class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
-        <option value="" disabled>Select patient</option>
+        <option value="" disabled>Selecteer Patient</option>
         <option v-for="p in patients" :key="p.id" :value="p.id">
           {{ p.firstName }} {{ p.lastName }} (ID: {{ p.id }})
         </option>
@@ -19,27 +19,27 @@
 
     <!-- Other fields -->
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Beschrijving</label>
       <textarea v-model="form.Description" class="w-full border rounded px-3 py-2" rows="3"></textarea>
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Diagnoses</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Diagnose</label>
       <textarea v-model="form.Diagnoses" class="w-full border rounded px-3 py-2" rows="3"></textarea>
     </div>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-1">Medical Reports</label>
+      <label class="block text-sm font-medium text-gray-700 mb-1">Medische resultaten</label>
       <textarea v-model="form.MedicalReports" class="w-full border rounded px-3 py-2" rows="3"></textarea>
     </div>
 
     <button type="submit" class="w-full bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition">
-      Create Medical Record
+      Voeg toe aan Medisch Dossier
     </button>
 
     <div v-if="error" class="mt-4 text-red-600 font-medium text-center">{{ error }}</div>
     <div v-if="success" class="mt-4 text-green-600 font-medium text-center">
-      Medical record created successfully! ID: {{ success.Id }}
+      Medisch dossier succesvol aangevuld!
     </div>
   </form>
 </template>

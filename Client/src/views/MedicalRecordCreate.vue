@@ -5,7 +5,7 @@
 
     <div class="flex-1 flex items-center justify-center">
       <div class="w-full max-w-3xl p-6 bg-white shadow rounded">
-        <h2 class="text-2xl font-semibold mb-6 text-center">Create Medical Record</h2>
+        <h2 class="text-2xl font-semibold mb-6 text-center">Vul Medisch Dossier Aan</h2>
 
         <MedicalRecordForm
           :form="form"

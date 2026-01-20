@@ -59,6 +59,22 @@ public class MedicalRecordController : ControllerBase
     }
     */
 
+    //  Create /medical_record
+    /// <summary>
+    /// Creates medical record
+    /// </summary>
+    /// <param name="MedicalRecordCreateForm">
+    /// Object of Class <see cref="..."/>
+    /// </param>
+    /// <returns>
+    ///   <list type="bullet">
+    ///     <item> HTTP 201 succesfull create</item> 
+    ///     <item> HTTP 204 on succesfull but no content </item>
+    ///     <item> HTTP 403 on forbidden acces denied </item>
+    ///     <item> HTTP 404 on not found </item> 
+    ///     <item> HTTP 500 on internal errors </item> 
+    ///   </list>
+    /// </returns>
     [HttpPost]
     [Route("create")]
     [Authorize]

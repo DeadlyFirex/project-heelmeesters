@@ -58,6 +58,11 @@ export function useMedicalRecord(user: { id: number; roles: string[] }) {
     }
   };
 
+  const MIN_LENGTH = 10;
+
+  const hasMinLength = (value?: string) =>
+    !!value && value.trim().length >= MIN_LENGTH;
+
   const submitForm = async () => {
     error.value = '';
     success.value = null;
@@ -67,8 +72,13 @@ export function useMedicalRecord(user: { id: number; roles: string[] }) {
       return;
     }
 
-    if (!form.Description?.trim() && !form.Diagnoses?.trim() && !form.MedicalReports?.trim()) {
-      error.value = 'At least one of Description, Diagnoses, or Medical Reports must be filled.';
+    if (
+      !hasMinLength(form.Description) &&
+      !hasMinLength(form.Diagnoses) &&
+      !hasMinLength(form.MedicalReports)
+    ) {
+      error.value =
+        'Minimaal 1 van de 3 velden moet 10 karakters of meer zijn.';
       return;
     }
 
