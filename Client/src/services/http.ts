@@ -7,7 +7,6 @@ const http = axios.create({
   }
 })
 
-// Token automatisch toevoegen
 http.interceptors.request.use((config) => {
     const publicEndpoints = [
     '/auth/login',
@@ -43,9 +42,13 @@ const put = <T>(endpoint: string, data?: any, config?: AxiosRequestConfig) =>
 const del = <T>(endpoint: string, config?: AxiosRequestConfig) =>
   http.delete<T>(endpoint, config)
 
+const patch = <T>(endpoint: string, data?: any, config?: AxiosRequestConfig) =>
+  http.patch<T>(endpoint, data, config)
+
 export default {
   get,
   post,
   put,
-  del
+  del,
+  patch
 }

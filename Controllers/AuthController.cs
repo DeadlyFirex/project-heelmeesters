@@ -7,7 +7,6 @@ using project_heelmeesters.Server.Models.Form;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
 using project_heelmeesters.Server.Services;
-using System.Data;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -194,7 +193,8 @@ public class AuthController : ControllerBase
                 Id = user.Id,
                 UserId = user.Id,
                 BigNumber = dto.BigNumber,
-                Specializations = new HashSet<EmployeeSpecialism> { spec }
+                Specializations = new HashSet<EmployeeSpecialism> { spec },
+                Active = true,
             };
 
             if (_env.IsProduction()) await _context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT Employee ON");
@@ -221,7 +221,8 @@ public class AuthController : ControllerBase
             Id = user.Employee!.Id,
             Email = user.Email,
             Roles = user.Roles.Select(r => r.Code).ToList(),
-            Token = token
+            Token = token,
+            Active = true
         });
     }
 
@@ -252,14 +253,20 @@ public class AuthController : ControllerBase
         }
 
         var token = _jwtService.GenerateToken(user);
-        await _auditService.LogAsync(AuditTypeEnum.Login, $"{email} has successfully logged in.");
 
+        // Activity check
+        var isActive = (await _context.Employee
+            .FirstOrDefaultAsync(e => e.UserId == user.Id))?.Active ?? true;
+
+        await _auditService.LogAsync(AuditTypeEnum.Login, $"{email} has successfully logged in.");
+        
         return Ok(new UserAuthenticationResponse
         {
             Id = user.Id,
             Email = user.Email,
             Roles = user.Roles.Select(r => r.Code).ToList(),
-            Token = token
+            Token = token,
+            Active = isActive
         });
     }
 }

@@ -40,7 +40,7 @@ const {
 
 
 <template>
-  <Header title="Patiënt"  :roles="user.roles"></Header>
+  <Header title="Patiënt" :roles="user.roles"></Header>
 
   <main class="flex w-screen">
     <AppointmentFormContainer v-if="creationStep == 1">
@@ -61,7 +61,7 @@ const {
           :label="specialism
             ? `Selecteer een specialist | ${specialism.name}`
             : 'Selecteer een specialist'">
-            <ButtonNext :disabled="!selectedReferralId || !selectedSpecialistId" @click="showTimeSlots()"></ButtonNext>
+          <ButtonNext :disabled="!selectedReferralId || !selectedSpecialistId" @click="showTimeSlots()"></ButtonNext>
         </AppointmentSelect>
       </div>
     </AppointmentFormContainer>
@@ -90,16 +90,14 @@ const {
 
         <div class="bg-white p-6 mx-6 rounded-lg shadow-inner max-h-[75vh] overflow-y-auto w-full max-w-6xl">
           <div class="grid grid-cols-5 gap-3">
-            <DaySlot
-              v-for="day in weekDates"
-              :key="day.toISOString()"
-              :date="day"
-              :minDate="now"
-              :maxDate="maxDate"
-              :schedule="getScheduleForDate(day)"
-              :duration="duration"
-              @select="(slot) => { handleSlotSelect(slot)}"
-            ></DaySlot>
+            <DaySlot v-for="day in weekDates"
+                     :key="day.toISOString()"
+                     :date="day"
+                     :minDate="now"
+                     :maxDate="maxDate"
+                     :schedule="getScheduleForDate(day)"
+                     :duration="duration"
+                     @select="(slot) => { handleSlotSelect(slot)}"></DaySlot>
           </div>
         </div>
       </div>
@@ -110,39 +108,34 @@ const {
 
       <div class="w-full flex items-center justify-center h-full">
         <div class="w-full max-w-lg flex flex-col gap-6 bg-red-50 rounded-xl p-6 shadow-md">
-          <AppointmentFormItem
-            title="De afspraak is voor"
-            :condition="validReferrals"
-            :message="validReferrals.find(r => r.id === selectedReferralId)?.value"
-            error="Er is nog geen behandeling gekozen">
+          <AppointmentFormItem title="De afspraak is voor"
+                               :condition="validReferrals"
+                               :message="validReferrals.find(r => r.id === selectedReferralId)?.value"
+                               error="Er is nog geen behandeling gekozen">
           </AppointmentFormItem>
 
-          <AppointmentFormItem
-            title="Uw specialist"
-            :condition="specialists"
-            :message="specialists.find(s => s.id === selectedSpecialistId)?.value"
-            error="Er is nog geen specialist gekozen">
+          <AppointmentFormItem title="Uw specialist"
+                               :condition="specialists"
+                               :message="specialists.find(s => s.id === selectedSpecialistId)?.value"
+                               error="Er is nog geen specialist gekozen">
           </AppointmentFormItem>
 
-          <AppointmentFormItem
-            title="Uw datum"
-            :condition="newAppointment?.startTime"
-            :message="newAppointment?.startTime.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})"
-            error="Er is nog geen datum gekozen">
+          <AppointmentFormItem title="Uw datum"
+                               :condition="newAppointment?.startTime"
+                               :message="newAppointment?.startTime.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})"
+                               error="Er is nog geen datum gekozen">
           </AppointmentFormItem>
 
-          <AppointmentFormItem
-            title="Uw tijd"
-            :condition="newAppointment?.startTime"
-            :message="`${newAppointment?.startTime.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' })} -  ${newAppointment?.endTime.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit'})}`"
-            error="Er is nog geen tijd gekozen">
+          <AppointmentFormItem title="Uw tijd"
+                               :condition="newAppointment?.startTime"
+                               :message="`${newAppointment?.startTime.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' })} -  ${newAppointment?.endTime.toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit'})}`"
+                               error="Er is nog geen tijd gekozen">
           </AppointmentFormItem>
 
           <form @submit.prevent="submitAppointment" class="pt-4">
-            <Button
-              type="submit"
-              class="w-full py-4 text-lg bg-green-600 hover:bg-green-500 text-white font-extrabold rounded-xl transition-colors">
-                Bevestig afspraak
+            <Button type="submit"
+                    class="w-full py-4 text-lg bg-green-600 hover:bg-green-500 text-white font-extrabold rounded-xl transition-colors">
+              Bevestig afspraak
             </Button>
           </form>
 

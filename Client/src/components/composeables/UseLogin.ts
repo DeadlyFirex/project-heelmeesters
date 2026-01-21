@@ -13,12 +13,18 @@ export function useLogin() {
   const errorMessage = ref<string | null>(null)
 
   function redirectByRole(roles: string[]) {
-    if (roles.includes('SPEC') || roles.includes('Specialist')) {
+    if (roles.includes('SPEC')) {
       router.push('/specialist/dashboard')
     } else if (roles.includes('GP')) {
       router.push('/generalpractitioner/dashboard')
     } else if (roles.includes('PAT')) {
       router.push('/patient/dashboard')
+    } else if (roles.includes('ADT')) {
+      router.push('/administrative/dashboard')
+    } else if (roles.includes('ADM')) {
+      router.push('/admin/audittrails')
+    } else if (roles.includes('ADT')) {
+      router.push('/administration/appointments')
     } else {
       router.push('/dashboard')
     }
@@ -39,6 +45,7 @@ export function useLogin() {
         id: data.id,
         email: data.email,
         token: data.token,
+        active: data.active,
         roles
       }))
 

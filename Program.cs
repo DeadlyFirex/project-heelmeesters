@@ -11,14 +11,22 @@ using project_heelmeesters.Server.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Voeg toe bij services
+builder.Services.AddHttpLogging(logging =>
+{
+    logging.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.All;
+});
+
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddAuthorization();
+builder.Services.AddHttpLogging();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("http://localhost:55050")
+            policy.WithOrigins("http://localhost:8080")
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials();
@@ -35,22 +43,29 @@ builder.Services.AddLogging(loggingBuilder =>
 // Decide if database should be seeded
 var useSeeders = bool.TryParse(Environment.GetEnvironmentVariable("UseDatabaseSeeders"), out var parsed) && parsed;
 Console.WriteLine($"Using seeders: {useSeeders}");
+builder.Services.AddHttpLogging(o => { });
 if (builder.Environment.IsDevelopment() || (builder.Environment.IsProduction() && useSeeders) )
 {
-    builder.Services.AddHttpLogging(o => { });
-    {
-        builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
+    builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
+    
+    builder.Services.AddScoped<IDataSeeder, UserSeeder>();
+    builder.Services.AddScoped<IDataSeeder, EmployeeSeeder>();
+    builder.Services.AddScoped<IDataSeeder, PatientSeeder>();
 
-        builder.Services.AddScoped<IDataSeeder, UserSeeder>();
-        builder.Services.AddScoped<IDataSeeder, EmployeeSeeder>();
-        builder.Services.AddScoped<IDataSeeder, PatientSeeder>();
-
-        builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
-        builder.Services.AddScoped<IDataSeeder, ReferralSeeder>();
-        builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
-        builder.Services.AddScoped<IDataSeeder, DeclarationSeeder>();
-    }
+    builder.Services.AddScoped<IDataSeeder, MedicalRecordSeeder>();
+    builder.Services.AddScoped<IDataSeeder, TreatmentSeeder>();
+    builder.Services.AddScoped<IDataSeeder, ReferralSeeder>(); 
+    builder.Services.AddScoped<IDataSeeder, AppointmentSeeder>();
+    builder.Services.AddScoped<IDataSeeder, DeclarationSeeder>();
+    builder.Services.AddScoped<IUserImportService, UserImportService>();
+    builder.Services.AddScoped<IEmployeeImportService, EmployeeImportService>();
 }
+
+var downstreamServiceUrl = builder.Configuration.GetSection("DownstreamService")["BaseUrl"];
+builder.Services.AddHttpClient<IDeclarationService, DeclarationService>(client =>
+{
+    client.BaseAddress = new Uri(downstreamServiceUrl ?? throw new InvalidOperationException("Insurer service URL not configured."));
+});
 
 // Retrieve the connection string from environment variable
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
@@ -166,7 +181,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// Simple health endpoint
+app.MapGet("/health", () => Results.Ok(new { status = "OK" }));
+
 app.UseCors("AllowFrontend");
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapFallbackToFile("/index.html");

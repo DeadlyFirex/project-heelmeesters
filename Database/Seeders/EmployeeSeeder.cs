@@ -102,6 +102,7 @@ public class EmployeeSeeder : IDataSeeder
                 Id = dto.Id,
                 BigNumber = dto.BigNumber,
                 UserId = dto.UserId,
+                Active = dto.Active,
             };
 
             // Attach specialisms by code
