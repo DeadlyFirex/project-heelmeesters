@@ -5,7 +5,7 @@
       :disabled="currentPage === 1"
       class="px-4 py-2 bg-blue-500 text-white rounded-lg disabled:opacity-50 hover:bg-blue-600 transition"
     >
-      Previous
+      Vorige
     </button>
     <span class="px-3 py-2 text-gray-700 font-medium">{{ currentPage }} / {{ totalPages }}</span>
     <button
@@ -13,7 +13,7 @@
       :disabled="currentPage === totalPages"
       class="px-4 py-2 bg-blue-500 text-white rounded-lg disabled:opacity-50 hover:bg-blue-600 transition"
     >
-      Next
+      Volgende
     </button>
   </div>
 </template>

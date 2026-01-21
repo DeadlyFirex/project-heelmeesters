@@ -1,21 +1,21 @@
 <template>
   <div class="flex flex-wrap gap-6 justify-center mb-8 w-full max-w-2xl">
     <div class="flex flex-col flex-1 min-w-[200px]">
-      <label class="font-medium mb-2 text-gray-700">Filter by Patient</label>
+      <label class="font-medium mb-2 text-gray-700">Filter op Patiënt</label>
       <input
         v-model="patientSearchLocal"
         type="text"
-        placeholder="Type patient name..."
+        placeholder="Naam van de patiënt..."
         class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
       />
     </div>
 
     <div class="flex flex-col flex-1 min-w-[200px]">
-      <label class="font-medium mb-2 text-gray-700">Filter by Specialist</label>
+      <label class="font-medium mb-2 text-gray-700">Filter op Specialist</label>
       <input
         v-model="employeeSearchLocal"
         type="text"
-        placeholder="Type specialist name..."
+        placeholder="Naam van de specialist..."
         class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"
       />
     </div>

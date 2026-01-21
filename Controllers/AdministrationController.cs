@@ -87,22 +87,18 @@ public class AdministrationController : ControllerBase
         if (appointment == null) 
             return NotFound();
 
-        // Validatie van nieuwe datum/tijd
         if (dto.StartTime < DateTime.Now)
             return BadRequest(new { error = "Appointment must be in the future." });
         if (dto.StartTime > DateTime.Now.AddMonths(6))
             return BadRequest(new { error = "Appointment date cannot be further than 6 months in the future." });
 
-        // Controleer of nieuwe tijd anders is dan huidige tijd
         if (appointment.StartTime == dto.StartTime)
             return BadRequest(new { error = "De nieuwe tijd moet anders zijn dan de huidige tijd." });
 
-        // --- Sla oude waarden op vóór update ---
         var oldStartTime = appointment.StartTime;
         var oldEndTime = appointment.EndTime;
         var oldRemark = appointment.Remark;
 
-        // Update start & endtijd
         appointment.StartTime = dto.StartTime;
         var duration = appointment.Referral?.Treatment?.Duration ?? 0;
         appointment.EndTime = dto.StartTime.AddMinutes(duration);
@@ -110,11 +106,10 @@ public class AdministrationController : ControllerBase
         appointment.Remark = dto.Remark;
 
         await _context.SaveChangesAsync();
-
-        await _auditService.LogAsync(AuditTypeEnum.UserUpdate,
+        await _auditService.LogAsync(AuditTypeEnum.AppointmentChange,
             $"User {user!.Id} updated appointment {appointment.Id}: " +
-            $"StartTime {oldStartTime:O} -> {appointment.StartTime:O}, " +
-            $"EndTime {oldEndTime:O} -> {appointment.EndTime:O}, " +
+            $"StartTime {oldStartTime:yyyy-MM-ddTHH:mm:ss} -> {appointment.StartTime:yyyy-MM-ddTHH:mm:ss}, " +
+            $"EndTime {oldEndTime:yyyy-MM-ddTHH:mm:ss} -> {appointment.EndTime:yyyy-MM-ddTHH:mm:ss}, " +
             $"Remark '{oldRemark}' -> '{appointment.Remark}'");
 
         return Ok(new AppointmentFetchResponse

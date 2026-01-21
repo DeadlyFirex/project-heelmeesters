@@ -1,7 +1,7 @@
 <template>
   <Header />
   <div class="min-h-screen flex flex-col items-center bg-gray-50 p-6">
-    <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Upcoming Appointments (Admin)</h2>
+    <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Aankomende afspraken</h2>
 
     <AppointmentsFilters
       v-model:patientSearch="patientSearch"

@@ -92,7 +92,6 @@ export function UseAppointmentEditAdministration() {
 
     } catch (e) {
       console.error(e)
-      alert('Failed to load appointment')
       router.push('/administration/appointments')
     }
   }
@@ -112,7 +111,7 @@ export function UseAppointmentEditAdministration() {
   }
 
   async function submitUpdate() {
-    if (!appointment.value.slot) { alert('Select a new date/time'); return }
+    if (!appointment.value.slot) { return }
 
     try {
       const startUtc = new Date(appointment.value.slot.start.getTime() - appointment.value.slot.start.getTimezoneOffset() * 60000)
@@ -121,11 +120,9 @@ export function UseAppointmentEditAdministration() {
         Remark: existingAppointment.value.remark || ''
       }
       await http.put(`/administration/update/${appointmentId}`, dto)
-      alert('Appointment updated successfully')
       router.push('/administration/appointments')
     } catch (e: any) {
       console.error(e)
-      alert(e.response?.data?.error || 'Failed to update appointment')
     }
   }
 
