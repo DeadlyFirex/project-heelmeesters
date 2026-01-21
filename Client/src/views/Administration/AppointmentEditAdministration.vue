@@ -2,7 +2,7 @@
   <Header title="Administration" />
 
   <main class="flex flex-col items-center w-full p-6">
-    <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Edit Appointment (Admin)</h2>
+    <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Afspraak wijzigen</h2>
 
     <div v-if="!existingAppointment" class="flex flex-col items-center justify-center w-full p-6">
       <p class="text-gray-500">Loading appointment...</p>

@@ -3,7 +3,7 @@
     <p><strong>Patient:</strong> {{ patientName }}</p>
     <p><strong>Specialist:</strong> {{ specialistName }}</p>
     <p>
-      <strong>Current time:</strong>
+      <strong>Huidige tijd:</strong>
       {{ new Date(startTime).toLocaleDateString('nl-NL') }}
       {{ new Date(startTime).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) }}
       -

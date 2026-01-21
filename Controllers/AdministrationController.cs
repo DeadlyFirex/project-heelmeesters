@@ -60,7 +60,7 @@ public class AdministrationController : ControllerBase
                 Result = a.Result
             })
             .ToListAsync();
-        await _auditService.LogAsync(AuditTypeEnum.UserRead, $"User {user.Id} fetched all future appointments.");
+        await _auditService.LogAsync(AuditTypeEnum.AppointmentFetch, $"User {user.Id} fetched all future appointments.");
 
         return Ok(result);
     }

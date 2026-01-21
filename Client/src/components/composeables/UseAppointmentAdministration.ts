@@ -76,7 +76,7 @@ export function useAppointmentsAdministration() {
 
   const deleteAppointment = async (id?: number) => {
     if (!id) return
-    if (!confirm('Are you sure you want to cancel this appointment?')) return
+    if (!confirm('Weet je zeker dat je deze afspraak wil verwijderen?')) return
     try {
       await http.del(`/appointment/${id}`)
       await fetchAppointments()

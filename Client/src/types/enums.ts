@@ -24,12 +24,12 @@ export enum AuditTypeEnum {
 
   GetData = 18,
 
-  MedicalRecordCreate = 19,
-  MedicalRecordRead = 20,
+  AppointmentDelete = 19,
+  AppointmentChange = 20,
+  AppointmentFetch = 21,
 
-  DeclarationSubmitted = 21,
+  MedicalRecordCreate = 22,
+  MedicalRecordRead = 23,
 
-  AppointmentDelete = 22,
-
-  AppointmentChange = 23,
+  DeclarationSubmitted = 24
 }

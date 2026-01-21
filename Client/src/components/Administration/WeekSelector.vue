@@ -5,7 +5,7 @@
       :disabled="!canGoPrevWeek"
       @click="$emit('prevWeek')"
     >
-      Previous week
+      Vorige week
     </button>
 
     <p class="text-red-900 font-semibold text-center">{{ selectedMonth }} / {{ selectedYear }}</p>
@@ -15,7 +15,7 @@
       :disabled="!canGoNextWeek"
       @click="$emit('nextWeek')"
     >
-      Next week
+      Volgende week
     </button>
   </div>
 </template>
