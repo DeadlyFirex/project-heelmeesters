@@ -130,6 +130,11 @@ public class AuditLogPage
         var el = _driver.FindElements(ErrorMessage).FirstOrDefault();
         return el?.Text.Trim() ?? string.Empty;
     }
+    public bool HasAuditWithDetails(string expectedText)
+    {
+        return GetRowTexts()
+               .Any(rowText => rowText.Contains(expectedText, StringComparison.OrdinalIgnoreCase));
+    }
 
     // ---- Helpers ----
 

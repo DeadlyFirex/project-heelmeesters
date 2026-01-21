@@ -63,6 +63,8 @@ namespace project_heelmeesters.Tests.UI.Tests
                        .EnterMedicalReports("Report: initial consultation")
                        .SubmitForm();
 
+            var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
+            wait.Until(d => !string.IsNullOrEmpty(_createPage.GetSuccessMessageText()));
 
             Assert.Contains("Medisch dossier succesvol aangevuld!", _createPage.GetSuccessMessageText(), StringComparison.OrdinalIgnoreCase);
         }

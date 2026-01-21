@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import Header from '@/components/Header.vue';
 import MedicalRecordForm from '@/components/MedicalRecordForm.vue';
-import { useMedicalRecord } from '@/components/composeables/UseMedicalRecord';
+import { useMedicalRecord } from '@/components/composeables/UseCreateMedicalRecord';
 
 // Get current user
 const userJson = localStorage.getItem('user');

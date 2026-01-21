@@ -5,13 +5,54 @@ import type {Patient} from '@/types/patient'
 import type {Insurer} from '@/types/insurer'
 
 
-export function useGp() {
+export function usePatients(user: { id: number; roles: string[] }) {
   const router = useRouter()
   const patients = ref<Patient[]>([])
   const insurers = ref<Insurer[]>([])
   const searchQueryNameId = ref('')
   const searchQueryDob = ref('')
   const filterInsurer = ref('')
+
+  async function fetchPatients() {
+    if (user.roles.includes('GP')) {
+      const { data } = await http.get<Patient[]>('/employee/own/patients')
+      patients.value = data.filter(
+        p => !p.firstName.startsWith('deleted_'))
+      return data
+    }
+
+    if (user.roles.includes('SPEC')) {
+      const { data } = await http.get<{ patientId: number }[]>(
+        `/appointment/filter-by/specialist/${user.id}`
+      )
+
+      const uniqueIds = [...new Set(data.map(a => a.patientId))]
+
+      const responses = await Promise.all(
+        uniqueIds.map(id => http.get<Patient>(`/patient/${id}`))
+      )
+
+      const responseList: Patient[] = responses.map(res => res.data)
+
+      patients.value = responseList.filter(
+        (p: Patient) => !p.firstName.startsWith('deleted_')
+      )
+
+      return patients.value
+    }
+    return []
+  }
+
+  const fetchData = async () => {
+    try {
+      patients.value = await fetchPatients()
+
+      const insurersRes = await http.get<Insurer[]>('/insurer/all')
+      insurers.value = insurersRes.data
+    } catch (err) {
+      console.error('Fout bij ophalen patiënten/verzekeraars', err)
+    }
+  }
 
   const formatDateForLabel = (dateStr?: string) => {
     if (!dateStr) return '—'
@@ -31,20 +72,6 @@ export function useGp() {
     const month = `${d.getMonth() + 1}`.padStart(2, '0')
     const year = d.getFullYear()
     return `${day}-${month}-${year}`
-  }
-
-  const fetchData = async () => {
-    try {
-      const patientsRes = await http.get<Patient[]>('/employee/own/patients')
-      patients.value = patientsRes.data.filter(
-        p => !p.firstName.startsWith('deleted_')
-      )
-
-      const insurersRes = await http.get<Insurer[]>('/insurer/all')
-      insurers.value = insurersRes.data
-    } catch (err) {
-      console.error('Fout bij ophalen patiënten/verzekeraars', err)
-    }
   }
 
   const normalizeDateSearch = (dateStr: string) => {
@@ -139,6 +166,19 @@ export function useGp() {
   function goToResults(patientId: number) {
       router.push(`/generalpractitioner/patients/${patientId}/results`)
   }
+  function goToDossiers(patientId: number) {
+    router.push({
+      name: 'medicalrecord',
+      query: { patientId: patientId.toString() }
+    })
+  }
+  function goBackToDashboard() {
+    if (user.roles.includes('GP')) {
+      router.push('/generalpractitioner/dashboard')
+    } else if (user.roles.includes('SPEC')) {
+      router.push('/specialist/dashboard')
+    }
+  }
 
   return {
     patients,
@@ -154,6 +194,8 @@ export function useGp() {
     getGender,
     getInsurerName,
     goToResults,
-    fetchData
+    goToDossiers,
+    fetchData,
+    goBackToDashboard
   }
 }

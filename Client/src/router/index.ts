@@ -16,17 +16,18 @@ import PatientDashboard from '@/views/patient/patientDashboard.vue'
 import AppointmentCreate from '@/views/AppointmentCreate.vue'
 import AppointmentEdit from '@/views/AppointmentEdit.vue'
 import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
+import MedicalRecordView from '@/views/MedicalRecordView.vue'
 
 // Specialist
 import SpecialistDashboard from '@/views/Specialist/SpecialistDashboard.vue'
 import TreatmentsView from '@/views/Specialist/treatmentsView.vue'
 import DossiersView from '@/views/Specialist/dossiersView.vue'
 import MedicalRecordCreate from '@/views/MedicalRecordCreate.vue'
+import PatientsPage from '@/views/PatientsPage.vue'
 
 // General Practitioner
 import GpDashboard from '@/views/generalpractitioner/GPDashboard.vue'
 import ReferralPage from '@/views/generalpractitioner/referralpage.vue'
-import GeneralPractitionerPatientsPage from '@/views/generalpractitioner/GPPatientsPage.vue'
 import ResultsPage from '@/views/generalpractitioner/GPResultsPage.vue'
 
 // Admin
@@ -112,6 +113,12 @@ const routes: Array<RouteRecordRaw> = [
     component: AppointmentsConfirm,
     meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: true }
   },
+  {
+    path: '/medicalrecord',
+    name: 'medicalrecord',
+    component: MedicalRecordView,
+    meta: { requiresAuth: true, requiredRoles: ['PAT', 'SPEC', 'GP'], requiresActive: true }
+  },
 
 // Specialist
   {
@@ -138,7 +145,12 @@ const routes: Array<RouteRecordRaw> = [
     component: MedicalRecordCreate,
     meta: { requiresAuth: true, requiredRoles: ['SPEC', 'GP'], requiresActive: true }
   },
-  /* ---------- General Practitioner ---------- */
+  {
+    path: '/patients',
+    name: 'patients',
+    component: PatientsPage,
+    meta: { requiresAuth: true, requiredRoles: ['SPEC', 'GP'], requiresActive: true }
+  },
 
 // General Practitioner
   {
@@ -151,12 +163,6 @@ const routes: Array<RouteRecordRaw> = [
     path: '/generalpractitioner/referral',
     name: 'generalpractitioner-referral',
     component: ReferralPage,
-    meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
-  },
-  {
-    path: '/generalpractitioner/patients',
-    name: 'generalpractitioner-patients',
-    component: GeneralPractitionerPatientsPage,
     meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
   {
@@ -215,8 +221,9 @@ const routes: Array<RouteRecordRaw> = [
   name: 'AdminEditAppointment',
   component: AppointmentEditAdministration,
   meta: { requiresAuth: true, requiredRoles: ['ADT'], requiresActive: true   }
-},
-  // Administrative
+  },
+
+// Administrative
   {
     path: '/administrative/dashboard',
     name: 'administrative-dashboard',
@@ -230,6 +237,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiredRole: 'ADT' }
   }
 ]
+
 const router = createRouter({
   history: createWebHistory(),
   routes

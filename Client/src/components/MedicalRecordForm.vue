@@ -45,13 +45,14 @@
 </template>
 
 <script setup lang="ts">
-import type { Patient, MedicalRecordCreateForm, MedicalRecordFetchResponse } from '@/components/composeables/UseMedicalRecord';
+import type { MedicalRecord } from '@/types/medicalrecord'
+import type { Patient, MedicalRecordCreateForm } from '@/components/composeables/UseCreateMedicalRecord';
 
 const props = defineProps<{
   form: MedicalRecordCreateForm;
   patients: Patient[];
   error: string;
-  success: MedicalRecordFetchResponse | null;
+  success: MedicalRecord | null;
   submitForm: () => void;
 }>();
 </script>
