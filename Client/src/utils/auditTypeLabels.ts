@@ -1,6 +1,8 @@
 import { AuditTypeEnum } from '@/types/enums'
 
 export const AuditTypeLabels: Record<AuditTypeEnum, string> = {
+  [AuditTypeEnum.GetData]: 'Data ophalen',
+
   [AuditTypeEnum.UserCreate]: 'Gebruiker aangemaakt',
   [AuditTypeEnum.UserRead]: 'Gebruiker bekeken',
   [AuditTypeEnum.UserUpdate]: 'Gebruiker aangepast',
@@ -26,7 +28,7 @@ export const AuditTypeLabels: Record<AuditTypeEnum, string> = {
   [AuditTypeEnum.SeedImport]: 'Seed import uitgevoerd',
 
   [AuditTypeEnum.PatientAnonymized]: 'Patiënt geanonimiseerd',
-  [AuditTypeEnum.GetData]: 'Data is ingezien',
   [AuditTypeEnum.MedicalRecordCreate]: 'Medical record is gecreeerd',
   [AuditTypeEnum.MedicalRecordRead]: 'Medical record is ingezien',
+  [AuditTypeEnum.DeclarationSubmitted] : 'Declaratie ingezien',
 }

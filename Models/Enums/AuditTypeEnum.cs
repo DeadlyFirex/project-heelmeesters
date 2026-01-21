@@ -30,4 +30,6 @@ public enum AuditTypeEnum
 
     MedicalRecordCreate = 19,
     MedicalRecordRead = 20,
+    
+    DeclarationSubmitted = 21
 }
