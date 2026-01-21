@@ -7,7 +7,7 @@
       <button type="button"
               @click="goBackToDashboard"
               class="px-4 py-2 text-sm font-semibold bg-red-800 text-white rounded-full hover:bg-red-700 transition-colors duration-200 mb-6">
-        Back to Dashboard
+        Terug naar Dashboard
       </button>
 
       <div class="flex flex-col md:flex-row justify-between pb-6 pt-6 gap-2">

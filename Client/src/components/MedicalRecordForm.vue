@@ -17,7 +17,6 @@
       </select>
     </div>
 
-    <!-- Other fields -->
     <div>
       <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
       <textarea v-model="form.Description" class="w-full border rounded px-3 py-2" rows="3"></textarea>

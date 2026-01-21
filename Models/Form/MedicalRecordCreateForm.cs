@@ -5,7 +5,7 @@ namespace project_heelmeesters.Server.Models.Form;
 
 public class MedicalRecordCreateForm
 {
-    [Required(ErrorMessage = "A Patient is required.")]
+    [Required(ErrorMessage = "Er is een patiënt vereist")]
     public required int PatientId { get; set; }
     public string? Diagnoses { get; set; }
     public string? MedicalReports { get; set; }
