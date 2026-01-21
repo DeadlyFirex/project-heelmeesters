@@ -109,7 +109,7 @@ public void TC_AD_01_01_01_CancelAppointment_ShouldRemoveFromList()
         wait.Until(d => d.Url.Contains("/dashboard"));
 
         // Navigeer handmatig naar admin dashboard
-        Driver.Navigate().GoToUrl("http://localhost:55050/administration/appointments");
+        Driver.Navigate().GoToUrl("http://localhost:8080/administration/appointments");
 
         wait.Until(d => d.PageSource.Contains("403") || d.Url.Contains("/forbidden"));
 

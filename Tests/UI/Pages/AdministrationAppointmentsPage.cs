@@ -14,15 +14,15 @@ public class AdministrationAppointmentsPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/administration/appointments";
+    public string Url => "http://localhost:8080/administration/appointments";
 
     // ---- Locators ----
-    private By PatientFilter => By.CssSelector("input[placeholder='Type patient name...']");
-    private By SpecialistFilter => By.CssSelector("input[placeholder='Type specialist name...']");
+    private By PatientFilter => By.CssSelector("input[placeholder='Naam van de patiënt...']");
+    private By SpecialistFilter => By.CssSelector("input[placeholder='Naam van de specialist...']");
     private By AppointmentCards => By.CssSelector("div.bg-white.rounded-xl");
     private By NoAppointmentsMessage => By.CssSelector("p.text-gray-500");
-    private By NextPageButton => By.XPath("//button[contains(text(),'Next')]");
-    private By PrevPageButton => By.XPath("//button[contains(text(),'Previous')]");
+    private By NextPageButton => By.XPath("//button[contains(text(),'Volgende')]");
+    private By PrevPageButton => By.XPath("//button[contains(text(),'Vorige')]");
 
     public AdministrationAppointmentsPage GoToPage(int pageNumber)
     {
@@ -89,7 +89,7 @@ public class AdministrationAppointmentsPage
         if (cards.Count <= index)
             throw new InvalidOperationException("Not enough appointments available.");
 
-        var editButton = cards[index].FindElement(By.XPath(".//button[contains(text(),'Edit')]"));
+        var editButton = cards[index].FindElement(By.XPath(".//button[contains(text(),'Wijzig')]"));
         editButton.Click();
         return this;
     }
@@ -101,7 +101,7 @@ public class AdministrationAppointmentsPage
         if (cards.Count <= index)
             throw new InvalidOperationException("Not enough appointments available.");
 
-        var cancelButton = cards[index].FindElement(By.XPath(".//button[contains(text(),'Cancel')]"));
+        var cancelButton = cards[index].FindElement(By.XPath(".//button[contains(text(),'Annuleer')]"));
         cancelButton.Click();
 
         // DOM verandert, dus niet vasthouden aan oude referenties

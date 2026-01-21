@@ -19,7 +19,7 @@ namespace project_heelmeesters.Tests.UI.Pages
         // ======================
         // Page URL
         // ======================
-        public string Url => "http://localhost:55050/generalpractitioner/referral";
+        public string Url => "http://localhost:8080/generalpractitioner/referral";
 
         // ======================
         // Locators

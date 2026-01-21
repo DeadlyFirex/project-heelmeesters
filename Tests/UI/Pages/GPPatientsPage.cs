@@ -14,7 +14,7 @@ public class GpPatientsPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/generalpractitioner/patients";
+    public string Url => "http://localhost:8080/generalpractitioner/patients";
 
     // ---- Locators ----
     private By PatientsTable => By.CssSelector("table.table-auto");

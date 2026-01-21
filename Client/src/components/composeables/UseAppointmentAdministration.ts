@@ -48,8 +48,8 @@ export function useAppointmentsAdministration() {
     const start = new Date(startIso)
     const end = new Date(endIso)
     const date = start.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' })
-    const startTime = start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
-    const endTime = end.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
+    const startTime = start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit',hour12: false })
+    const endTime = end.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', hour12: false })
     return `${date}, ${startTime} - ${endTime}`
   }
 
@@ -70,7 +70,11 @@ export function useAppointmentsAdministration() {
   const fetchAppointments = async () => {
     try {
       const res = await http.get<AppointmentFetchResponse[]>('/administration/appointments/upcoming')
-      appointments.value = res.data
+      appointments.value = [...res.data].sort((a, b) => {
+        const aTime = new Date(a.startTime).getTime()
+        const bTime = new Date(b.startTime).getTime()
+        return aTime - bTime
+      })
     } catch (err) { console.error(err) }
   }
 
@@ -79,7 +83,7 @@ export function useAppointmentsAdministration() {
     if (!confirm('Weet je zeker dat je deze afspraak wil verwijderen?')) return
     try {
       await http.del(`/appointment/${id}`)
-      await fetchAppointments()
+      appointments.value = appointments.value.filter(a => a.id !== id)
     } catch (err) { console.error(err) }
   }
 
@@ -87,18 +91,22 @@ export function useAppointmentsAdministration() {
     router.push(`/administration/appointments/edit/${id}`)
   }
 
-  // --- Filter & Pagination ---
+  const sortedAppointments = computed(() => {
+    return [...appointments.value].sort((a, b) => {
+      const aTime = new Date(a.startTime).getTime()
+      const bTime = new Date(b.startTime).getTime()
+      return aTime - bTime
+    })
+  })
+
   const filteredAppointments = computed(() =>
-    appointments.value.filter(a => {
+    sortedAppointments.value.filter(a => {
       const matchesPatient = getPatientName(a.patientId).toLowerCase().includes(patientSearch.value.toLowerCase())
       const matchesEmployee = getEmployeeName(a.specialistId).toLowerCase().includes(employeeSearch.value.toLowerCase())
       return matchesPatient && matchesEmployee
     })
   )
-  const toLocalDate = (value: string | Date) => {
-    if (value instanceof Date) return value
-    return new Date(value.replace('T', ' ') + ' GMT')
-  }
+
   const paginatedAppointments = computed(() => {
     const start = (currentPage.value - 1) * pageSize
     return filteredAppointments.value.slice(start, start + pageSize)

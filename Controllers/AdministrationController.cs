@@ -147,7 +147,7 @@ public class AdministrationController : ControllerBase
         if (appointment == null)
             return NotFound();
 
-        await _auditService.LogAsync(AuditTypeEnum.UserRead,
+        await _auditService.LogAsync(AuditTypeEnum.AppointmentFetch,
             $"User {user.Id} fetched appointment {appointment.Id} details.");
 
         return Ok(new AppointmentFetchResponse

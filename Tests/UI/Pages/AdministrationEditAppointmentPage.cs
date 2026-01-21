@@ -13,11 +13,11 @@ public class AdministrationEditAppointmentPage
     }
 
     // ---- Locators ----
-    private By Header => By.XPath("//h2[contains(text(),'Edit Appointment')]");
-    private By CurrentTime => By.XPath("//p[strong[contains(text(),'Current time:')]]");
+    private By Header => By.XPath("//h2[contains(text(),'Afspraak wijzigen')]");
+    private By CurrentTime => By.XPath("//p[strong[contains(text(),'Huidige tijd:')]]");
     private By DaySlots => By.CssSelector("button"); // alle tijdslot buttons
-    private By ConfirmButton => By.XPath("//button[contains(text(),'Confirm Update')]");
-    private By Step2Header => By.XPath("//h3[contains(text(),'Confirm Update')]");
+    private By ConfirmButton => By.XPath("//button[contains(text(),'Bevestig Update')]");
+    private By Step2Header => By.XPath("//h3[contains(text(),'Bevestig Update')]");
 
     // ---- Waits ----
     public AdministrationEditAppointmentPage WaitUntilLoaded()
