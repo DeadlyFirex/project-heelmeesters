@@ -6,9 +6,13 @@ This document details how dataconversion is expected to be handled while using t
 All existing production migrations must be present in said environment before creating the migration, otherwise problems may occur while running the new migration.
 
 ### Steps
+0. CREATE A BACK-UP
+
+Before touching **`ANYTHING`** related to the **`DATABASE`**, ensure you have a complete back-up of the database. This can be done by either using a database management tool of choice or by writing a SQL script.
+
 1. Identify the database change
 
-Before any of the follwing steps are executed, it is necessary to identify any changes to the database. Once identified, decide if dataconversion is needed to apply these changes.
+Before any of the following steps are executed, it is necessary to identify any changes to the database. Once identified, decide if dataconversion is needed to apply these changes.
 
 2. Implement necessary changes to the database context
 
@@ -33,7 +37,7 @@ Once the `DB context` is up-to-date, a migration may be created.
 
 4. Adding to the migration <a id="preparation-step-4"></a>
 
-Upon succesfully creating a new migration, it may be necessary to manually add SQL code depending on the type of dataconversion you wish to apply. Where this code is placed, and what code is written is entirely dependent on the context of the dataconversion. However, when adding SQL to the migration, the code must always be in one of the two following functions: \
+Upon successfully creating a new migration, it may be necessary to manually add SQL code depending on the type of dataconversion you wish to apply. Where this code is placed, and what code is written, is entirely dependant on the context of the dataconversion. However, when adding SQL to the migration, the code must always be in one of the two following functions:
 
 For applying the migration, use:
 ```C#
@@ -55,7 +59,7 @@ Please make sure you **do not** edit any of the tables by adding manual SQL. Onl
 
 5. Test the dataconversion
 
-Once finished with all previous steps, it is important to test the edits to the migration before running them on the `Production` environment. To do this, it is advised to use a safer environment, such as the `Acceptance` server. This environment is nearly identical to `Production` and can be rebuild if any major errors occur. However, it may be safer to do so on a new branch, based on `main`, as to not mess up any accepted code.
+Once finished with all previous steps, it is important to test the edits to the migration before running them on the `Production` environment. To do this, it is advised to use a safer environment, such as the `Acceptance` server. This environment is nearly identical to `Production` and can be rebuilt if any major errors occur. However, it may be safer to do so on a new branch, based on `main`, as to not mess up any accepted code.
 
 ---
 
@@ -68,8 +72,8 @@ Once finished with all previous steps, it is important to test the edits to the 
 After preparing and testing the migration and dataconversion, the code on the production server may be updated. To do so, use the following commands:
 
 ```bash
-    $ - git fetch
-    $ - git pull
+    $ ~ git fetch
+    $ ~ git pull
 ```
 
 2. Create the migration
@@ -96,6 +100,21 @@ Once the application has been stopped, the migration and dataconversion may be a
 
 6. Starting the containers
 
-After the migration has been succesfully applied, the data should now also be converted properly. If this is the case, it is now possible to start the containers once again.
+After the migration has been successfully applied, the data should now also be converted properly. If this is the case, it is now possible to start the containers once again.
 
 >For instructions on how to do so, please see the project [README.md](https://github.com/DeadlyFirex/project-heelmeesters/blob/main/README.md) file.
+
+## Examples
+The following section describes a few common examples of database migrations where dataconversion is needed. The examples describe where the code must be placed in order to solve any issues. The exact code to be put there is dependant on the context of the migration.
+
+### Adding a new required column to an existing table
+**Problem**: Old database entries do not have any value for the new column\
+**Solution**: Use `Entity Framework` to set a default value for old entries, this can be done in the `DB context`
+
+### Splitting a column into two on an existing table
+**Problem**: Old column values need to be properly split into the new columns\
+**Solution**: Edit the migration by adding logic that separates the old value into two new ones
+
+### Adding a new relation to an existing table
+**Problem**: Old database entries do not have any value for the foreign key\
+**Solution**: Edit the migration by adding logic that decides what value to put as the foreign key.
