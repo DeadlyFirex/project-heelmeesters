@@ -22,6 +22,11 @@ export enum AuditTypeEnum {
 
   PatientAnonymized = 17,
 
-  GetData = 18
+  GetData = 18,
+
+  MedicalRecordCreate = 19,
+  MedicalRecordRead = 20,
+
+  DeclarationSubmitted = 21
 
 }

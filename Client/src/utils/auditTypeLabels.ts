@@ -27,5 +27,8 @@ export const AuditTypeLabels: Record<AuditTypeEnum, string> = {
 
   [AuditTypeEnum.SeedImport]: 'Seed import uitgevoerd',
 
-  [AuditTypeEnum.PatientAnonymized]: 'Patiënt geanonimiseerd'
+  [AuditTypeEnum.PatientAnonymized]: 'Patiënt geanonimiseerd',
+  [AuditTypeEnum.MedicalRecordCreate]: 'Medical record is gecreeerd',
+  [AuditTypeEnum.MedicalRecordRead]: 'Medical record is ingezien',
+  [AuditTypeEnum.DeclarationSubmitted] : 'Declaratie ingezien',
 }

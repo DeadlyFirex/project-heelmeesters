@@ -44,7 +44,7 @@ const navLinks: NavLink[] = [
   { label: 'Personeel Beheren', path: '/admin/employeemanage', roles: ['ADM'] },
   { label: 'Personeelslijst Importeren', path: '/admin/massimport', roles: ['ADM'] },
   { label: 'Patienten Anonimiseren', path: '/admin/anonymize', roles: ['ADM'] },
-
+  { label: 'Medisch dossier aanvullen', path: '/medicalrecord/create', roles: ['GP', 'SPEC']},
   // Adminstrative
   { label: 'Declaraties', path: '/administrative/declarations', roles: ['ADT'] },
 ]

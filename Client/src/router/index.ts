@@ -21,6 +21,7 @@ import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
 import SpecialistDashboard from '@/views/Specialist/SpecialistDashboard.vue'
 import TreatmentsView from '@/views/Specialist/treatmentsView.vue'
 import DossiersView from '@/views/Specialist/dossiersView.vue'
+import MedicalRecordCreate from '@/views/MedicalRecordCreate.vue'
 
 // General Practitioner
 import GpDashboard from '@/views/generalpractitioner/GPDashboard.vue'
@@ -128,6 +129,13 @@ const routes: Array<RouteRecordRaw> = [
     component: TreatmentsView,
     meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
+  {
+    path: '/medicalrecord/create',
+    name: 'medicalrecord-create',
+    component: MedicalRecordCreate,
+    meta: { requiresAuth: true, requiredRoles: ['SPEC', 'GP'], requiresActive: true }
+  },
+  /* ---------- General Practitioner ---------- */
 
 // General Practitioner
   {

@@ -37,6 +37,7 @@ builder.Services.AddLogging(loggingBuilder =>
 // Decide if database should be seeded
 var useSeeders = bool.TryParse(Environment.GetEnvironmentVariable("UseDatabaseSeeders"), out var parsed) && parsed;
 Console.WriteLine($"Using seeders: {useSeeders}");
+builder.Services.AddHttpLogging(o => { });
 if (builder.Environment.IsDevelopment() || (builder.Environment.IsProduction() && useSeeders) )
 {
     builder.Services.AddScoped<IDataSeeder, InsurerSeeder>();
