@@ -57,7 +57,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/agenda',
     name: 'agenda',
     component: Agenda,
-    meta: { requiresAuth: true, requiredRoles: ['PAT', 'SPEC'], requiresActive: false }
+    meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: false }
   },
   {
     path: '/forbidden',
