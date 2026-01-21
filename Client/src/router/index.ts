@@ -36,6 +36,9 @@ import MassImportView from '@/views/Admin/MassImportView.vue'
 import AdminAnonymize from '@/views/Admin/AnonymizePatient.vue'
 import AdminAudittrails from '@/views/Admin/AuditTrail.vue'
 
+//Administration
+import AppointmentManage from '@/views/Administration/AppointmentManage.vue'
+import AppointmentEditAdministration from '@/views/Administration/AppointmentEditAdministration.vue'
 // Administrative
 import AdministrativeDashboard from '@/views/administrative/AdministrativeDashboard.vue'
 import DeclarationsList from '@/views/administrative/DeclarationsList.vue'
@@ -201,7 +204,18 @@ const routes: Array<RouteRecordRaw> = [
     component: ResultsPage,
     meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
-
+  {
+    path: '/administration/appointments',
+    name: 'administration-appointments',
+    component: AppointmentManage,
+    meta: { requiresAuth: true, requiredRoles: ['ADT'], requiresActive: true  }
+  },
+  {
+  path: '/administration/appointments/edit/:id',
+  name: 'AdminEditAppointment',
+  component: AppointmentEditAdministration,
+  meta: { requiresAuth: true, requiredRoles: ['ADT'], requiresActive: true   }
+},
   // Administrative
   {
     path: '/administrative/dashboard',

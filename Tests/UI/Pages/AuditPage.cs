@@ -14,7 +14,7 @@ public class AuditLogPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    const string Url = "http://localhost:55050/admin/audittrails";
+    const string Url = "http://localhost:8080/admin/audittrails";
 
     // ---- Locators ----
 

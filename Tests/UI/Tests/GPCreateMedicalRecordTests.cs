@@ -51,7 +51,7 @@ namespace project_heelmeesters.Tests.UI.Tests
 
             _dossierPage.GoTo();
 
-            Assert.Equal("http://localhost:55050/medicalrecord/create", Driver.Url);
+            Assert.Equal("http://localhost:8080/medicalrecord/create", Driver.Url);
         }
 
         [Fact(DisplayName = "TC-HA-05-02-01: Een item toevoegen aan een dossier")]

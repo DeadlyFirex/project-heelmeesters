@@ -55,7 +55,7 @@ public class EmployeeManagementTests : BaseTest
         wait.Until(d => d.Url.Contains("/patient/dashboard"));
 
         // Act – try opening employee management page
-        Driver.Navigate().GoToUrl("http://localhost:55050/admin/employeemanage");
+        Driver.Navigate().GoToUrl("http://localhost:8080/admin/employeemanage");
 
         // Assert – patiënt can not access employee management page
         Assert.False(Driver.Url.Contains("/admin/employeemanage"),
@@ -89,7 +89,7 @@ public class EmployeeManagementTests : BaseTest
             Assert.False(employeePage.IsEmployeeActive(userId), "Medewerker is not deactivated");
         }
 
-        Driver.Navigate().GoToUrl("http://localhost:55050/login");
+        Driver.Navigate().GoToUrl("http://localhost:8080/login");
         var loginPage = new LoginPage(Driver);
         loginPage.EnterEmail(userEmail)
                     .EnterPassword(userPassword)

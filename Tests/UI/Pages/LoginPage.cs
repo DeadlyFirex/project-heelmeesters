@@ -14,7 +14,7 @@ public class LoginPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/login";
+    public string Url => "http://localhost:8080/login";
 
     // ---- Locators ----
     private By Email => By.Id("email");

@@ -28,8 +28,13 @@ public enum AuditTypeEnum
 
     GetData = 18,
 
-    MedicalRecordCreate = 19,
-    MedicalRecordRead = 20,
+    AppointmentDelete = 19,
+
+    AppointmentChange = 20,
+
+    AppointmentFetch = 21,
+    MedicalRecordCreate = 22,
+    MedicalRecordRead = 23,
     
-    DeclarationSubmitted = 21
+    DeclarationSubmitted = 24
 }

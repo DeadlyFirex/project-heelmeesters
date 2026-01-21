@@ -23,6 +23,8 @@ export function useLogin() {
       router.push('/administrative/dashboard')
     } else if (roles.includes('ADM')) {
       router.push('/admin/audittrails')
+    } else if (roles.includes('ADT')) {
+      router.push('/administration/appointments')
     } else {
       router.push('/dashboard')
     }

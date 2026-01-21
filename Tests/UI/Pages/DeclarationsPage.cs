@@ -14,7 +14,7 @@ public class DeclarationPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
     }
 
-    private const string DashboardUrl = "http://localhost:55050/administrative/dashboard";
+    private const string DashboardUrl = "http://localhost:8080/administrative/dashboard";
     
     private By DeclarationsNavButton => By.XPath("//nav//*[contains(normalize-space(), 'Declaraties')]");
     private By PageTitle => By.XPath("//h1[contains(., 'Declaraties')]");

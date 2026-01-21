@@ -17,7 +17,7 @@ public class SpecialistDashboardPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/specialist/dashboard";
+    public string Url => "http://localhost:8080/specialist/dashboard";
 
     // ---- Locators ----
     private By HeaderTitle => By.CssSelector("header h1");

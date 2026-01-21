@@ -56,7 +56,7 @@ public class GpViewResultsTests : BaseTest
 
         int patientId = 4; // Patient zonder behandelrelatie
 
-        Driver.Navigate().GoToUrl($"http://localhost:55050/generalpractitioner/patients/{patientId}/results");
+        Driver.Navigate().GoToUrl($"http://localhost:8080/generalpractitioner/patients/{patientId}/results");
 
         var resultsPage = new ResultsPage(Driver);
         Assert.False(resultsPage.HasAccess());

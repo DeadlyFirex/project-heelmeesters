@@ -37,6 +37,7 @@ const navLinks: NavLink[] = [
   { label: 'GP Dashboard', path: '/generalpractitioner/dashboard', roles: ['GP'] },
   { label: 'Verwijzingen', path: '/generalpractitioner/referral', roles: ['GP'] },
   { label: 'Patienten', path: '/generalpractitioner/patients', roles: ['GP'] },
+  { label: 'Medisch dossier aanvullen', path: '/medicalrecord/create', roles: ['GP', 'SPEC']},
 
   // Admin
   { label: 'AuditTrails inzien', path: '/admin/audittrails', roles: ['ADM'] },
@@ -44,8 +45,10 @@ const navLinks: NavLink[] = [
   { label: 'Personeel Beheren', path: '/admin/employeemanage', roles: ['ADM'] },
   { label: 'Personeelslijst Importeren', path: '/admin/massimport', roles: ['ADM'] },
   { label: 'Patienten Anonimiseren', path: '/admin/anonymize', roles: ['ADM'] },
-  { label: 'Medisch dossier aanvullen', path: '/medicalrecord/create', roles: ['GP', 'SPEC']},
-  // Adminstrative
+
+  //administration
+  {label: 'Adminstratief Dashboard', path: '/administrative/dashboard', roles: ['ADT']},
+  { label: 'Afspraken beheren', path: '/administration/appointments', roles: ['ADT'] },
   { label: 'Declaraties', path: '/administrative/declarations', roles: ['ADT'] },
 ]
 

@@ -17,7 +17,7 @@ namespace project_heelmeesters.Tests.UI.Pages
             _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
         }
 
-        public string Url => "http://localhost:55050/medicalrecord/create";
+        public string Url => "http://localhost:8080/medicalrecord/create";
 
         // ---- Locators ----
         private By HeaderTitle => By.CssSelector("h2.text-2xl");
