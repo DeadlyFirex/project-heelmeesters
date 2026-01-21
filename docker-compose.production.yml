@@ -7,6 +7,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__MyConnection=${ConnectionStrings__MyConnection}
       - UseDatabaseSeeders=${UseDatabaseSeeders}
+      - DownstreamService__BaseUrl=http://downstream:8082
     networks:
     - my-project-network
   client:
@@ -36,6 +37,16 @@ services:
     networks:
       - my-project-network
       - proxy
+  downstream:
+    build:
+      context: ./Downstream
+      dockerfile: Dockerfile
+      args:
+        - EF_Migration_Type=SQLite
+    environment:
+      - EF_Migration_Type=SQLite
+    networks:
+    - my-project-network
 networks:
     my-project-network:
       name: ${Team_name}-network

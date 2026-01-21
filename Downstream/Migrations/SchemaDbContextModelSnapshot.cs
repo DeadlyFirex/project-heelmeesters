@@ -4,11 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using project_heelmeesters.Server.Database.Contexts;
-
+using project_heelmeesters.Downstream.Database.Contexts;
 #nullable disable
-
-namespace project_heelmeesters.Server.Migrations
+    
+namespace project_heelmeesters.Downstream.Migrations
 {
     [DbContext(typeof(SchemaDbContext))]
     partial class SchemaDbContextModelSnapshot : ModelSnapshot
