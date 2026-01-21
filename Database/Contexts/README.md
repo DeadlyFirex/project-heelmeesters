@@ -8,7 +8,7 @@ All existing production migrations must be present in said environment before cr
 ### Steps
 0. CREATE A BACK-UP
 
-Before touching **`ANYTHING`** related to the **`DATABASE`**, ensure you have a complete back-up of the database. This can be done by either using a database management tool of choice or by writing a SQL script.
+Before touching **`ANYTHING`** related to the **`DATABASE`**, ensure you have a complete back-up of the database. This can be done by either using a database management tool of choice or by writing a SQL script. This ensures the database can be restored in case any corruption occurs during the conversion process.
 
 1. Identify the database change
 
@@ -54,17 +54,19 @@ For reverting the migration, use:
         // Add code here
     }
 ```
-
-Please make sure you **do not** edit any of the tables by adding manual SQL. Only use manual SQL to edit existing data. If manual changes are made, Entity Framework will be unaware of them, meaning future migrations may break.
+Please make sure you **do** edit the down script accordingly. This ensures rollbacks are available, in case the migration or convertion goes wrong, and that the database remains intact.
+Please make sure you **do not** edit any of the tables by adding manual SQL. Only use manual SQL to edit existing data. If manual changes are made, Entity Framework will be unaware of them, meaning future migrations may break.\
+Please make sure you **do not** delete any data by adding manual SQL. Manual SQL should only be used to relocate or add new data.
 
 5. Test the dataconversion
 
-Once finished with all previous steps, it is important to test the edits to the migration before running them on the `Production` environment. To do this, it is advised to use a safer environment, such as the `Acceptance` server. This environment is nearly identical to `Production` and can be rebuilt if any major errors occur. However, it may be safer to do so on a new branch, based on `main`, as to not mess up any accepted code.
+Once finished with all previous steps, it is important to test the edits to the migration before running them on the `Production` environment. To do this, it is advised to use a safer environment with a seperate, yet identical, database, such as the `Acceptance` server. This environment is nearly identical to `Production` and can be rebuilt if any major errors occur. However, it may be safer to do so on a new branch, based on `main`, as to not mess up any accepted code.\
+Both the `Up` function and the `Down` function should be tested properly. By doing so, it is ensured that the dataconversion applied to the `Production` database is working correctly, and that the database can be reverted to it's original state safely. Any errors that may occur will be found in a safe environment, and fixed before the migrations are applied to `Production`.
 
 ---
 
 ## Execution
->Once all steps in [Preparation](#preparation) are executed, the dataconversion may be applied to the production server.
+>Once all steps in [Preparation](#preparation) are executed, and all tests are succesfull, the dataconversion may be applied to the production server.
 
 ### Steps
 1. Update the production server
