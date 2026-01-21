@@ -37,6 +37,7 @@ const navLinks: NavLink[] = [
   { label: 'GP Dashboard', path: '/generalpractitioner/dashboard', roles: ['GP'] },
   { label: 'Verwijzingen', path: '/generalpractitioner/referral', roles: ['GP'] },
   { label: 'Patienten', path: '/generalpractitioner/patients', roles: ['GP'] },
+  { label: 'Medisch dossier aanvullen', path: '/medicalrecord/create', roles: ['GP', 'SPEC']},
 
   // Admin
   { label: 'AuditTrails inzien', path: '/admin/audittrails', roles: ['ADM'] },
@@ -46,8 +47,9 @@ const navLinks: NavLink[] = [
   { label: 'Patienten Anonimiseren', path: '/admin/anonymize', roles: ['ADM'] },
 
   //administration
+  {label: 'Adminstratief Dashboard', path: '/administrative/dashboard', roles: ['ADT']},
   { label: 'Afspraken beheren', path: '/administration/appointments', roles: ['ADT'] },
-
+  { label: 'Declaraties', path: '/administrative/declarations', roles: ['ADT'] },
 ]
 
 const visibleLinks = navLinks.filter(link =>
@@ -69,7 +71,7 @@ const isActive = (path: string): boolean => {
         alt="Heelmeesters logo"
       />
       <span
-        class="text-sm font-semibold max-w-[220px] truncate"
+        class="text-sm font-semibold max-w-[220px] truncate min-w-fit"
         :title="user.email"
       >
         {{ user.email }}

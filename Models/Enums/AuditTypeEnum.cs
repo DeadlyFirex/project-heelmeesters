@@ -15,6 +15,7 @@ public enum AuditTypeEnum
     Register = 10,
     FailedRegister = 11,
 
+
     EmployeeSpecialismAssign = 12,
     EmployeeSpecialismRemove = 13,
 
@@ -30,4 +31,8 @@ public enum AuditTypeEnum
     AppointmentDelete = 19,
 
     AppointmentChange = 20,
+    MedicalRecordCreate = 21,
+    MedicalRecordRead = 22,
+    
+    DeclarationSubmitted = 23
 }

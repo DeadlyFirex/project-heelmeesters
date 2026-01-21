@@ -21,6 +21,7 @@ import AppointmentsConfirm from '@/views/AppointmentsConfirm.vue'
 import SpecialistDashboard from '@/views/Specialist/SpecialistDashboard.vue'
 import TreatmentsView from '@/views/Specialist/treatmentsView.vue'
 import DossiersView from '@/views/Specialist/dossiersView.vue'
+import MedicalRecordCreate from '@/views/MedicalRecordCreate.vue'
 
 // General Practitioner
 import GpDashboard from '@/views/generalpractitioner/GPDashboard.vue'
@@ -38,9 +39,12 @@ import AdminAudittrails from '@/views/Admin/AuditTrail.vue'
 //Administration
 import AppointmentManage from '@/views/Administration/AppointmentManage.vue'
 import AppointmentEditAdministration from '@/views/Administration/AppointmentEditAdministration.vue'
+// Administrative
+import AdministrativeDashboard from '@/views/administrative/AdministrativeDashboard.vue'
+import DeclarationsList from '@/views/administrative/DeclarationsList.vue'
 
 const routes: Array<RouteRecordRaw> = [
-//  Public
+// Public
   {
     path: '/',
     name: 'landing',
@@ -57,7 +61,7 @@ const routes: Array<RouteRecordRaw> = [
     component: RegisterPage
   },
 
-//  General
+// General
   {
     path: '/dashboard',
     name: 'dashboard',
@@ -80,10 +84,10 @@ const routes: Array<RouteRecordRaw> = [
     path: '/inactive',
     name: 'inactive',
     component: InactiveAccount,
-    meta: { requiresAuth: true,  requiresActive: false }
+    meta: { requiresAuth: true, requiresActive: false }
   },
 
-//  Patient
+// Patient
   {
     path: '/patient/dashboard',
     name: 'patient-dashboard',
@@ -109,7 +113,7 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, requiredRoles: ['PAT'], requiresActive: true }
   },
 
-//  Specialist
+// Specialist
   {
     path: '/specialist/dashboard',
     name: 'specialist-dashboard',
@@ -128,8 +132,15 @@ const routes: Array<RouteRecordRaw> = [
     component: TreatmentsView,
     meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
+  {
+    path: '/medicalrecord/create',
+    name: 'medicalrecord-create',
+    component: MedicalRecordCreate,
+    meta: { requiresAuth: true, requiredRoles: ['SPEC', 'GP'], requiresActive: true }
+  },
+  /* ---------- General Practitioner ---------- */
 
-//  General Practitioner
+// General Practitioner
   {
     path: '/generalpractitioner/dashboard',
     name: 'generalpractitioner-dashboard',
@@ -142,7 +153,7 @@ const routes: Array<RouteRecordRaw> = [
     component: ReferralPage,
     meta: { requiresAuth: true, requiredRoles: ['GP'], requiresActive: true  }
   },
-    {
+  {
     path: '/generalpractitioner/patients',
     name: 'generalpractitioner-patients',
     component: GeneralPractitionerPatientsPage,
@@ -204,7 +215,20 @@ const routes: Array<RouteRecordRaw> = [
   name: 'AdminEditAppointment',
   component: AppointmentEditAdministration,
   meta: { requiresAuth: true, requiredRoles: ['ADT'], requiresActive: true   }
-}
+},
+  // Administrative
+  {
+    path: '/administrative/dashboard',
+    name: 'administrative-dashboard',
+    component: AdministrativeDashboard,
+    meta: { requiresAuth: true, requiredRole: 'ADT' }
+  },
+  {
+    path: '/administrative/declarations',
+    name: 'administrative-declarations',
+    component: DeclarationsList,
+    meta: { requiresAuth: true, requiredRole: 'ADT' }
+  }
 ]
 const router = createRouter({
   history: createWebHistory(),

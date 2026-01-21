@@ -7,7 +7,6 @@ using project_heelmeesters.Server.Models.Form;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
 using project_heelmeesters.Server.Services;
-using System.Data;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -256,7 +255,7 @@ public class AuthController : ControllerBase
         var token = _jwtService.GenerateToken(user);
 
         // Activity check
-        bool isActive = (await _context.Employee
+        var isActive = (await _context.Employee
             .FirstOrDefaultAsync(e => e.UserId == user.Id))?.Active ?? true;
 
         await _auditService.LogAsync(AuditTypeEnum.Login, $"{email} has successfully logged in.");
