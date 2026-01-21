@@ -20,7 +20,7 @@ public class CreateAppointmentPage
     }
 
     // URL used by tests
-    public string Url => "http://localhost:55050/appointments/create";
+    public string Url => "http://localhost:8080/appointments/create";
 
     // ---- Locators ----
     private By HeaderTitle => By.CssSelector("header h1");

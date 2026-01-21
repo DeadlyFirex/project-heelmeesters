@@ -29,10 +29,13 @@ export const AuditTypeLabels: Record<AuditTypeEnum, string> = {
 
   [AuditTypeEnum.PatientAnonymized]: 'Patiënt geanonimiseerd',
 
-  [AuditTypeEnum.DeclarationSubmitted]: 'Declaratie ingediend',
+  [AuditTypeEnum.AppointmentDelete]: 'Afspraak verwijderd',
+  [AuditTypeEnum.AppointmentChange]: 'Afspraak aangepast',
+  [AuditTypeEnum.AppointmentFetch]: 'Afspraak opgehaald',
 
   [AuditTypeEnum.ResultsRead]: 'Onderzoeksresultaten bekeken',
 
   [AuditTypeEnum.MedicalRecordCreate]: 'Medisch dossier aangemaakt',
-  [AuditTypeEnum.MedicalRecordRead]: 'Medisch dossier bekeken',
+  [AuditTypeEnum.MedicalRecordRead]: 'Medical dossier bekeken',
+  [AuditTypeEnum.DeclarationSubmitted] : 'Declaratie ingediend',
 }

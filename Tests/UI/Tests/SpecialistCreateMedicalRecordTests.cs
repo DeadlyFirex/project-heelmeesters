@@ -66,8 +66,7 @@ namespace project_heelmeesters.Tests.UI.Tests
             var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));
             wait.Until(d => !string.IsNullOrEmpty(_createPage.GetSuccessMessageText()));
 
-            Assert.NotNull(_createPage.GetSuccessMessageText());
-            Assert.Contains("successfully", _createPage.GetSuccessMessageText(), StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Medisch dossier succesvol aangevuld!", _createPage.GetSuccessMessageText(), StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact(DisplayName = "TC-SP-08-03-01: Validatie van verplichte velden bij aanmaken dossier")]
@@ -113,8 +112,7 @@ namespace project_heelmeesters.Tests.UI.Tests
                        .EnterDiagnoses("Some diagnosis")
                        .SubmitForm();
 
-            // Omdat de select 'required' heeft, zal HTML5 het submitten blokkeren
-            // Daarom is er geen success message
+
             var successMsg = _createPage.GetSuccessMessageText();
             Assert.Null(successMsg);
         }

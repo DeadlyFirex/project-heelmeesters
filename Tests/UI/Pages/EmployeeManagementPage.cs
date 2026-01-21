@@ -15,7 +15,7 @@ public class EmployeeManagementPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
     }
 
-    const string Url = "http://localhost:55050/admin/employeemanage";
+    const string Url = "http://localhost:8080/admin/employeemanage";
 
     private By TableRows => By.CssSelector("table tbody tr");
 

@@ -274,7 +274,7 @@ public class AppointmentController : ControllerBase
             }
             _context.Appointment.Remove(appointment);
             await _context.SaveChangesAsync();
-            await _auditService.LogAsync(AuditTypeEnum.UserDelete, $"Appointment deleted: ID {appointmentId}");
+            await _auditService.LogAsync(AuditTypeEnum.AppointmentDelete, $"Appointment deleted: ID {appointmentId}");
         }
         catch (Exception)
         {

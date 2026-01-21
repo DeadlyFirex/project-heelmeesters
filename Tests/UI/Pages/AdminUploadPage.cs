@@ -14,7 +14,7 @@ public class AdminUploadPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(20));
     }
 
-    const string Url = "http://localhost:55050/admin/massimport";
+    const string Url = "http://localhost:8080/admin/massimport";
 
     // ---- Locators ----
     private By FileInput => By.Id("fileUpload");

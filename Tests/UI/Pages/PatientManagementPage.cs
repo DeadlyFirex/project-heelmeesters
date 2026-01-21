@@ -15,7 +15,7 @@ public class PatientManagementPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
     }
 
-    const string Url = "http://localhost:55050/admin/anonymize";
+    const string Url = "http://localhost:8080/admin/anonymize";
 
     // =========================
     // Locators

@@ -14,7 +14,7 @@ public class RoleManagmentPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    const string Url = "http://localhost:55050/admin/manageroles";
+    const string Url = "http://localhost:8080/admin/manageroles";
 
     // ---- Locators ----
     private By Table => By.CssSelector("table");

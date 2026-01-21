@@ -11,6 +11,12 @@ using project_heelmeesters.Server.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Voeg toe bij services
+builder.Services.AddHttpLogging(logging =>
+{
+    logging.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.All;
+});
+
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddAuthorization();

@@ -51,7 +51,7 @@ namespace project_heelmeesters.Tests.UI.Tests
 
             _dossierPage.GoTo();
 
-            Assert.Equal("http://localhost:55050/medicalrecord/create", Driver.Url);
+            Assert.Equal("http://localhost:8080/medicalrecord/create", Driver.Url);
         }
 
         [Fact(DisplayName = "TC-HA-05-02-01: Een item toevoegen aan een dossier")]
@@ -74,7 +74,7 @@ namespace project_heelmeesters.Tests.UI.Tests
             // Controleer success message
             var successMsg = _dossierPage.GetSuccessMessageText();
             Assert.NotNull(successMsg);
-            Assert.Contains("successfully", successMsg, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Medisch dossier succesvol aangevuld!", successMsg, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
