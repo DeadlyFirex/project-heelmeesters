@@ -1,8 +1,8 @@
 ﻿namespace project_heelmeesters.Downstream.Models.Enums;
 
-public enum SqlTypeEnum
+public enum SQLTypeEnum
 {
-    SqLite,
-    SqlServer
+    SQLite,
+    SQLServer
 }
 

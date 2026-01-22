@@ -14,17 +14,14 @@ var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__My
 Console.WriteLine($"Connection string: {connectionString}");
 
 // Chose SQL server type
-var databaseProvider =
-    !builder.Environment.IsDevelopment()
-        ? SqlTypeEnum.SqlServer
-        : SqlTypeEnum.SqLite;
+var databaseProvider = SQLTypeEnum.SQLite;
 
 switch (databaseProvider)
 {
-    case SqlTypeEnum.SqLite:
+    case SQLTypeEnum.SQLite:
         Console.WriteLine("Using SQLite database");
         break;
-    case SqlTypeEnum.SqlServer:
+    case SQLTypeEnum.SQLServer:
         Console.WriteLine($"Using SQL Server database");
         break;
 }
