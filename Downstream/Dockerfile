@@ -11,6 +11,8 @@ COPY . .
 RUN dotnet tool install --global dotnet-ef
 ENV PATH="$PATH:/root/.dotnet/tools"
 
+RUN dotnet restore "./project_heelmeesters.Downstream.csproj"
+
 RUN EF_Migration_Type=$EF_Migration_Type dotnet ef migrations add InitialMockMigration \
     --project ./project_heelmeesters.Downstream.csproj \
     --output-dir Migrations \
