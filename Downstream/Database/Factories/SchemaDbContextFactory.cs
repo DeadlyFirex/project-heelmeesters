@@ -13,7 +13,7 @@ public class SchemaDbContextFactory : IDesignTimeDbContextFactory<SchemaDbContex
 
         // Retrieve EF migration type environmental variable and parse to enum SQLType
         var efMigrationType = Environment.GetEnvironmentVariable("EF_Migration_Type") ?? "Sqlite";
-        if (!Enum.TryParse<SqlTypeEnum>(efMigrationType, true, out var sqlProvider))
+        if (!Enum.TryParse<SQLTypeEnum>(efMigrationType, true, out var sqlProvider))
         {
             throw new Exception($"Invalid EF_Migration_Type: {efMigrationType}");
         }
@@ -29,13 +29,13 @@ public class SchemaDbContextFactory : IDesignTimeDbContextFactory<SchemaDbContex
             .Build();
 
         var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__MyConnection");
-        if (sqlProvider == SqlTypeEnum.SqLite)
+        if (sqlProvider == SQLTypeEnum.SQLite)
         {
             optionsBuilder.UseSqlite($"Data Source=Output/project_heelmeesters.db",
                 sql => sql.MigrationsAssembly("project_heelmeesters.Downstream")
                 ).EnableSensitiveDataLogging();
         }
-        else if (!string.IsNullOrWhiteSpace(connectionString) && sqlProvider == SqlTypeEnum.SqlServer)
+        else if (!string.IsNullOrWhiteSpace(connectionString) && sqlProvider == SQLTypeEnum.SQLServer)
         {
             optionsBuilder.UseSqlServer(connectionString,
                 sql => sql.MigrationsAssembly("project_heelmeesters.Downstream")
