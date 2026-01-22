@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import Toast from './Toast.vue';
 import { useRouter } from 'vue-router';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 const props = defineProps<{
   title: string
@@ -32,7 +32,7 @@ function Complete() {
   }
 }
 
-const buttonStyle = {
+const buttonStyle = computed(() => ({
   backgroundColor: isHovered.value || isFocused.value ? '#369970' : '#42b983',
   color: 'white',
   border: 'none',
@@ -45,7 +45,7 @@ const buttonStyle = {
   outline: isFocused.value ? '2px solid #42b983' : 'none',
   outlineOffset: '2px',
   boxShadow: isFocused.value ? '0 0 0 3px rgba(66, 185, 131, 0.4)' : 'none'
-}
+}))
 </script>
 
 <template>

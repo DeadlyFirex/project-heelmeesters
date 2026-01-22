@@ -405,6 +405,17 @@ const completeAppointment = async () => {
   box-shadow: 0 4px 8px rgba(66, 185, 131, 0.3);
 }
 
+.btn-complete:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(66, 185, 131, 0.4);
+  background-color: #369970;
+}
+
+.btn-complete:focus-visible {
+  outline: 2px solid #42b983;
+  outline-offset: 2px;
+}
+
 .btn-complete:disabled {
   opacity: 0.6;
   cursor: not-allowed;
