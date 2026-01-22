@@ -36,6 +36,6 @@ export const AuditTypeLabels: Record<AuditTypeEnum, string> = {
   [AuditTypeEnum.ResultsRead]: 'Onderzoeksresultaten bekeken',
 
   [AuditTypeEnum.MedicalRecordCreate]: 'Medisch dossier aangemaakt',
-  [AuditTypeEnum.MedicalRecordRead]: 'Medical dossier bekeken',
+  [AuditTypeEnum.MedicalRecordRead]: 'Medisch dossier bekeken',
   [AuditTypeEnum.DeclarationSubmitted] : 'Declaratie ingediend',
 }

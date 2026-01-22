@@ -7,6 +7,7 @@ using project_heelmeesters.Server.Models.Enums;
 using project_heelmeesters.Server.Models.Form;
 using project_heelmeesters.Server.Models.Interface;
 using project_heelmeesters.Server.Models.Response;
+using project_heelmeesters.Server.Services;
 
 namespace project_heelmeesters.Server.Controllers;
 
@@ -16,11 +17,13 @@ public class DeclarationController : ControllerBase
 {
     private readonly SchemaDbContext _context;
     private readonly IDeclarationService _declarationService;
+    private readonly IAuditService _auditService;
 
-    public DeclarationController(SchemaDbContext schemaDbContext, IDeclarationService insurerService)
+    public DeclarationController(SchemaDbContext schemaDbContext, IDeclarationService insurerService, IAuditService auditService)
     {
         _context = schemaDbContext;
         _declarationService = insurerService;
+        _auditService = auditService;
     }
     
     // GET /declaration/{id}
@@ -210,15 +213,9 @@ public class DeclarationController : ControllerBase
             });
         }
 
-        declaration.SubmittedAt = DateTime.UtcNow;
+        declaration.SubmittedAt = DateTime.UtcNow.AddHours(1);
 
-        _context.Audit.Add(new Audit
-        {
-            CreatedAt = DateTime.UtcNow,
-            TypeEnum = AuditTypeEnum.DeclarationSubmitted,
-            Details = $"Declaration {id} submitted"
-        });
-
+        await _auditService.LogAsync(AuditTypeEnum.DeclarationSubmitted, $"Declaration {id} submitted");
         await _context.SaveChangesAsync();
 
         return Ok(new DeclarationSubmissionResponse
