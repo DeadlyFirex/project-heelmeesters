@@ -23,4 +23,4 @@ RUN dotnet publish "project_heelmeesters.Downstream.csproj" -c Release -o /app/p
 FROM base AS final
 WORKDIR /app
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "project_heelmeesters.Downstream.dll"]
+ENTRYPOINT ["sh", "-c", "rm -f /app/Output/project_heelmeesters.db* && dotnet project_heelmeesters.Downstream.dll"]
