@@ -10,6 +10,5 @@ public class ReferralFetchResponse
     public required int PatientId { get; set; }
     public required int GeneralPractitionerId { get; set; }
     public required int TreatmentId { get; set; }
-    public required int SpecialismId { get; set; }
-    public required int? AppointmentId { get; set; }
+    public TreatmentFetchResponse? Treatment { get; set; }
 }

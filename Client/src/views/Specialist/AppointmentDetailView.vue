@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <Header title="Afspraak afronden" :showNavigation="false" :showLogout="false" />
 
   <div class="appointment-detail-container">
@@ -27,8 +27,8 @@
           <h2>Patiënt Informatie</h2>
 
           <div class="detail-row">
-            <span class="label">Patiënt ID:</span>
-            <span class="value">{{ appointment.patientId }}</span>
+            <span class="label">Naam:</span>
+            <span class="value">{{ appointment.patient ? `${appointment.patient.firstName} ${appointment.patient.lastName}` : 'Onbekend' }}</span>
           </div>
         </div>
 
@@ -36,19 +36,19 @@
           <h2>Afspraak Informatie</h2>
           <div class="detail-row">
             <span class="label">Behandeling:</span>
-            <span class="value">{{ appointment.referral?.treatment?.description }}</span>
+            <span class="value">{{ appointment.referral?.treatment?.description || 'Geen behandeling beschikbaar' }}</span>
           </div>
           <div class="detail-row">
             <span class="label">Datum:</span>
-            <span class="value">{{ formatDate(typeof appointment.startTime === 'string' ? appointment.startTime : appointment.startTime.toISOString()) }}</span>
+            <span class="value">{{ formatDate(appointment.startTime) }}</span>
           </div>
           <div class="detail-row">
             <span class="label">Starttijd:</span>
-            <span class="value">{{ formatTime(typeof appointment.startTime === 'string' ? appointment.startTime : appointment.startTime.toISOString()) }}</span>
+            <span class="value">{{ formatTime(appointment.startTime) }}</span>
           </div>
           <div class="detail-row">
             <span class="label">Eindtijd:</span>
-            <span class="value">{{ formatTime(typeof appointment.endTime === 'string' ? appointment.endTime : appointment.endTime.toISOString()) }}</span>
+            <span class="value">{{ formatTime(appointment.endTime) }}</span>
           </div>
           <div v-if="appointment.remark" class="detail-row">
             <span class="label">Opmerking:</span>
@@ -123,8 +123,13 @@ onMounted(async () => {
     appointment.value = await appointmentService.getAppointmentById(appointmentId)
     completeForm.value.result = appointment.value?.result ?? ''
     console.log('Appointment loaded:', appointment.value)
+    console.log('Patient:', appointment.value?.patient)
+    console.log('Patient firstName:', appointment.value?.patient?.firstName)
+    console.log('Patient lastName:', appointment.value?.patient?.lastName)
+    console.log('Referral:', appointment.value?.referral)
+    console.log('Treatment:', appointment.value?.referral?.treatment)
+    console.log('Treatment description:', appointment.value?.referral?.treatment?.description)
   } catch (error: any) {
-    console.error('Fout bij ophalen afspraak:', error)
     console.error('Error response:', error.response?.data)
     console.error('Error status:', error.response?.status)
   } finally {

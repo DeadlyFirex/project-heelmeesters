@@ -1,8 +1,11 @@
-﻿export type Patient = {
+export type Patient = {
   id: number
   firstName: string
   lastName: string
-  dateOfBirth?: string
-  insurerId?: number
-  gender?: number
+  email: string
+  gender: number
+  dateOfBirth: string
+  userId: number
+  insurerId: number
+  generalPractitionerId: number
 }

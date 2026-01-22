@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import Toast from './Toast.vue';
 import { useRouter } from 'vue-router';
+import { ref } from 'vue';
 
 const props = defineProps<{
   title: string
@@ -8,7 +9,7 @@ const props = defineProps<{
   end: Date | undefined
   treatment: string | undefined
   specialism: string | undefined
-  appointmentId?: number // <-- add this prop
+  appointmentId?: number
 }>()
 
 const emit = defineEmits<{
@@ -17,16 +18,33 @@ const emit = defineEmits<{
 
 const user = JSON.parse(localStorage.getItem('user') ?? '{}');
 const router = useRouter();
+const isHovered = ref(false);
+const isFocused = ref(false);
 
 function formatTime(date: Date | undefined) {
   if (!date) return ''
   return date.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
-function afronden() {
+function Complete() {
   if (props.appointmentId) {
     router.push(`/specialist/appointment/${props.appointmentId}`);
   }
+}
+
+const buttonStyle = {
+  backgroundColor: isHovered.value || isFocused.value ? '#369970' : '#42b983',
+  color: 'white',
+  border: 'none',
+  borderRadius: '4px',
+  padding: '6px 16px',
+  cursor: 'pointer',
+  fontWeight: '600',
+  marginTop: '16px',
+  transition: 'background 0.2s, box-shadow 0.2s',
+  outline: isFocused.value ? '2px solid #42b983' : 'none',
+  outlineOffset: '2px',
+  boxShadow: isFocused.value ? '0 0 0 3px rgba(66, 185, 131, 0.4)' : 'none'
 }
 </script>
 
@@ -53,27 +71,14 @@ function afronden() {
         </p>
         <button
           v-if="user.roles?.includes('SPEC') && props.appointmentId"
-          class="afronden-btn"
-          @click="afronden"
+          :style="buttonStyle"
+          @click="Complete"
+          @mouseenter="isHovered = true"
+          @mouseleave="isHovered = false"
+          @focus="isFocused = true"
+          @blur="isFocused = false"
         >Afronden</button>
       </div>
     </div>
   </Toast>
 </template>
-
-<style scoped>
-.afronden-btn {
-  background-color: #42b983;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 6px 16px;
-  cursor: pointer;
-  font-weight: 600;
-  margin-top: 16px;
-  transition: background 0.2s;
-}
-.afronden-btn:hover {
-  background-color: #369970;
-}
-</style>

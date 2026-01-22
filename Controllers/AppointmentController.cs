@@ -146,27 +146,82 @@ public class AppointmentController : ControllerBase
     [Authorize]
     public async Task<ActionResult<AppointmentFetchResponse>> GetAppointmentById([FromRoute] int appointmentId)
     {
+        // Get current user
+        var currentUser = await this.GetCurrentUserAsync(_context);
+        if (currentUser == null)
+        {
+            return Unauthorized();
+        }
+
         var appointment = await _context.Appointment
+            .Include(a => a.Referral)
+                .ThenInclude(r => r.Treatment)
+            .Include(a => a.Patient)
+                .ThenInclude(p => p.User)
             .Where(a => a.Id == appointmentId)
-            .Select(a => new AppointmentFetchResponse
-            {
-                Id = a.Id,
-                PatientId = a.PatientId,
-                SpecialistId = a.SpecialistId,
-                ReferralId = a.ReferralId,
-                StartTime = a.StartTime,
-                EndTime = a.EndTime,
-                Remark = a.Remark,
-                Result = a.Result,
-                Status = a.Status
-            }).FirstOrDefaultAsync();
+            .FirstOrDefaultAsync();
 
         if (appointment == null)
         {
             return NotFound();
         }
 
-        return Ok(appointment);
+        // Security check: Only the specialist assigned to this appointment can view it
+        // Unless the user is an administrator
+        var isAdmin = currentUser.Roles.Any(r => r.Id == (int)UserRoleEnum.Admin);
+        var isSpecialist = currentUser.Roles.Any(r => r.Id == (int)UserRoleEnum.Specialist);
+
+        if (!isAdmin)
+        {
+            if (!isSpecialist || currentUser.Employee == null || currentUser.Employee.Id != appointment.SpecialistId)
+            {
+                return Forbid();
+            }
+        }
+
+        var response = new AppointmentFetchResponse
+        {
+            Id = appointment.Id,
+            PatientId = appointment.PatientId,
+            SpecialistId = appointment.SpecialistId,
+            ReferralId = appointment.ReferralId,
+            StartTime = appointment.StartTime,
+            EndTime = appointment.EndTime,
+            Remark = appointment.Remark,
+            Result = appointment.Result,
+            Status = appointment.Status,
+            Patient = appointment.Patient == null ? null : new PatientFetchResponse
+            {
+                Id = appointment.Patient.Id,
+                FirstName = appointment.Patient.User?.FirstName ?? "",
+                LastName = appointment.Patient.User?.LastName ?? "",
+                Email = appointment.Patient.User?.Email ?? "",
+                Gender = (int)(appointment.Patient.User?.Gender ?? 0),
+                DateOfBirth = appointment.Patient.DateOfBirth,
+                UserId = appointment.Patient.UserId,
+                InsurerId = appointment.Patient.InsurerId,
+                GeneralPractitionerId = appointment.Patient.GeneralPractitionerId
+            },
+            Referral = appointment.Referral == null ? null : new ReferralFetchResponse
+            {
+                Id = appointment.Referral.Id,
+                Description = appointment.Referral.Description,
+                CreatedAt = appointment.Referral.CreatedAt,
+                PatientId = appointment.Referral.PatientId,
+                GeneralPractitionerId = appointment.Referral.GeneralPractitionerId,
+                TreatmentId = appointment.Referral.TreatmentId,
+                Treatment = appointment.Referral.Treatment == null ? null : new TreatmentFetchResponse
+                {
+                    Id = appointment.Referral.Treatment.Id,
+                    Description = appointment.Referral.Treatment.Description,
+                    SpecialismId = appointment.Referral.Treatment.SpecialismId,
+                    Duration = appointment.Referral.Treatment.Duration,
+                    Cost = appointment.Referral.Treatment.Cost
+                }
+            }
+        };
+
+        return Ok(response);
     }
 
     // GET /appointment/all
