@@ -27,7 +27,7 @@ public static class DatabaseUtilities
 
     public static void RegisterDbContext<TContext>(
         WebApplicationBuilder builder,
-        SqlTypeEnum sqlType,
+        SQLTypeEnum sqlType,
         string? connectionString
     ) where TContext : DbContext
     {
@@ -37,7 +37,7 @@ public static class DatabaseUtilities
                 w.Ignore(RelationalEventId.PendingModelChangesWarning))
                 .EnableSensitiveDataLogging();
 
-            if (sqlType == SqlTypeEnum.SqLite)
+            if (sqlType == SQLTypeEnum.SQLite)
             {
                 options.UseSqlite(
                     "Data Source=Output/project_heelmeesters.db",
