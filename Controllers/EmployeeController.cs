@@ -80,6 +80,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<IEnumerable<EmployeeFetchResponse>>> GetEmployees()
     {
         return Ok(await _context.Employee
+            .Include(e => e.Treatments)
             .Select(u => new EmployeeFetchResponse
             {
                 Id = u.Id,
@@ -91,6 +92,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                TreatmentIds = u.Treatments.Select(t => t.Id).ToList(),
                 Active = u.Active,
             }).ToListAsync());
     }
@@ -102,6 +104,7 @@ public class EmployeeController : ControllerBase
         [FromRoute] int specialismId)
     {
         var specialists = await _context.Employee
+            .Include(e => e.Treatments)
             .Where(e => e.Specializations.Any(s => s.Id == specialismId) && e.User != null)
             .Select(u => new EmployeeFetchResponse
             {
@@ -114,6 +117,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                TreatmentIds = u.Treatments.Select(t => t.Id).ToList(),
                 Active = u.Active,
             }).ToListAsync();
 

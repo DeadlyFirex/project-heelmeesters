@@ -1,4 +1,4 @@
-﻿import { ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import http from '@/services/http';
 import { type Treatment } from '@/types/treatment';
@@ -62,19 +62,6 @@ export function useTreatments() {
     }
   };
 
-  const deleteTreatment = async (id: number) => {
-    if (window.confirm('Weet u zeker dat u deze behandeling wilt verwijderen?')) {
-      try {
-        await http.del(`/treatment/${id}`);
-        treatments.value = treatments.value.filter(t => t.id !== id);
-        removeTreatmentSelection(id);
-        successMessage.value = 'Behandeling succesvol verwijderd.';
-      } catch (error: any) {
-        errorMessage.value = error.response?.data?.message || 'Er is een fout opgetreden bij het verwijderen van de behandeling.';
-      }
-    }
-  };
-
   const saveSelections = async () => {
     if (!employeeId.value) {
       errorMessage.value = 'Er is geen medewerker geselecteerd.';
@@ -106,15 +93,14 @@ export function useTreatments() {
     { immediate: true }
   );
 
-  return {
-    treatments,
-    selectedTreatmentIds,
-    errorMessage,
-    successMessage,
-    toggleTreatmentSelection,
-    removeTreatmentSelection,
-    deleteTreatment,
-    saveSelections,
-    getTreatmentDescriptionById,
-  };
-}
+    return {
+      treatments,
+      selectedTreatmentIds,
+      errorMessage,
+      successMessage,
+      toggleTreatmentSelection,
+      removeTreatmentSelection,
+      saveSelections,
+      getTreatmentDescriptionById,
+    };
+  }

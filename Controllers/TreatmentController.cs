@@ -144,51 +144,6 @@ public class TreatmentController : ControllerBase
         }
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = "Treatments assigned successfully." });
-    }
-
-    // DELETE /treatment/{id}
-    /// <summary>
-    /// Deletes a treatment by Id.
-    /// </summary>
-    /// <param name="id">Id of Treatment to Delete</param>
-    /// <returns>
-    /// HTTP 204 on success
-    /// HTTP 404 if Treatment not found
-    /// </returns>
-    [HttpDelete]
-    [Route("{id:int}")]
-    [Authorize]
-    public async Task<IActionResult> DeleteTreatment([FromRoute] int id)
-    {
-        var treatment = await _context.Treatment
-            .Include(t => t.Employees)
-            .FirstOrDefaultAsync(t => t.Id == id);
-
-        if (treatment == null)
-        {
-            return NotFound();
+                return Ok(new { message = "Treatments assigned successfully." });
+            }
         }
-
-        // Check for dependencies before deleting
-        var isUsedInReferrals = await _context.Referral.AnyAsync(r => r.TreatmentId == id);
-        if (isUsedInReferrals)
-        {
-            return BadRequest(new { Message = "Kan behandeling niet verwijderen, is in gebruik in een verwijzing." });
-        }
-
-        var isUsedInDeclarations = await _context.DeclarationLine.AnyAsync(dl => dl.TreatmentId == id);
-        if (isUsedInDeclarations)
-        {
-            return BadRequest(new { Message = "Kan behandeling niet verwijderen, is in gebruik in een declaratie." });
-        }
-
-        // Clear associations with employees
-        treatment.Employees.Clear();
-
-        _context.Treatment.Remove(treatment);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
-    }
-}

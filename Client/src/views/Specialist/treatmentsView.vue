@@ -21,7 +21,6 @@
         <h2 class="page-title">Behandelingen</h2>
         <div v-if="treatments.length" class="treatment-list">
           <div v-for="treatment in treatments" :key="treatment.id" class="treatment-item">
-            <button @click.stop="deleteTreatment(treatment.id)" class="delete-treatment-button" aria-label="Verwijder behandeling">×</button>
             <h3>{{ treatment.description }}</h3>
             <button @click="toggleTreatmentSelection(treatment)" :class="{ selected: selectedTreatmentIds.includes(treatment.id) }">
               {{ selectedTreatmentIds.includes(treatment.id) ? 'Geselecteerd' : 'Selecteer' }}
@@ -52,7 +51,6 @@ const {
   errorMessage,
   successMessage,
   toggleTreatmentSelection,
-  deleteTreatment,
   saveSelections,
   getTreatmentDescriptionById,
 } = useTreatments();
@@ -107,41 +105,8 @@ const goBack = () => {
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 20px;
-  padding-top: 35px;
   text-align: center;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.delete-treatment-button {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background-color: transparent;
-  color: #dc3545;
-  border: none;
-  width: 28px;
-  height: 28px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 24px;
-  line-height: 1;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  z-index: 10;
-}
-
-.delete-treatment-button:hover {
-  color: #a71d2a;
-  transform: scale(1.2);
-}
-
-.delete-treatment-button:focus {
-  outline: 2px solid #dc3545;
-  outline-offset: 2px;
 }
 
 .treatment-item h3 {
