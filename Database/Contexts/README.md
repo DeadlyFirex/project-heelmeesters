@@ -54,7 +54,7 @@ For reverting the migration, use:
         // Add code here
     }
 ```
-Please make sure you **do** edit the down script accordingly. This ensures rollbacks are available, in case the migration or convertion goes wrong, and that the database remains intact.
+Please make sure you **do** edit the down script accordingly. This ensures rollbacks are available, in case the migration or convertion goes wrong, and that the database remains intact.\
 Please make sure you **do not** edit any of the tables by adding manual SQL. Only use manual SQL to edit existing data. If manual changes are made, Entity Framework will be unaware of them, meaning future migrations may break.\
 Please make sure you **do not** delete any data by adding manual SQL. Manual SQL should only be used to relocate or add new data.
 
