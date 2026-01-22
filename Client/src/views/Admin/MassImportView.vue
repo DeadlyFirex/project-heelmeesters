@@ -14,7 +14,6 @@
               hover:border-blue-400 hover:bg-blue-50
               focus:outline-none focus:ring-2 focus:ring-blue-400
               transition"
-        @click="triggerFileUpload"
         @keydown.enter.prevent="triggerFileUpload"
         @keydown.space.prevent="triggerFileUpload"
       >
