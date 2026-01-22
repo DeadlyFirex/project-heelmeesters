@@ -1,13 +1,14 @@
-using Microsoft.AspNetCore.Mvc;
-using project_heelmeesters.Server.Database.Contexts;
-using project_heelmeesters.Server.Models.Interface;
+using Humanizer;
 using Microsoft.AspNetCore.Authorization;
-using project_heelmeesters.Server.Models.Response;
-using project_heelmeesters.Server.Models.Form;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using project_heelmeesters.Server.Database.Contexts;
+using project_heelmeesters.Server.Database.Models;
 using project_heelmeesters.Server.Extensions;
 using project_heelmeesters.Server.Models.Enums;
-using Microsoft.EntityFrameworkCore;
-using project_heelmeesters.Server.Database.Models;
+using project_heelmeesters.Server.Models.Form;
+using project_heelmeesters.Server.Models.Interface;
+using project_heelmeesters.Server.Models.Response;
 
 
 namespace project_heelmeesters.Server.Controllers;
@@ -115,6 +116,7 @@ public class MedicalRecordController : ControllerBase
 
         return Ok(medicalRecords);       
     }
+    
 
     // POST /medicalRecord/create
     [HttpPost]
