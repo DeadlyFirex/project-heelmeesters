@@ -166,19 +166,6 @@ public class AppointmentController : ControllerBase
             return NotFound();
         }
 
-        // Security check: Only the specialist assigned to this appointment can view it
-        // Unless the user is an administrator
-        var isAdmin = currentUser.Roles.Any(r => r.Id == (int)UserRoleEnum.Admin);
-        var isSpecialist = currentUser.Roles.Any(r => r.Id == (int)UserRoleEnum.Specialist);
-
-        if (!isAdmin)
-        {
-            if (!isSpecialist || currentUser.Employee == null || currentUser.Employee.Id != appointment.SpecialistId)
-            {
-                return Forbid();
-            }
-        }
-
         var response = new AppointmentFetchResponse
         {
             Id = appointment.Id,

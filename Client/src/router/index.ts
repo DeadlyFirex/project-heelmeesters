@@ -121,7 +121,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/specialist/appointment/:appointmentId',
     name: 'specialist-appointment-detail',
     component: AppointmentDetailView,
-    meta: { requiresAuth: true, requiredRole: 'Specialist' }
+    meta: { requiresAuth: true, requiredRoles: ['SPEC'], requiresActive: true  }
   },
   {
     path: '/specialist/dossiers',

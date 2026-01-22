@@ -1,95 +1,153 @@
 <template>
-  <Header title="Afspraak afronden" :showNavigation="false" :showLogout="false" />
+  <Header title="Afspraak afronden" />
 
-  <div class="appointment-detail-container">
-    <div class="back-row">
-      <button class="btn-back" @click="goBack">← Terug</button>
+  <div class="w-full mx-auto p-5">
+    <div class="mb-3 flex justify-start">
+      <button
+        @click="goBack"
+        class="px-3.5 py-2 bg-gray-100 text-gray-800 border border-gray-300 rounded-md font-semibold
+               transition hover:bg-gray-200 active:translate-y-px"
+      >
+        ← Terug
+      </button>
     </div>
 
-    <div v-if="loading" class="loading">
-      <p>Afspraak laden...</p>
+    <div v-if="loading" class="py-10 text-center text-gray-500 text-lg">
+      Afspraak laden...
     </div>
 
-    <div v-else-if="!appointment" class="error">
-      <p>Afspraak niet gevonden.</p>
+    <div v-else-if="!appointment" class="py-10 text-center text-gray-500 text-lg">
+      Afspraak niet gevonden.
     </div>
 
-    <div v-else class="appointment-content">
-      <div class="appointment-details" :class="{ completed: isCompleted }">
-        <div class="status-row">
-          <span class="status-label">Afgerond:</span>
-          <span :class="['status-badge', isCompleted ? 'badge-completed' : 'badge-pending']">
+    <div v-else class="grid gap-8 justify-items-center ">
+      <div
+        class="bg-white border rounded-lg p-8 shadow transition"
+        :class="isCompleted
+          ? 'border-green-400 shadow-green-300/40'
+          : 'border-gray-300 shadow-sm'"
+      >
+        <div class="flex items-center gap-2 mb-4">
+          <span class="font-bold text-gray-800">Afgerond:</span>
+          <span
+            class="px-3 py-1 rounded-full text-sm font-bold border"
+            :class="isCompleted
+              ? 'bg-green-100 text-green-800 border-green-400'
+              : 'bg-gray-100 text-gray-700 border-gray-300'"
+          >
             {{ isCompleted ? 'Ja' : 'Nee' }}
           </span>
         </div>
 
-        <div class="detail-section">
-          <h2>Patiënt Informatie</h2>
+        <section class="mb-6">
+          <h2 class="text-xl font-semibold border-b-2 border-emerald-500 pb-2 mb-4">
+            Patiënt Informatie
+          </h2>
 
-          <div class="detail-row">
-            <span class="label">Naam:</span>
-            <span class="value">{{ appointment.patient ? `${appointment.patient.firstName} ${appointment.patient.lastName}` : 'Onbekend' }}</span>
+          <div class="flex justify-between py-2 border-b border-gray-200">
+            <span class="font-semibold text-gray-600 min-w-[150px]">Naam:</span>
+            <span class="text-gray-800 text-right">
+              {{ appointment.patient
+                ? `${appointment.patient.firstName} ${appointment.patient.lastName}`
+                : 'Onbekend'
+              }}
+            </span>
           </div>
-        </div>
+        </section>
 
-        <div class="detail-section">
-          <h2>Afspraak Informatie</h2>
-          <div class="detail-row">
-            <span class="label">Behandeling:</span>
-            <span class="value">{{ appointment.referral?.treatment?.description || 'Geen behandeling beschikbaar' }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="label">Datum:</span>
-            <span class="value">{{ formatDate(appointment.startTime) }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="label">Starttijd:</span>
-            <span class="value">{{ formatTime(appointment.startTime) }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="label">Eindtijd:</span>
-            <span class="value">{{ formatTime(appointment.endTime) }}</span>
-          </div>
-          <div v-if="appointment.remark" class="detail-row">
-            <span class="label">Opmerking:</span>
-            <span class="value">{{ appointment.remark }}</span>
-          </div>
-        </div>
+        <section class="mb-6">
+          <h2 class="text-xl font-semibold border-b-2 border-emerald-500 pb-2 mb-4">
+            Afspraak Informatie
+          </h2>
 
-        <div class="detail-section">
-          <h2>Afspraakafronddetails</h2>
+          <div class="space-y-2">
+            <div class="flex justify-between border-b py-2">
+              <span class="font-semibold text-gray-600 min-w-[150px]">Behandeling:</span>
+              <span class="text-right">
+                {{ appointment.referral?.treatment?.description ?? 'Geen behandeling beschikbaar' }}
+              </span>
+            </div>
 
-          <div class="form-group">
-            <label for="result">Resultaat/Notities:</label>
-            <textarea
-              id="result"
-              v-model="completeForm.result"
-              class="form-input"
-              placeholder="Voer hier uw notities in over de afspraak..."
-              rows="6"
-              :disabled="isCompleted"
-              :style="isCompleted ? 'background-color: #f3f4f6; color: #888; cursor: not-allowed;' : ''"
-            ></textarea>
+            <div class="flex justify-between border-b py-2">
+              <span class="font-semibold text-gray-600 min-w-[150px]">Datum:</span>
+              <span>{{ formatDate(appointment.startTime) }}</span>
+            </div>
+
+            <div class="flex justify-between border-b py-2">
+              <span class="font-semibold text-gray-600 min-w-[150px]">Starttijd:</span>
+              <span>{{ formatTime(appointment.startTime) }}</span>
+            </div>
+
+            <div class="flex justify-between py-2">
+              <span class="font-semibold text-gray-600 min-w-[150px]">Eindtijd:</span>
+              <span>{{ formatTime(appointment.endTime) }}</span>
+            </div>
+
+            <div
+              v-if="appointment.remark"
+              class="flex justify-between py-2 border-t"
+            >
+              <span class="font-semibold text-gray-600 min-w-[150px]">Opmerking:</span>
+              <span class="text-right">{{ appointment.remark }}</span>
+            </div>
           </div>
+        </section>
 
-          <div v-if="resultError" class="error-message">
+        <section>
+          <h2 class="text-xl font-semibold border-b-2 border-emerald-500 pb-2 mb-4">
+            Afspraakafronddetails
+          </h2>
+
+          <label for="result" class="block font-semibold mb-2">
+            Resultaat / Notities
+          </label>
+
+          <textarea
+            id="result"
+            v-model="completeForm.result"
+            rows="6"
+            :disabled="isCompleted"
+            class="w-full p-3 border rounded resize-y transition
+                   focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            :class="isCompleted
+              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+              : 'border-gray-300'"
+            placeholder="Voer hier uw notities in over de afspraak..."
+          />
+
+          <p
+            v-if="resultError"
+            class="mt-4 p-3 bg-red-50 text-red-700 border-l-4 border-red-600 rounded"
+          >
             {{ resultError }}
-          </div>
+          </p>
 
-          <div v-if="successMessage" class="success-message">
+          <p
+            v-if="successMessage"
+            class="mt-4 p-3 bg-green-50 text-green-700 border-l-4 border-green-600 rounded"
+          >
             {{ successMessage }}
-          </div>
-        </div>
+          </p>
+        </section>
       </div>
 
-      <div class="actions">
+      <div class="flex justify-end gap-4 p-5 bg-gray-50 rounded-lg">
         <button
-          class="btn-complete"
           @click="completeAppointment"
           :disabled="isSubmitting || isCompleted || !completeForm.result.trim()"
-          :style="isCompleted ? 'background-color: #d1d5db; color: #666; cursor: not-allowed;' : ''"
+          class="px-6 py-3 rounded font-semibold text-white transition
+                 focus:outline-none focus:ring-2 focus:ring-emerald-400
+                 disabled:opacity-60 disabled:cursor-not-allowed"
+          :class="isCompleted
+            ? 'bg-gray-300 text-gray-600'
+            : 'bg-emerald-500 hover:bg-emerald-600 hover:-translate-y-0.5 hover:shadow-lg'"
         >
-          {{ isCompleted ? 'Afgerond' : (isSubmitting ? 'Bezig met afronden...' : 'Afronden') }}
+          {{ isCompleted
+            ? 'Afgerond'
+            : isSubmitting
+              ? 'Bezig met afronden...'
+              : 'Afronden'
+          }}
         </button>
       </div>
     </div>
@@ -97,327 +155,21 @@
 </template>
 
 <script setup lang="ts">
+import { useAppointmentDetail } from '@/components/composeables/UseAppointmentDetail';
 import Header from '@/components/Header.vue'
-import { ref, onMounted, computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import appointmentService from '../../services/appointmentService'
-import type { Appointment } from '../../types/appointment'
 
-const route = useRoute()
-const router = useRouter()
-const appointmentId = Number(route.params.appointmentId)
+const {
+  appointment,
+  loading,
+  isSubmitting,
+  isCompleted,
+  completeForm,
+  resultError,
+  successMessage,
+  formatDate,
+  formatTime,
+  goBack,
+  completeAppointment
+} = useAppointmentDetail()
 
-const appointment = ref<Appointment | null>(null)
-const loading = ref(true)
-const isSubmitting = ref(false)
-const resultError = ref('')
-const successMessage = ref('')
-
-const completeForm = ref({
-  result: ''
-})
-
-onMounted(async () => {
-  try {
-    console.log(`Loading appointment with ID: ${appointmentId}`)
-    appointment.value = await appointmentService.getAppointmentById(appointmentId)
-    completeForm.value.result = appointment.value?.result ?? ''
-    console.log('Appointment loaded:', appointment.value)
-    console.log('Patient:', appointment.value?.patient)
-    console.log('Patient firstName:', appointment.value?.patient?.firstName)
-    console.log('Patient lastName:', appointment.value?.patient?.lastName)
-    console.log('Referral:', appointment.value?.referral)
-    console.log('Treatment:', appointment.value?.referral?.treatment)
-    console.log('Treatment description:', appointment.value?.referral?.treatment?.description)
-  } catch (error: any) {
-    console.error('Error response:', error.response?.data)
-    console.error('Error status:', error.response?.status)
-  } finally {
-    loading.value = false
-  }
-})
-
-const formatDate = (dateString: string): string => {
-  const date = new Date(dateString)
-  return date.toLocaleDateString('nl-NL', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  })
-}
-
-const formatTime = (dateString: string): string => {
-  const date = new Date(dateString)
-  return date.toLocaleTimeString('nl-NL', {
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-const goBack = () => {
-  router.back()
-}
-
-const isCompleted = computed(() => !!appointment.value?.result?.trim())
-
-const completeAppointment = async () => {
-  if (isCompleted.value) return;
-  resultError.value = ''
-  successMessage.value = ''
-  isSubmitting.value = true
-
-  try {
-    const trimmedResult = completeForm.value.result.trim()
-
-    if (!trimmedResult) {
-      resultError.value = 'Notitie is verplicht om af te ronden.'
-      return
-    }
-
-    if (!appointment.value) {
-      throw new Error('Afspraak niet geladen')
-    }
-
-    await appointmentService.completeAppointment(appointment.value.id, {
-      result: trimmedResult
-    })
-
-    appointment.value.result = trimmedResult
-    completeForm.value.result = trimmedResult
-    successMessage.value = 'Afspraak succesvol afgerond en declaratie aangemaakt.'
-
-  } catch (error: any) {
-    console.error('Fout bij afronden afspraak:', error)
-    resultError.value = error.response?.data?.error || 'Er is een fout opgetreden bij het afronden van de afspraak.'
-  } finally {
-    isSubmitting.value = false
-  }
-}
 </script>
-
-<style scoped>
-.appointment-detail-container {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.back-row {
-  display: flex;
-  justify-content: flex-start;
-  margin-bottom: 12px;
-}
-
-.btn-back {
-  padding: 8px 14px;
-  background-color: #f0f0f0;
-  color: #333;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: background-color 0.2s, transform 0.1s;
-}
-
-.btn-back:hover {
-  background-color: #e6e6e6;
-}
-
-.btn-back:active {
-  transform: translateY(1px);
-}
-
-.header h1 {
-  margin: 0;
-  color: #333;
-  font-size: 2em;
-  flex: 1;
-}
-
-.loading,
-.error {
-  text-align: center;
-  padding: 40px;
-  color: #666;
-  font-size: 1.1em;
-}
-
-.appointment-content {
-  display: grid;
-  gap: 30px;
-}
-
-.appointment-details {
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 30px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.appointment-details.completed {
-  border-color: #4ade80;
-  box-shadow: 0 4px 10px rgba(74, 222, 128, 0.25);
-}
-
-.status-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.status-label {
-  font-weight: 700;
-  color: #333;
-}
-
-.status-badge {
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-weight: 700;
-  font-size: 0.95em;
-  border: 1px solid transparent;
-}
-
-.badge-completed {
-  background-color: #dcfce7;
-  color: #166534;
-  border-color: #4ade80;
-}
-
-.badge-pending {
-  background-color: #f3f4f6;
-  color: #374151;
-  border-color: #d1d5db;
-}
-
-.detail-section {
-  margin-bottom: 25px;
-}
-
-.detail-section:last-child {
-  margin-bottom: 0;
-}
-
-.detail-section h2 {
-  margin: 0 0 15px 0;
-  color: #333;
-  font-size: 1.3em;
-  border-bottom: 2px solid #42b983;
-  padding-bottom: 10px;
-}
-
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.detail-row:last-child {
-  border-bottom: none;
-}
-
-.label {
-  font-weight: 600;
-  color: #555;
-  min-width: 150px;
-}
-
-.value {
-  color: #333;
-  text-align: right;
-  flex: 1;
-}
-
-.form-group {
-  margin-top: 15px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: #333;
-}
-
-.form-input {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-family: Arial, sans-serif;
-  font-size: 1em;
-  resize: vertical;
-  box-sizing: border-box;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: #42b983;
-  box-shadow: 0 0 0 3px rgba(66, 185, 131, 0.1);
-}
-
-.error-message {
-  color: #d32f2f;
-  background-color: #ffebee;
-  padding: 12px;
-  border-radius: 4px;
-  margin-top: 15px;
-  border-left: 4px solid #d32f2f;
-}
-
-.success-message {
-  color: #2e7d32;
-  background-color: #e8f5e9;
-  padding: 12px;
-  border-radius: 4px;
-  margin-top: 15px;
-  border-left: 4px solid #2e7d32;
-}
-
-.actions {
-  display: flex;
-  gap: 15px;
-  justify-content: flex-end;
-  padding: 20px;
-  background-color: #f9f9f9;
-  border-radius: 8px;
-}
-
-.btn-complete {
-  padding: 12px 24px;
-  background-color: #42b983;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1em;
-  font-weight: 600;
-  transition: all 0.3s;
-}
-
-.btn-complete:hover:not(:disabled) {
-  background-color: #369970;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(66, 185, 131, 0.3);
-}
-
-.btn-complete:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(66, 185, 131, 0.4);
-  background-color: #369970;
-}
-
-.btn-complete:focus-visible {
-  outline: 2px solid #42b983;
-  outline-offset: 2px;
-}
-
-.btn-complete:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-</style>

@@ -8,7 +8,6 @@
   import type { Event } from '@/types/event';
 
   const {calendarOptions, selectedEvent, hasEvents, user} = useAgenda();
-  // Explicitly type selectedEvent so Vue knows about appointmentId
   const typedSelectedEvent = selectedEvent as unknown as Event | null;
 </script>
 
