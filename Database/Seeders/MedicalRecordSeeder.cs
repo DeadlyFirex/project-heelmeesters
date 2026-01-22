@@ -45,6 +45,9 @@ public class MedicalRecordSeeder : IDataSeeder
         var json = await File.ReadAllTextAsync(path);
         var items = JsonSerializer.Deserialize<List<MedicalRecordDto>>(json) ?? new List<MedicalRecordDto>();
 
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        if (_env.IsProduction()) await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.MedicalRecord ON");
+
         foreach (var dto in items)
         {
             var exists = await context.MedicalRecord.AnyAsync(mr => mr.Id == dto.Id);
@@ -63,6 +66,9 @@ public class MedicalRecordSeeder : IDataSeeder
             });
         }
         await context.SaveChangesAsync();
+
+        if (_env.IsProduction()) await context.Database.ExecuteSqlRawAsync("SET IDENTITY_INSERT dbo.MedicalRecord OFF");
+        await transaction.CommitAsync();
     }
 }
 

@@ -51,10 +51,11 @@ public class EmployeeController : ControllerBase
                 Gender = (int) u.User!.Gender,
                 BigNumber = u.BigNumber,
                 UserId = u.UserId,
-                Roles = u.User.Roles.Select(r => r.Code).ToList(),
-                Specializations = u.Specializations.Select(s => s.Code).ToList(),
-                TreatmentIds = u.Treatments.Select(t => t.Id).ToList()
-            }).FirstOrDefaultAsync();
+                    Roles = u.User.Roles.Select(r => r.Code).ToList(),
+                    Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                    TreatmentIds = u.Treatments.Select(t => t.Id).ToList(),
+                    Active = u.Active,
+                }).FirstOrDefaultAsync();
 
         if (employee == null)
         {
@@ -90,6 +91,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).ToListAsync());
     }
 
@@ -112,6 +114,7 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                Active = u.Active,
             }).ToListAsync();
 
         if (specialists.Count == 0)
@@ -129,6 +132,7 @@ public class EmployeeController : ControllerBase
     public async Task<ActionResult<EmployeeFetchResponse>> GetEmployeesFilterByGp()
     {
         return Ok(await _context.Employee
+            .Include(e => e.Treatments)
             .Where(e => e.User != null && e.User.Roles.Any(s => s.Id == (int) UserRoleEnum.Gp))
             .Select(u => new EmployeeFetchResponse
             {
@@ -141,6 +145,8 @@ public class EmployeeController : ControllerBase
                 UserId = u.UserId,
                 Roles = u.User.Roles.Select(r => r.Code).ToList(),
                 Specializations = u.Specializations.Select(s => s.Code).ToList(),
+                TreatmentIds = u.Treatments.Select(t => t.Id).ToList(),
+                Active = u.Active,
             }).ToListAsync());
     }
     
@@ -193,10 +199,11 @@ public class EmployeeController : ControllerBase
             Gender = (int) employee.User.Gender,
             BigNumber =  employee.BigNumber,
             UserId = employee.UserId,
-            Roles = employee.User.Roles.Select(r => r.Code).ToList(),
-            Specializations = employee.Specializations.Select(s => s.Code).ToList(),
-            TreatmentIds = employee.Treatments.Select(t => t.Id).ToList()
-        });
+                Roles = employee.User.Roles.Select(r => r.Code).ToList(),
+                Specializations = employee.Specializations.Select(s => s.Code).ToList(),
+                TreatmentIds = employee.Treatments.Select(t => t.Id).ToList(),
+                Active = employee.Active,
+            });
     }
 
     // GET /employee/own/patients

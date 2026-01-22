@@ -4,7 +4,7 @@ using project_heelmeesters.Tests.UI.Pages;
 using System.Threading;
 using Xunit;
 
-namespace project_heelmeesters.Tests.Integration.Tests;
+namespace project_heelmeesters.Tests.UI.Tests;
 
 public class LoginTests : BaseTest
 {
@@ -28,7 +28,7 @@ public class LoginTests : BaseTest
     {
         _login.GoTo()
               .EnterEmail("patient1@patient.com")
-              .EnterPassword("patient")
+              .EnterPassword("Patient@12345")
               .Submit();
 
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(5));

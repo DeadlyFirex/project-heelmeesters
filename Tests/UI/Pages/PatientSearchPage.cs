@@ -17,7 +17,7 @@ public class PatientSearchPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/generalpractitioner/patients";
+    const string Url = "http://localhost:8080/patients";
 
     // ---- Locators ----
     private By BackToDashboardButton => By.XPath("//button[normalize-space()='Back to Dashboard']");
@@ -53,14 +53,15 @@ public class PatientSearchPage
 
     public PatientSearchPage SearchByBirthDate(string ddMmYyyy)
     {
-        var beforeCount = GetPatientRowsCount();
         var input = _driver.FindElement(BirthDateInput);
         input.Clear();
         input.SendKeys(ddMmYyyy);
 
         _wait.Until(driver =>
         {
-            return GetPatientRowsCount() != beforeCount || GetNoResultsMessageText() != null;
+            var rows = driver.FindElements(PatientsTableRows).Where(r => r.Displayed).ToList();
+            var noResults = driver.FindElements(NoResultsMessage).FirstOrDefault();
+            return rows.Count > 0 || (noResults != null && noResults.Displayed);
         });
 
         return this;

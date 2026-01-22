@@ -43,7 +43,10 @@ export function useAgenda(){
 
     const user = JSON.parse(localStorage.getItem("user") ?? "[]")
 
-    const hasEvents = computed(() => (calendarOptions.value.events as EventInput[]).length > 0)
+    const hasEvents = computed(() => {
+      return (calendarOptions.value.events as EventInput[])
+        .some(event => new Date(event.start as string) > new Date());
+    });
 
     onMounted(async () => {
         const employeeMap = new Map<number, Employee>()
@@ -57,7 +60,7 @@ export function useAgenda(){
             const patients = JSON.parse(localStorage.getItem("patients") ?? "[]")
             patients.forEach((p: Patient) => patientMap.set(p.id, p))
         }
-        
+
         const referrals = JSON.parse(localStorage.getItem("referrals") ?? "[]")
         const referralMap = new Map<number, Referral>()
         referrals.forEach((r: Referral) => referralMap.set(r.id, r))
@@ -81,7 +84,7 @@ export function useAgenda(){
             else{
                 title = patientMap.get(appointment.patientId)
             }
-            
+
             const referral = referralMap.get(appointment.referralId)
             const treatment = referral ? treatmentMap.get(referral?.treatmentId) : undefined
             const specialism = referral ? specialismMap.get(referral?.specialismId) : undefined

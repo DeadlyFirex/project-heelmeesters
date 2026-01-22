@@ -23,7 +23,7 @@ public class AgendaPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/agenda";
+    public string Url => "http://localhost:8080/agenda";
 
     // ---- Locators ----
     private By Agenda => By.Id("agenda");

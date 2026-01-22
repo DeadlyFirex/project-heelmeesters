@@ -7,9 +7,9 @@
 		<DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
 		<SpaRoot>Client/</SpaRoot>
 		<SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
-		<SpaProxyServerUrl>http://localhost:55050</SpaProxyServerUrl>
-		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-		<GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+		<SpaProxyServerUrl>http://localhost:8080</SpaProxyServerUrl>
+		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+		<GenerateTargetFrameworkAttribute>true</GenerateTargetFrameworkAttribute>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -33,22 +33,27 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile                    Remove="Client\**" />
-		<EmbeddedResource           Remove="Client\**" />
-		<Content                    Remove="Client\**" />
-		<None                       Remove="Client\**" />
-		<_ContentIncludedByDefault  Remove="Client\**" />
+		<Compile Remove="Client\**" />
+		<EmbeddedResource Remove="Client\**" />
+		<Content Remove="Client\**" />
+		<None Remove="Client\**" />
+		<_ContentIncludedByDefault Remove="Client\**" />
 
-		<Compile                    Remove="Tests\**" />
-		<EmbeddedResource           Remove="Tests\**" />
-		<Content                    Remove="Tests\**" />
-		<None                       Remove="Tests\**" />
-		<_ContentIncludedByDefault  Remove="Tests\**" />
+		<Compile Remove="Tests\**" />
+		<EmbeddedResource Remove="Tests\**" />
+		<Content Remove="Tests\**" />
+		<None Remove="Tests\**" />
+		<_ContentIncludedByDefault Remove="Tests\**" />
 
-		<Compile                    Remove="Downstream\**" />
-		<EmbeddedResource           Remove="Downstream\**" />
-		<Content                    Remove="Downstream\**" />
-		<None                       Remove="Downstream\**" />
-		<_ContentIncludedByDefault  Remove="Downstream\**" />
+		<Compile Remove="Downstream\**" />
+		<EmbeddedResource Remove="Downstream\**" />
+		<Content Remove="Downstream\**" />
+		<None Remove="Downstream\**" />
+		<_ContentIncludedByDefault Remove="Downstream\**" />
+
+		<Compile Remove="postman\**" />
+		<EmbeddedResource Remove="postman\**" />
+		<Content Remove="postman\**" />
+		<None Remove="postman\**" />
 	</ItemGroup>
 </Project>
