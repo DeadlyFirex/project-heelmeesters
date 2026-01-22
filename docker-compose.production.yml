@@ -43,6 +43,8 @@ services:
       dockerfile: Dockerfile
       args:
         - EF_Migration_Type=SQLite
+    volumes:
+      - ./Downstream/Output:/app/Output
     environment:
       - EF_Migration_Type=SQLite
     networks:
