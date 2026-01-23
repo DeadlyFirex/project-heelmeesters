@@ -22,7 +22,11 @@
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
 		<!-- Swagger Support -->
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.1" />
-		<!-- Docker Packages -->
-		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1-Preview.1" />
-	</ItemGroup>
-</Project>
+				<!-- Docker Packages -->
+				<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1-Preview.1" />
+			</ItemGroup>
+
+			<ItemGroup>
+				<ProjectReference Include="..\project_heelmeesters.Server.csproj" />
+			</ItemGroup>
+		</Project>
