@@ -40,8 +40,7 @@ builder.Services.AddLogging(loggingBuilder =>
         .SetMinimumLevel(LogLevel.Information)
 );
 
-// Register the HttpLogging service
-builder.Services.AddHttpLogging();
+builder.Services.AddHttpLogging(o => { });
 
 // Decide if database should be seeded
 var useSeeders = bool.TryParse(Environment.GetEnvironmentVariable("UseDatabaseSeeders"), out var parsed) && parsed;
