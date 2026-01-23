@@ -16,7 +16,7 @@ public class TreatmentController : ControllerBase
     {
         _context = schemaDbContext;
     }
-    
+
     // GET /treatment/{id}
     /// <summary>
     /// Fetches a single treatment by Id.
@@ -99,51 +99,4 @@ public class TreatmentController : ControllerBase
                 Cost = r.Cost
             }).ToListAsync());
     }
-
-    // POST /treatment/assign
-    /// <summary>
-    /// Assigns multiple treatments to an employee.
-    /// </summary>
-    /// <param name="employeeId">Id of the Employee</param>
-    /// <param name="treatmentIds">List of Treatment IDs</param>
-    /// <returns>
-    /// HTTP 200 on success
-    /// HTTP 400 on invalid input
-    /// HTTP 404 if Employee or any Treatment not found
-    /// </returns>
-    [HttpPost]
-    [Route("assign")]
-    [Authorize]
-    public async Task<ActionResult> AssignTreatmentsToEmployee([FromBody] List<int> treatmentIds)
-    {
-        var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == "sub")?.Value;
-        if (string.IsNullOrEmpty(userIdClaim))
-        {
-            return BadRequest(new { error = "Failed to retrieve employee ID." });
-        }
-
-        var employee = await _context.Employee.FirstOrDefaultAsync(e => e.UserId.ToString() == userIdClaim);
-        if (employee == null)
-        {
-            return NotFound(new { error = "Employee not found." });
-        }
-
-        var treatments = await _context.Treatment.Where(t => treatmentIds.Contains(t.Id)).ToListAsync();
-        if (treatments.Count != treatmentIds.Count)
-        {
-            return NotFound(new { error = "One or more treatments not found." });
-        }
-
-        // Assuming a many-to-many relationship
-        foreach (var treatment in treatments)
-        {
-            if (!employee.Treatments.Contains(treatment))
-            {
-                employee.Treatments.Add(treatment);
-            }
-        }
-        await _context.SaveChangesAsync();
-
-                return Ok(new { message = "Treatments assigned successfully." });
-            }
-        }
+}

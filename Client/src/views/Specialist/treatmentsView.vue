@@ -1,28 +1,38 @@
 <template>
   <Header title="Behandelingen" />
-  <div class="view-container">
-    <div class="top-section">
-      <button class="back-button" @click="goBack">Terug</button>
-      <button class="save-button" @click="saveSelections">Opslaan</button>
+  <div class="p-5">
+    <div class="flex justify-between items-center mb-5">
+      <button class="bg-gray-600 text-white border-none px-5 py-2.5 cursor-pointer rounded hover:bg-gray-700" @click="goBack">Terug</button>
+      <button class="bg-green-600 text-white border-none px-5 py-2.5 cursor-pointer rounded hover:bg-green-700" @click="saveSelections">Opslaan</button>
     </div>
 
-    <div class="content-wrapper">
-      <div class="selected-treatments-section">
+    <div class="flex gap-5">
+      <div class="flex-1">
         <h3>Geselecteerde behandelingen:</h3>
-        <ul v-if="selectedTreatmentIds.length">
-          <li v-for="id in selectedTreatmentIds" :key="id" class="selected-treatment-item">
+        <ul v-if="selectedTreatmentIds.length" class="list-none pl-0">
+          <li v-for="id in selectedTreatmentIds" :key="id" class="flex justify-between items-center py-1.5">
             <span>{{ getTreatmentDescriptionById(id) }}</span>
           </li>
         </ul>
         <p v-else>Er zijn geen behandelingen geselecteerd.</p>
       </div>
 
-      <div class="treatment-list-section">
-        <h2 class="page-title">Behandelingen</h2>
-        <div v-if="treatments.length" class="treatment-list">
-          <div v-for="treatment in treatments" :key="treatment.id" class="treatment-item">
-            <h3>{{ treatment.description }}</h3>
-            <button @click="toggleTreatmentSelection(treatment)" :class="{ selected: selectedTreatmentIds.includes(treatment.id) }">
+      <div class="flex-[2]">
+        <h2 class="text-2xl font-bold text-center mb-5">Behandelingen</h2>
+        <div v-if="successMessage" class="text-center mt-5 text-base text-green-600">
+          {{ successMessage }}
+        </div>
+        <div v-if="errorMessage" class="text-center mt-5 text-base text-red-600">
+          {{ errorMessage }}
+        </div>
+        <div v-if="treatments.length" class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
+          <div v-for="treatment in treatments" :key="treatment.id" class="relative bg-gray-50 border border-gray-300 rounded-lg p-5 text-center shadow-sm">
+            <h3 class="mb-4 text-lg text-gray-800">{{ treatment.description }}</h3>
+            <button 
+              @click="toggleTreatmentSelection(treatment)" 
+              :class="selectedTreatmentIds.includes(treatment.id) 
+                ? 'bg-green-600 hover:bg-green-700 text-white border-none px-5 py-2.5 cursor-pointer rounded' 
+                : 'bg-blue-600 hover:bg-blue-700 text-white border-none px-5 py-2.5 cursor-pointer rounded'">
               {{ selectedTreatmentIds.includes(treatment.id) ? 'Geselecteerd' : 'Selecteer' }}
             </button>
           </div>
@@ -31,10 +41,10 @@
       </div>
     </div>
 
-    <div v-if="successMessage" class="success-message">
+    <div v-if="successMessage" class="text-center mt-5 text-base text-green-600">
       {{ successMessage }}
     </div>
-    <div v-if="errorMessage" class="error-message">
+    <div v-if="errorMessage" class="text-center mt-5 text-base text-red-600">
       {{ errorMessage }}
     </div>
   </div>
@@ -43,7 +53,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import Header from '@/components/Header.vue';
-import { useTreatments } from '@/components/composables/useTreatments';
+import { useTreatments } from '@/components/composeables/UseTreatments';
 
 const {
   treatments,
@@ -61,119 +71,3 @@ const goBack = () => {
 };
 </script>
 
-<style scoped>
-.view-container {
-  padding: 20px;
-}
-
-.top-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.content-wrapper {
-  display: flex;
-  gap: 20px;
-}
-
-.selected-treatments-section {
-  flex: 1;
-}
-
-.treatment-list-section {
-  flex: 2;
-}
-
-.page-title {
-  font-size: 24px;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.treatment-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 20px;
-}
-
-.treatment-item {
-  position: relative;
-  background-color: #f9f9f9;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 20px;
-  text-align: center;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.treatment-item h3 {
-  margin-bottom: 15px;
-  font-size: 18px;
-  color: #333;
-}
-
-button {
-  background-color: #007bff;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  border-radius: 5px;
-}
-
-button.selected {
-  background-color: #28a745;
-  color: white;
-}
-
-button:hover {
-  background-color: #0056b3;
-}
-
-.save-button {
-  background-color: #28a745;
-  color: white;
-}
-
-.save-button:hover {
-  background-color: #218838;
-}
-
-.back-button {
-  background-color: #6c757d;
-  color: white;
-}
-
-.back-button:hover {
-  background-color: #5a6268;
-}
-
-.selected-treatments ul {
-  list-style-type: none;
-  padding-left: 0;
-}
-
-.selected-treatment-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 5px 0;
-}
-
-.success-message, .error-message {
-  text-align: center;
-  margin-top: 20px;
-  font-size: 16px;
-}
-
-.success-message {
-  color: #28a745;
-}
-
-.error-message {
-  color: #dc3545;
-}
-</style>

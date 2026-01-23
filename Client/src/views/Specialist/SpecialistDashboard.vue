@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
     <Header title="Specialist" :roles="user.roles"></Header>
 
@@ -55,12 +55,12 @@
 
   onMounted(fetchDashboardData);
 
-  watch(
-    () => route.name,
-    (routeName) => {
-      if (routeName === 'specialist-dashboard') {
-        fetchDashboardData();
-      }
-    }
-  );
+  //watch(
+  //  () => route.name,
+  //  (routeName) => {
+  //    if (routeName === 'specialist-dashboard') {
+  //      fetchDashboardData();
+  //    }
+  //  }
+  //);
 </script>
