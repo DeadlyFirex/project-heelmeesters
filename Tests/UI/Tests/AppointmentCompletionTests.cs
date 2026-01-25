@@ -14,7 +14,7 @@ public class AppointmentCompletionTests : BaseTest
     {
         var login = new LoginPage(Driver);
         login.GoTo()
-             .EnterEmail("specialist2@specialist.com")
+             .EnterEmail("specialist11@specialist.com")
              .EnterPassword("Specialist@12345")
              .Submit();
 
@@ -90,6 +90,8 @@ public class AppointmentCompletionTests : BaseTest
 
         var agenda = new AgendaPage(Driver);
         agenda.GoTo();
+        agenda.WeekBackward();
+        agenda.WeekBackward();
         agenda.GetAppointments().First().Click();
         agenda.ClickCompleteInPopup();
 
@@ -114,7 +116,7 @@ public class AppointmentCompletionTests : BaseTest
 
         var agenda = new AgendaPage(Driver);
         agenda.GoTo();
-        agenda.WeekForward();
+        agenda.WeekBackward();
 
         var appointment = agenda.GetAppointments().First();
         var appointmentDetails = agenda.ParseAppointment(appointment); // save details for comparison in declarations later
