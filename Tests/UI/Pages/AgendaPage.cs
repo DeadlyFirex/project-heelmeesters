@@ -23,7 +23,7 @@ public class AgendaPage
         _wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
     }
 
-    public string Url => "http://localhost:55050/agenda";
+    public string Url => "http://localhost:8080/agenda";
 
     // ---- Locators ----
     private By Agenda => By.Id("agenda");
@@ -32,6 +32,8 @@ public class AgendaPage
     private By Appointments => By.CssSelector(".fc-event-main");
     private By WeekHeaderCells => By.CssSelector("th[role='columnheader'][data-date]");  // find header cells with dates
     private By EventPopup => By.Id("selectedEvent");
+    private By CompleteAppointmentButton =>
+        By.XPath("//button[normalize-space()='Afronden']");
 
     // ---- Navigation ----
     public AgendaPage GoTo()
@@ -89,6 +91,28 @@ public class AgendaPage
         match.Click();
         return this;
     }
+
+    public AgendaPage ClickCompleteInPopup()
+    {
+        // wait until popup is visible
+        var popup = _wait.Until(driver =>
+        {
+            var el = driver.FindElements(EventPopup).FirstOrDefault();
+            return (el != null && el.Displayed) ? el : null;
+        });
+
+        if (popup == null)
+        {
+            throw new InvalidOperationException("Appointment popup did not appear.");
+        }
+
+        // find and click the Afronden button inside the popup
+        var completeButton = popup.FindElement(CompleteAppointmentButton);
+        completeButton.Click();
+
+        return this;
+    }
+
 
     // ---- Helpers ----
     // represents an appointment with date, time, specialism, specialist and treatment

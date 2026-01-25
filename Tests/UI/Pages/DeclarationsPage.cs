@@ -1,5 +1,6 @@
 ﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using System.Globalization;
 
 namespace project_heelmeesters.Tests.UI.Pages;
 
@@ -19,7 +20,8 @@ public class DeclarationPage
     private By DeclarationsNavButton => By.XPath("//nav//*[contains(normalize-space(), 'Declaraties')]");
     private By PageTitle => By.XPath("//h1[contains(., 'Declaraties')]");
     private By Table => By.TagName("table");
-    
+    private By TableRows => By.CssSelector("tbody tr");
+
     public DeclarationPage GoToDashboard()
     {
         _driver.Navigate().GoToUrl(DashboardUrl);
@@ -96,5 +98,49 @@ public class DeclarationPage
             catch (StaleElementReferenceException) { return false; }
             catch (NoSuchElementException) { return false; }
         });
+    }
+
+    public bool DeclarationExistsForAppointment(
+    DateTime appointmentDate,
+    string patientName,
+    string specialistName,
+    string treatment)
+    {
+        var rows = _driver.FindElements(TableRows);
+
+        foreach (var row in rows)
+        {
+            var cells = row.FindElements(By.TagName("td")).ToList();
+            if (cells.Count < 8) continue;
+
+            var rowPatient = cells[1].Text.Trim();
+            var rowAppointmentText = cells[3].Text;
+            var rowSpecialist = cells[4].Text.Trim();
+
+            // date is first line in appointment column
+            var rowDateText = rowAppointmentText.Split(',')[0].Trim();
+
+            if (!DateTime.TryParseExact(
+                    rowDateText,
+                    "d-M-yyyy",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var rowDate))
+            {
+                continue;
+            }
+
+            var treatmentMatches = rowAppointmentText.Contains(treatment, StringComparison.OrdinalIgnoreCase);
+
+            if (rowPatient.Equals(patientName, StringComparison.OrdinalIgnoreCase)
+                && rowSpecialist.Contains(specialistName, StringComparison.OrdinalIgnoreCase)
+                && rowDate.Date == appointmentDate.Date
+                && treatmentMatches)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
