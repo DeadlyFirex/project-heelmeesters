@@ -24,4 +24,5 @@ public class Treatment
     
     public ICollection<Referral> Referrals { get; set; } = new HashSet<Referral>();
     public ICollection<DeclarationLine> Lines { get; set; } = new HashSet<DeclarationLine>(); 
+    public ICollection<Employee> Employees { get; set; } = new HashSet<Employee>();
 }

@@ -40,6 +40,8 @@ builder.Services.AddLogging(loggingBuilder =>
         .SetMinimumLevel(LogLevel.Information)
 );
 
+builder.Services.AddHttpLogging(o => { });
+
 // Decide if database should be seeded
 var useSeeders = bool.TryParse(Environment.GetEnvironmentVariable("UseDatabaseSeeders"), out var parsed) && parsed;
 Console.WriteLine($"Using seeders: {useSeeders}");

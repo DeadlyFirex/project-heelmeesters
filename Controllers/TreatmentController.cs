@@ -16,7 +16,7 @@ public class TreatmentController : ControllerBase
     {
         _context = schemaDbContext;
     }
-    
+
     // GET /treatment/{id}
     /// <summary>
     /// Fetches a single treatment by Id.
